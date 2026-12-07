@@ -243,7 +243,7 @@ const DAChangeModal = ({
                             label="EMPLOYEE NAME"
                             value={formValues.employee_name || ""}
                             disabled
-                            sx={{ bgcolor: "white", width: "348px" }}
+                            sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
                           />
                         </Grid>
 
@@ -252,7 +252,7 @@ const DAChangeModal = ({
                             label="POSITION - FROM"
                             value={formValues.from_position_title || ""}
                             disabled
-                            sx={{ bgcolor: "white", width: "348px" }}
+                            sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
                           />
                         </Grid>
 
@@ -266,7 +266,7 @@ const DAChangeModal = ({
                                 : ""
                             }
                             disabled
-                            sx={{ bgcolor: "white", width: "348px" }}
+                            sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
                           />
                         </Grid>
 
@@ -275,7 +275,7 @@ const DAChangeModal = ({
                             label="DEPARTMENT - FROM"
                             value={formValues.from_department || "-"}
                             disabled
-                            sx={{ bgcolor: "white", width: "348px" }}
+                            sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
                           />
                         </Grid>
 
@@ -284,7 +284,7 @@ const DAChangeModal = ({
                             label="DEPARTMENT - TO"
                             value={formValues.to_department || "-"}
                             disabled
-                            sx={{ bgcolor: "white", width: "348px" }}
+                            sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
                           />
                         </Grid>
 
@@ -293,7 +293,7 @@ const DAChangeModal = ({
                             label="INCLUSIVE DATES - FROM"
                             value={formatDate(formValues.start_date)}
                             disabled
-                            sx={{ bgcolor: "white", width: "348px" }}
+                            sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
                           />
                         </Grid>
 
@@ -302,7 +302,7 @@ const DAChangeModal = ({
                             label="INCLUSIVE DATES - TO"
                             value={formatDate(formValues.end_date)}
                             disabled
-                            sx={{ bgcolor: "white", width: "348px" }}
+                            sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
                           />
                         </Grid>
                       </Grid>
@@ -316,15 +316,19 @@ const DAChangeModal = ({
                     <Box
                       sx={{
                         border: toPositionId
-                          ? "2px solid #ddd"
-                          : "2px dashed #ddd",
+                          ? "2px solid var(--border-color)"
+                          : "2px dashed var(--border-color)",
                         borderRadius: 2,
                         p: 2,
-                        backgroundColor: toPositionId ? "#fff" : "#fafafa",
+                        backgroundColor: toPositionId ? "var(--bg-paper)" : "var(--bg-subtle)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
-                        width: 1140,
+                        flexWrap: "wrap",
+                        gap: 1,
+                        width: "100%",
+                        maxWidth: 1140,
+                        boxSizing: "border-box",
                       }}>
                       <Box
                         sx={{
@@ -335,7 +339,7 @@ const DAChangeModal = ({
                         <AttachFileIcon
                           sx={{
                             color: toPositionId ? "#1976d2" : "#bbb",
-                            fontSize: 24,
+                            fontSize: "1.5rem",
                           }}
                         />
                         <Box>
@@ -344,7 +348,7 @@ const DAChangeModal = ({
                               <Typography
                                 sx={{
                                   fontWeight: 600,
-                                  color: "rgb(33, 61, 112)",
+                                  color: "var(--accent-on-bg)",
                                   fontSize: "0.9rem",
                                 }}>
                                 File name:{" "}
@@ -354,7 +358,7 @@ const DAChangeModal = ({
                               </Typography>
                               <Typography
                                 variant="caption"
-                                sx={{ color: "#666", fontSize: "11px" }}>
+                                sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
                                 Click VIEW to preview the file
                               </Typography>
                             </>
@@ -381,7 +385,7 @@ const DAChangeModal = ({
                             borderRadius: 1,
                             px: 1.5,
                             gap: 0.5,
-                            "&:hover": { backgroundColor: "#e3f2fd" },
+                            "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)" },
                           }}>
                           <VisibilityIcon fontSize="small" />
                           <Typography
@@ -400,10 +404,12 @@ const DAChangeModal = ({
                     </Typography>
 
                     {kpisList.length > 0 ? (
-                      <TableContainer component={Paper} sx={{ width: 1140 }}>
-                        <Table>
+                      <TableContainer
+                        component={Paper}
+                        sx={{ width: "100%", maxWidth: 1140, overflowX: "auto" }}>
+                        <Table sx={{ minWidth: 600 }}>
                           <TableHead>
-                            <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                            <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                               <TableCell sx={{ fontWeight: 700, width: "50%" }}>
                                 PERFORMANCE METRICS
                               </TableCell>
@@ -423,7 +429,7 @@ const DAChangeModal = ({
                             </TableRow>
                             <TableRow>
                               <TableCell
-                                sx={{ borderRight: "1px solid #e0e0e0" }}>
+                                sx={{ borderRight: "1px solid var(--border-color)" }}>
                                 <Box sx={{ display: "flex", gap: 1 }}>
                                   <Box sx={{ flex: 1, fontWeight: 600 }}>
                                     Key Performance Indicators
@@ -439,7 +445,7 @@ const DAChangeModal = ({
                                 </Box>
                               </TableCell>
                               <TableCell
-                                sx={{ borderRight: "1px solid #e0e0e0" }}>
+                                sx={{ borderRight: "1px solid var(--border-color)" }}>
                                 <Box sx={{ display: "flex", gap: 1 }}>
                                   <Box
                                     sx={{
@@ -465,7 +471,7 @@ const DAChangeModal = ({
                             {kpisList.map((kpi, index) => (
                               <TableRow key={index}>
                                 <TableCell
-                                  sx={{ borderRight: "1px solid #e0e0e0" }}>
+                                  sx={{ borderRight: "1px solid var(--border-color)" }}>
                                   <Box sx={{ display: "flex", gap: 1 }}>
                                     <Box sx={{ flex: 1 }}>
                                       <Typography
@@ -498,7 +504,7 @@ const DAChangeModal = ({
                                   </Box>
                                 </TableCell>
                                 <TableCell
-                                  sx={{ borderRight: "1px solid #e0e0e0" }}>
+                                  sx={{ borderRight: "1px solid var(--border-color)" }}>
                                   <Box sx={{ display: "flex", gap: 1 }}>
                                     <Box sx={{ flex: 1, textAlign: "center" }}>
                                       {kpi.actual_performance !== null &&
@@ -520,7 +526,7 @@ const DAChangeModal = ({
                       <Box
                         sx={{
                           textAlign: "center",
-                          py: 6,
+                          py: 3,
                           borderRadius: 2,
                           border: "2px dashed",
                           borderColor: "divider",
@@ -528,7 +534,9 @@ const DAChangeModal = ({
                           flexDirection: "column",
                           justifyContent: "center",
                           alignItems: "center",
-                          width: 1140,
+                          width: "100%",
+                          maxWidth: 1140,
+                          boxSizing: "border-box",
                           minHeight: "50px",
                         }}>
                         <Typography
@@ -575,9 +583,10 @@ const DAChangeModal = ({
         maxWidth={false}
         PaperProps={{
           sx: {
-            width: "77vw",
+            width: { xs: "96vw", md: "77vw" },
             height: "92vh",
-            maxWidth: "80vw",
+            maxWidth: { xs: "96vw", md: "80vw" },
+            m: { xs: 1, md: 4 },
             maxHeight: "92vh",
             borderRadius: 2,
           },
@@ -590,7 +599,7 @@ const DAChangeModal = ({
             borderBottom: "1px solid",
             borderColor: "divider",
             py: 1.5,
-            backgroundColor: "#f8f9fa",
+            backgroundColor: "var(--bg-subtle)",
           }}>
           <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
             {attachmentFilename}
@@ -644,7 +653,7 @@ const DAChangeModal = ({
               height="100%"
               flexDirection="column"
               gap={1}>
-              <AttachFileIcon sx={{ fontSize: 64, color: "text.secondary" }} />
+              <AttachFileIcon sx={{ fontSize: "4rem", color: "text.secondary" }} />
               <Typography variant="h6" color="text.secondary">
                 {attachmentFilename}
               </Typography>

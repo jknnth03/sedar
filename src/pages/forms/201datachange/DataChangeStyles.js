@@ -5,7 +5,7 @@ export const styles = {
     height: "100vh",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "#fafafa",
+    backgroundColor: "var(--bg-subtle)",
     minWidth: 0,
   },
 
@@ -25,8 +25,8 @@ export const styles = {
     flexShrink: 0,
     minHeight: isMobile || isTablet ? "auto" : "72px",
     padding: isMobile ? "12px 14px" : isTablet ? "16px" : "16px 14px",
-    backgroundColor: "white",
-    borderBottom: "1px solid #e0e0e0",
+    backgroundColor: "var(--bg-paper)",
+    borderBottom: "1px solid var(--border-color)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: isMobile || isTablet ? "16px" : "0",
   }),
@@ -40,16 +40,16 @@ export const styles = {
   }),
 
   headerTitle: (isVerySmall, isMobile) => ({
-    fontSize: isVerySmall ? "18px" : isMobile ? "20px" : "24px",
+    fontSize: isVerySmall ? "1.125rem" : isMobile ? "1.25rem" : "1.5rem",
     fontWeight: 500,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
   }),
 
   // Button styles
   addButtonIcon: {
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     color: "white",
     width: "36px",
     height: "36px",
@@ -57,39 +57,39 @@ export const styles = {
     boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: "rgb(25, 45, 84)",
+      backgroundColor: "var(--palette-primary-dark)",
       boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
       transform: "translateY(-1px)",
     },
     "&:disabled": {
-      backgroundColor: "#ccc",
+      backgroundColor: "var(--bg-subtle)",
       boxShadow: "none",
     },
   },
 
   addButtonIconSize: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   addButton: (isMobile) => ({
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     height: isMobile ? "36px" : "38px",
     width: isMobile ? "auto" : "160px",
     minWidth: isMobile ? "120px" : "160px",
     padding: isMobile ? "0 16px" : "0 20px",
-    fontSize: "12px",
+    fontSize: "0.75rem",
     fontWeight: 600,
     textTransform: "uppercase",
     letterSpacing: "0.5px",
     boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: "rgb(25, 45, 84)",
+      backgroundColor: "var(--palette-primary-dark)",
       boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
       transform: "translateY(-1px)",
     },
     "&:disabled": {
-      backgroundColor: "#ccc",
+      backgroundColor: "var(--bg-subtle)",
       boxShadow: "none",
     },
   }),
@@ -106,20 +106,20 @@ export const styles = {
     height: "36px",
     border: `1px solid ${hasActiveFilters ? "rgba(0, 133, 49, 1)" : "#ccc"}`,
     borderRadius: "8px",
-    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "white",
-    color: hasActiveFilters ? "rgba(0, 133, 49, 1)" : "rgb(33, 61, 112)",
+    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "var(--bg-paper)",
+    color: hasActiveFilters ? "rgba(0, 133, 49, 1)" : "var(--accent-on-bg)",
     position: "relative",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "#f5f5f5",
+      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "var(--bg-subtle)",
       borderColor: hasActiveFilters
         ? "rgba(0, 133, 49, 1)"
-        : "rgb(33, 61, 112)",
+        : "var(--accent-on-bg)",
     },
   }),
 
   filterIconSize: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   filterBadge: {
@@ -134,7 +134,7 @@ export const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: "10px",
+    fontSize: "0.625rem",
     fontWeight: 600,
   },
 
@@ -145,18 +145,18 @@ export const styles = {
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "white",
+    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "#f5f5f5",
+      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "var(--bg-subtle)",
       borderColor: hasActiveFilters
         ? "rgba(0, 133, 49, 1)"
-        : "rgb(33, 61, 112)",
+        : "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: hasActiveFilters ? "rgba(0, 133, 49, 1)" : "rgb(33, 61, 112)",
+      color: hasActiveFilters ? "rgba(0, 133, 49, 1)" : "var(--accent-on-bg)",
       letterSpacing: "0.5px",
     },
   }),
@@ -170,7 +170,7 @@ export const styles = {
   searchTextField: (isVerySmall) => ({
     flex: isVerySmall ? 1 : "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: isVerySmall ? "13px" : "14px",
+      fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -181,36 +181,36 @@ export const styles = {
     height: "36px",
     width: isVerySmall ? "100%" : "320px",
     minWidth: isVerySmall ? "160px" : "200px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "& .MuiOutlinedInput-root": {
       height: "36px",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   }),
 
   searchIcon: (isLoading, isVerySmall) => ({
-    color: isLoading ? "#ccc" : "#666",
+    color: isLoading ? "#ccc" : "var(--text-muted)",
     marginRight: 1,
-    fontSize: isVerySmall ? "18px" : "20px",
+    fontSize: isVerySmall ? "1.125rem" : "1.25rem",
   }),
 
   searchProgress: {
     marginLeft: 1,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   // Filter dialog styles
@@ -233,32 +233,32 @@ export const styles = {
   },
 
   filterIcon: {
-    color: "rgb(33, 61, 112)",
-    fontSize: "24px",
+    color: "var(--accent-on-bg)",
+    fontSize: "1.5rem",
   },
 
   filterDialogTitleText: {
     fontWeight: 600,
-    color: "rgb(33, 61, 112)",
-    fontSize: "18px",
+    color: "var(--accent-on-bg)",
+    fontSize: "1.125rem",
     letterSpacing: "0.5px",
   },
 
   selectAllButton: {
-    fontSize: "11px",
+    fontSize: "0.6875rem",
     fontWeight: 600,
     padding: "4px 12px",
-    borderColor: "#ccc",
-    color: "#666",
+    borderColor: "var(--border-color)",
+    color: "var(--text-muted)",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
     "&:hover": {
-      borderColor: "rgb(33, 61, 112)",
-      backgroundColor: "rgba(33, 61, 112, 0.04)",
-      color: "rgb(33, 61, 112)",
+      borderColor: "var(--accent-on-bg)",
+      backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+      color: "var(--accent-on-bg)",
     },
     "&:disabled": {
-      borderColor: "#e0e0e0",
+      borderColor: "var(--border-color)",
       color: "#ccc",
     },
   },
@@ -272,7 +272,7 @@ export const styles = {
 
   filterDialogActions: {
     padding: "16px 24px",
-    borderTop: "1px solid #e0e0e0",
+    borderTop: "1px solid var(--border-color)",
   },
 
   dialogActionsContainer: {
@@ -287,30 +287,30 @@ export const styles = {
   },
 
   cancelButton: {
-    fontSize: "12px",
+    fontSize: "0.75rem",
     fontWeight: 600,
     padding: "8px 24px",
-    borderColor: "#ccc",
-    color: "#666",
+    borderColor: "var(--border-color)",
+    color: "var(--text-muted)",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
     "&:hover": {
-      borderColor: "rgb(33, 61, 112)",
-      backgroundColor: "rgba(33, 61, 112, 0.04)",
-      color: "rgb(33, 61, 112)",
+      borderColor: "var(--accent-on-bg)",
+      backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+      color: "var(--accent-on-bg)",
     },
   },
 
   applyFiltersButton: {
-    fontSize: "12px",
+    fontSize: "0.75rem",
     fontWeight: 600,
     padding: "8px 24px",
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
     boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
     "&:hover": {
-      backgroundColor: "rgb(25, 45, 84)",
+      backgroundColor: "var(--palette-primary-dark)",
       boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
     },
   },

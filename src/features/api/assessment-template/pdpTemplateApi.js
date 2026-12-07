@@ -50,6 +50,13 @@ const pdpTemplateApi = sedarApi
         }),
         invalidatesTags: ["pdpTemplate"],
       }),
+      archivePdpTemplate: build.mutation({
+        query: (id) => ({
+          url: `assessment-templates/${id}`,
+          method: "DELETE",
+        }),
+        invalidatesTags: ["pdpTemplate"],
+      }),
     }),
   });
 
@@ -58,6 +65,7 @@ export const {
   useGetPdpTemplateByIdQuery,
   useCreatePdpTemplateMutation,
   useUpdatePdpTemplateMutation,
+  useArchivePdpTemplateMutation,
 } = pdpTemplateApi;
 
 export default pdpTemplateApi;

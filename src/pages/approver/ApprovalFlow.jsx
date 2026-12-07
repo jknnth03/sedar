@@ -74,17 +74,17 @@ const CustomSearchBar = ({
             height: "36px",
             border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
             borderRadius: "8px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             color: iconColor,
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
           }}>
-          <ArchiveIcon sx={{ fontSize: "18px" }} />
+          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
         </IconButton>
       ) : (
         <FormControlLabel
@@ -106,16 +106,16 @@ const CustomSearchBar = ({
             paddingLeft: "8px",
             paddingRight: "12px",
             height: "36px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
             "& .MuiFormControlLabel-label": {
-              fontSize: "12px",
+              fontSize: "0.75rem",
               fontWeight: 600,
               color: labelColor,
               letterSpacing: "0.5px",
@@ -128,7 +128,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search approval flows..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -346,7 +345,7 @@ const ApprovalFlow = () => {
           color: isSet ? "#2e7d32" : "#ed6c02",
           border: `1px solid ${isSet ? "#4caf50" : "#ff9800"}`,
           fontWeight: 600,
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           height: "24px",
           borderRadius: "12px",
           "& .MuiChip-label": {
@@ -402,7 +401,7 @@ const ApprovalFlow = () => {
           <TableContainer
             sx={{
               ...styles.tableContainerStyles,
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
             }}>
             <Table stickyHeader>
               {/* Columns follow the API response
@@ -589,7 +588,7 @@ const ApprovalFlow = () => {
                             <IconButton
                               onClick={(e) => handleViewApprovers(e, flow)}
                               size="small"
-                              sx={{ color: "rgb(33, 61, 112)" }}>
+                              sx={{ color: "var(--accent-on-bg)" }}>
                               <VisibilityIcon fontSize="small" />
                             </IconButton>
                           </Tooltip>
@@ -679,7 +678,7 @@ const ApprovalFlow = () => {
               onRowsPerPageChange={handleChangeRowsPerPage}
               rowsPerPageOptions={[5, 10, 25, 50]}
               labelRowsPerPage={isMobile ? "Rows:" : "Rows per page:"}
-              sx={{ backgroundColor: "white" }}
+              sx={{ backgroundColor: "var(--bg-paper)" }}
             />
           )}
         </Box>
@@ -699,7 +698,7 @@ const ApprovalFlow = () => {
             justifyContent="center"
             alignItems="center"
             mb={1}>
-            <HelpIcon sx={{ fontSize: 60, color: "#55b8ff" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#55b8ff" }} />
           </Box>
           <Typography
             variant="h6"

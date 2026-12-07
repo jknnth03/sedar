@@ -137,16 +137,16 @@ const MonitoringAttachmentField = ({ submissionData }) => {
     return (
       <Box
         sx={{
-          border: "1px solid #ddd",
+          border: "1px solid var(--border-color)",
           borderRadius: "8px",
           padding: "16px",
           display: "flex",
           alignItems: "center",
           gap: 1.5,
-          backgroundColor: "#fff",
+          backgroundColor: "var(--bg-paper)",
         }}>
-        <CloudUploadIcon sx={{ color: "#bbb", fontSize: 24 }} />
-        <Typography sx={{ color: "#666", fontSize: "0.9rem" }}>
+        <CloudUploadIcon sx={{ color: "#bbb", fontSize: "1.5rem" }} />
+        <Typography sx={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
           No attachment available
         </Typography>
       </Box>
@@ -160,18 +160,18 @@ const MonitoringAttachmentField = ({ submissionData }) => {
           <Box
             key={attachment.id}
             sx={{
-              border: "1px solid #ddd",
+              border: "1px solid var(--border-color)",
               borderRadius: "8px",
               padding: "16px",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              backgroundColor: "#fff",
+              backgroundColor: "var(--bg-paper)",
               mb: 1,
             }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <CloudUploadIcon sx={{ color: "#1976d2", fontSize: 24 }} />
-              <Typography sx={{ fontSize: "0.9rem", color: "#333" }}>
+              <CloudUploadIcon sx={{ color: "#1976d2", fontSize: "1.5rem" }} />
+              <Typography sx={{ fontSize: "0.9rem", color: "var(--text-primary)" }}>
                 File name:{" "}
                 <Box
                   component="span"
@@ -212,12 +212,12 @@ const MonitoringAttachmentField = ({ submissionData }) => {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderBottom: "1px solid #e0e0e0",
+            borderBottom: "1px solid var(--border-color)",
           }}>
           <Typography variant="h6" component="div">
             {getDisplayFilename(activeAttachment)}
           </Typography>
-          <IconButton onClick={handleFileViewerClose} sx={{ color: "#666" }}>
+          <IconButton onClick={handleFileViewerClose} sx={{ color: "var(--text-muted)" }}>
             <CloseIcon />
           </IconButton>
         </DialogTitle>
@@ -270,7 +270,7 @@ const MonitoringAttachmentField = ({ submissionData }) => {
 
         <DialogActions
           sx={{
-            borderTop: "1px solid #e0e0e0",
+            borderTop: "1px solid var(--border-color)",
             padding: "12px 24px",
           }}>
           <Button

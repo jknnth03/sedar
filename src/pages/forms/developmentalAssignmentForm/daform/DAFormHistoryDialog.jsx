@@ -148,7 +148,7 @@ const DAFormHistoryDialog = ({
                   ).toLowerCase() === "returned"
                   ? "#d32f2f"
                   : statusColor
-                : "#e0e0e0",
+                : "var(--bg-subtle)",
               zIndex: 1,
             }}
           />
@@ -174,12 +174,12 @@ const DAFormHistoryDialog = ({
                 ).toLowerCase() === "returned"
                 ? "#d32f2f"
                 : statusColor
-              : "#e0e0e0",
+              : "var(--bg-subtle)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             color: "white",
-            fontSize: "16px",
+            fontSize: "1rem",
             fontWeight: "bold",
             zIndex: 2,
             position: "relative",
@@ -193,9 +193,9 @@ const DAFormHistoryDialog = ({
             ml: 3,
             flex: 1,
             p: 2.5,
-            backgroundColor: "#fff",
+            backgroundColor: "var(--bg-paper)",
             borderRadius: 2,
-            border: "1px solid #f0f0f0",
+            border: "1px solid var(--border-color)",
             transition: "all 0.2s ease-in-out",
             "&:hover": { boxShadow: "0 4px 12px rgba(0,0,0,0.1)" },
           }}>
@@ -224,8 +224,8 @@ const DAFormHistoryDialog = ({
                       ""
                     ).toLowerCase() === "returned"
                       ? "#d32f2f"
-                      : "rgb(33, 61, 112)",
-                  fontSize: "16px",
+                      : "var(--accent-on-bg)",
+                  fontSize: "1rem",
                   textTransform: "uppercase",
                   mb: 1,
                 }}>
@@ -236,14 +236,14 @@ const DAFormHistoryDialog = ({
               </Typography>
 
               {activity?.description && (
-                <Typography variant="body2" sx={{ color: "#666", mb: 1 }}>
+                <Typography variant="body2" sx={{ color: "var(--text-muted)", mb: 1 }}>
                   {activity.description}
                 </Typography>
               )}
 
               <Typography
                 variant="body2"
-                sx={{ color: "#999", fontSize: "13px" }}>
+                sx={{ color: "var(--text-muted)", fontSize: "0.8125rem" }}>
                 {activity?.timestamp
                   ? dayjs(activity.timestamp).format("MMM D, YYYY • h:mm A")
                   : activity?.event_type?.toLowerCase() === "upcoming"
@@ -255,7 +255,7 @@ const DAFormHistoryDialog = ({
             <Box sx={{ textAlign: "right" }}>
               <Typography
                 variant="body1"
-                sx={{ color: "#666", fontSize: "16px" }}>
+                sx={{ color: "var(--text-muted)", fontSize: "1rem" }}>
                 {activity?.actor?.full_name ||
                   activity?.actor?.username ||
                   "Unknown"}
@@ -265,9 +265,9 @@ const DAFormHistoryDialog = ({
                 <Typography
                   variant="caption"
                   sx={{
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     display: "block",
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                     fontWeight: 500,
                     mt: 0.5,
                   }}>
@@ -321,7 +321,7 @@ const DAFormHistoryDialog = ({
         sx: { borderRadius: 3, minHeight: "600px", maxHeight: "90vh" },
       }}>
       <DialogContent
-        sx={{ px: 4, py: 4, backgroundColor: "white", position: "relative" }}>
+        sx={{ px: 4, py: 4, backgroundColor: "var(--bg-paper)", position: "relative" }}>
         <Tooltip title="Close">
           <IconButton
             onClick={onHistoryDialogClose}
@@ -329,8 +329,8 @@ const DAFormHistoryDialog = ({
               position: "absolute",
               right: 16,
               top: 16,
-              color: "rgb(33, 61, 112)",
-              "&:hover": { backgroundColor: "#f5f5f5" },
+              color: "var(--accent-on-bg)",
+              "&:hover": { backgroundColor: "var(--bg-subtle)" },
             }}>
             <CloseIcon />
           </IconButton>
@@ -341,13 +341,13 @@ const DAFormHistoryDialog = ({
             variant="h6"
             sx={{
               fontWeight: 700,
-              color: "rgb(33, 61, 112)",
+              color: "var(--accent-on-bg)",
               textTransform: "uppercase",
               letterSpacing: "0.5px",
               mb: 3,
               display: "flex",
               alignItems: "center",
-              fontSize: "18px",
+              fontSize: "1.125rem",
             }}>
             <Box
               sx={{
@@ -359,7 +359,7 @@ const DAFormHistoryDialog = ({
               }}
             />
             DA FORM ACTIVITY LOGS
-            <TimelineIcon sx={{ color: "#FF4500", fontSize: 24, ml: 0.5 }} />
+            <TimelineIcon sx={{ color: "#FF4500", fontSize: "1.5rem", ml: 0.5 }} />
           </Typography>
 
           <Box
@@ -374,18 +374,18 @@ const DAFormHistoryDialog = ({
               <Typography
                 variant="h6"
                 sx={{
-                  color: "rgb(33, 61, 112)",
+                  color: "var(--accent-on-bg)",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   letterSpacing: "0.3px",
                   mb: 1,
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                 }}>
                 Employee Name
               </Typography>
               <Typography
                 variant="body1"
-                sx={{ color: "#666", fontSize: "16px" }}>
+                sx={{ color: "var(--text-muted)", fontSize: "1rem" }}>
                 {getEmployeeName(selectedDaHistory)}
               </Typography>
             </Box>
@@ -395,17 +395,17 @@ const DAFormHistoryDialog = ({
                 variant="h6"
                 sx={{
                   fontWeight: 600,
-                  color: "rgb(33, 61, 112)",
+                  color: "var(--accent-on-bg)",
                   textTransform: "uppercase",
                   letterSpacing: "0.3px",
                   mb: 1,
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                 }}>
                 Employee #
               </Typography>
               <Typography
                 variant="body1"
-                sx={{ color: "#666", fontSize: "16px" }}>
+                sx={{ color: "var(--text-muted)", fontSize: "1rem" }}>
                 {getEmployeeCode(selectedDaHistory)}
               </Typography>
             </Box>
@@ -415,17 +415,17 @@ const DAFormHistoryDialog = ({
                 variant="h6"
                 sx={{
                   fontWeight: 600,
-                  color: "rgb(33, 61, 112)",
+                  color: "var(--accent-on-bg)",
                   textTransform: "uppercase",
                   letterSpacing: "0.3px",
                   mb: 1,
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                 }}>
                 Reference Number
               </Typography>
               <Typography
                 variant="body1"
-                sx={{ color: "#666", fontSize: "16px" }}>
+                sx={{ color: "var(--text-muted)", fontSize: "1rem" }}>
                 {getReferenceNumber(selectedDaHistory)}
               </Typography>
             </Box>

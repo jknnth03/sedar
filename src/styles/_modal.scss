@@ -1,0 +1,342 @@
+@use "colors" as *;
+
+// ─────────────────────────────────────────────────────────────
+// Shared styles for AppModal (components/app-modal/AppModal.jsx).
+// Loaded once globally from App.scss. Ported from Aurora Store.
+// General MUI dialog styling (radius, title, padding) lives in
+// styles/MuiTheme.jsx so it also reaches SEDAR's existing dialogs.
+// ─────────────────────────────────────────────────────────────
+
+$modal-font: "Poppins", sans-serif;
+$modal-radius: 14px;
+$modal-field-radius: 8px;
+$modal-font-size: 0.82rem;
+$modal-small-font-size: 0.68rem;
+
+.app-modal {
+  &__paper {
+    border-radius: $modal-radius !important;
+    font-family: $modal-font;
+    background: $bg-paper !important;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.14) !important;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 12px;
+  }
+
+  &__header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: $accent-on-bg;
+    font-family: $modal-font;
+  }
+
+  &__header-icon {
+    font-size: calc(1.1rem * var(--icon-scale, 1)) !important;
+    color: $accent-on-bg;
+  }
+
+  &__close {
+    color: $text-muted !important;
+    transition: color 0.15s !important;
+
+    &:hover {
+      color: $accent-on-bg !important;
+    }
+  }
+
+  &__content {
+    padding: 4px 20px 20px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    max-height: 70vh;
+  }
+
+  &__group {
+    margin-bottom: 16px;
+  }
+
+  &__group-label {
+    font-size: $modal-small-font-size;
+    font-weight: 600;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin: 0 0 10px;
+    font-family: $modal-font;
+  }
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  // ── Alert inside a modal ──
+  &__alert {
+    margin-bottom: 16px;
+    border-radius: $modal-field-radius !important;
+    font-size: $modal-font-size !important;
+    font-family: $modal-font !important;
+  }
+
+  // ── Fields (label sits on the border) ──
+  &__field {
+    position: relative;
+  }
+
+  &__label {
+    position: absolute;
+    top: -9px;
+    left: 12px;
+    background: $bg-paper;
+    padding: 0 4px;
+    font-size: $modal-small-font-size;
+    font-weight: 400;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    z-index: 1;
+    line-height: 1.4;
+    transition: color 0.2s;
+    font-family: $modal-font;
+    pointer-events: none;
+  }
+
+  &__required {
+    color: $status-error;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-left: 2px;
+  }
+
+  &__input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid $border-color;
+    border-radius: $modal-field-radius;
+    background: $bg-paper;
+    padding: 0 12px;
+    transition: border-color 0.2s;
+
+    [data-theme="dark"] & {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    &:hover:not(:focus-within) {
+      border-color: alpha($primary-main, 45%);
+
+      [data-theme="dark"] & {
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+    }
+
+    &:focus-within {
+      border-color: $accent-on-bg;
+
+      .app-modal__label {
+        color: $accent-on-bg;
+      }
+    }
+
+    &--error,
+    &--error:hover:not(:focus-within) {
+      border-color: $status-error !important;
+
+      .app-modal__label {
+        color: $status-error !important;
+      }
+    }
+
+    &--busy {
+      opacity: 0.6;
+    }
+
+    input,
+    select,
+    textarea {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 12px 0 11px;
+      font-size: $modal-font-size;
+      font-weight: 400;
+      color: $text-primary;
+      outline: none;
+      font-family: $modal-font;
+      resize: vertical;
+    }
+
+    input {
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      &[type="number"] {
+        -moz-appearance: textfield;
+      }
+    }
+  }
+
+  &__error {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 5px 0 0 4px;
+    font-size: $modal-small-font-size;
+    font-weight: 400;
+    color: $status-error;
+    font-family: $modal-font;
+
+    svg {
+      font-size: calc(0.72rem * var(--icon-scale, 1)) !important;
+    }
+  }
+
+  // ── MUI Autocomplete dressed like the fields above ──
+  &__select-field {
+    .MuiInputLabel-root.MuiInputLabel-shrink {
+      font-family: $modal-font;
+      font-size: 0.68rem;
+      font-weight: 400;
+      color: $text-muted;
+      // Undo MUI's 0.75 scale so the label matches .app-modal__label.
+      transform: translate(14px, -7px) scale(1);
+      padding: 0 2px;
+
+      &.Mui-focused {
+        color: $accent-on-bg;
+      }
+
+      &.Mui-error {
+        color: $status-error;
+      }
+    }
+
+    .MuiOutlinedInput-notchedOutline legend {
+      font-size: 0.68rem;
+      max-width: 100%;
+    }
+
+    .MuiOutlinedInput-root.MuiInputBase-sizeSmall {
+      min-height: 44px;
+      font-size: $modal-font-size;
+      font-family: $modal-font;
+    }
+
+    .MuiFormHelperText-root {
+      font-family: $modal-font;
+      margin-left: 4px;
+    }
+  }
+
+  // ── Checkbox row ──
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid $border-color;
+    border-radius: $modal-field-radius;
+    font-size: $modal-font-size;
+    color: $text-primary;
+    font-family: $modal-font;
+    cursor: pointer;
+    user-select: none;
+
+    [data-theme="dark"] & {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    input {
+      width: 16px;
+      height: 16px;
+      accent-color: $secondary-main;
+      cursor: pointer;
+    }
+  }
+
+  // ── Footer & buttons ──
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid $border-color;
+  }
+
+  &__save-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: $modal-font;
+    font-size: $modal-font-size;
+    font-weight: 600;
+    color: #fff;
+    background: $primary-main;
+    border: 1.5px solid $primary-main;
+    border-radius: $modal-field-radius;
+    padding: 8px 22px;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      box-shadow 0.15s;
+
+    svg {
+      font-size: calc(1rem * var(--icon-scale, 1)) !important;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--palette-primary-dark);
+      box-shadow: 0 4px 12px alpha($primary-main, 30%);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    [data-theme="dark"] & {
+      border-color: alpha(#ffffff, 12%);
+    }
+  }
+
+  &__cancel-btn {
+    font-family: $modal-font;
+    font-size: $modal-font-size;
+    font-weight: 500;
+    color: $text-muted;
+    background: transparent;
+    border: 1.5px solid $border-color;
+    border-radius: $modal-field-radius;
+    padding: 8px 22px;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+
+    &:hover:not(:disabled) {
+      border-color: $accent-on-bg;
+      color: $accent-on-bg;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

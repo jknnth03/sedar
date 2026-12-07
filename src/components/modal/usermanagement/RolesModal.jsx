@@ -435,17 +435,17 @@ export default function RolesModal({
               onChange={() => handleChildAccordionToggle(child.permission)}
               sx={{
                 boxShadow: "none",
-                border: "1px solid #e0e0e0",
+                border: "1px solid var(--border-color)",
                 borderRadius: "6px !important",
                 marginBottom: "8px",
-                backgroundColor: "#fafafa",
+                backgroundColor: "var(--bg-subtle)",
                 "&:before": { display: "none" },
               }}>
               <AccordionSummary
                 expandIcon={
                   !isViewMode && (
                     <ExpandMoreIcon
-                      sx={{ color: "rgb(33, 61, 112)", fontSize: "20px" }}
+                      sx={{ color: "var(--accent-on-bg)", fontSize: "1.25rem" }}
                     />
                   )
                 }
@@ -486,16 +486,16 @@ export default function RolesModal({
                       <Box display="flex" alignItems="center" gap={1.5}>
                         {React.cloneElement(child.icon, {
                           sx: {
-                            color: "rgb(33, 61, 112)",
-                            fontSize: "18px",
+                            color: "var(--accent-on-bg)",
+                            fontSize: "1.125rem",
                             flexShrink: 0,
                           },
                         })}
                         <Typography
                           variant="body2"
                           sx={{
-                            fontSize: "13px",
-                            color: "#333",
+                            fontSize: "0.8125rem",
+                            color: "var(--text-primary)",
                             fontWeight: 600,
                           }}>
                           {child.name}
@@ -509,7 +509,7 @@ export default function RolesModal({
               </AccordionSummary>
 
               <AccordionDetails
-                sx={{ padding: "8px 16px", backgroundColor: "#fff" }}>
+                sx={{ padding: "8px 16px", backgroundColor: "var(--bg-paper)" }}>
                 <Grid container spacing={1.5}>
                   {renderNestedChildren(child.children, paddingLeft)}
                 </Grid>
@@ -527,13 +527,13 @@ export default function RolesModal({
               alignItems: "center",
               minHeight: "40px",
               paddingLeft: `${paddingLeft}px`,
-              border: "1px solid #e0e0e0",
+              border: "1px solid var(--border-color)",
               borderRadius: "6px",
               padding: "8px 12px",
-              backgroundColor: "#fff",
+              backgroundColor: "var(--bg-paper)",
               transition: "all 0.2s",
               "&:hover": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
                 borderColor: "#bbb",
               },
             }}>
@@ -553,16 +553,16 @@ export default function RolesModal({
             <Box display="flex" alignItems="center" gap={1.5} flex={1}>
               {React.cloneElement(child.icon, {
                 sx: {
-                  color: "rgb(33, 61, 112)",
-                  fontSize: "18px",
+                  color: "var(--accent-on-bg)",
+                  fontSize: "1.125rem",
                   flexShrink: 0,
                 },
               })}
               <Typography
                 variant="body2"
                 sx={{
-                  fontSize: "13px",
-                  color: "#333",
+                  fontSize: "0.8125rem",
+                  color: "var(--text-primary)",
                   fontWeight: 400,
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -595,13 +595,13 @@ export default function RolesModal({
           justifyContent: "space-between",
           alignItems: "center",
           pb: 1,
-          backgroundColor: isViewMode ? "#f8f9fa" : "#fff",
+          backgroundColor: isViewMode ? "var(--bg-subtle)" : "var(--bg-paper)",
         }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           {isViewMode ? (
-            <VisibilityIcon sx={{ color: "rgb(33, 61, 112)" }} />
+            <VisibilityIcon sx={{ color: "var(--accent-on-bg)" }} />
           ) : (
-            <SecurityIcon sx={{ color: "rgb(33, 61, 112)" }} />
+            <SecurityIcon sx={{ color: "var(--accent-on-bg)" }} />
           )}
           <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
             {getModalTitle()}
@@ -615,16 +615,16 @@ export default function RolesModal({
               width: 32,
               height: 32,
               borderRadius: "50%",
-              backgroundColor: "#fff",
+              backgroundColor: "var(--bg-paper)",
               "&:hover": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
               transition: "all 0.2s ease-in-out",
             }}>
             <CloseIcon
               sx={{
-                fontSize: "18px",
-                color: "#333",
+                fontSize: "1.125rem",
+                color: "var(--text-primary)",
               }}
             />
           </IconButton>
@@ -633,7 +633,7 @@ export default function RolesModal({
 
       <DialogContent
         sx={{
-          backgroundColor: isViewMode ? "#fafafa" : "#fff",
+          backgroundColor: isViewMode ? "var(--bg-subtle)" : "var(--bg-paper)",
           pt: 2,
           overflowY: "auto",
         }}>
@@ -650,9 +650,9 @@ export default function RolesModal({
                 sx={{
                   p: 2,
                   borderRadius: 2,
-                  border: "1px solid #e0e0e0",
+                  border: "1px solid var(--border-color)",
                   boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
-                  backgroundColor: isViewMode ? "#fff" : "inherit",
+                  backgroundColor: isViewMode ? "var(--bg-paper)" : "inherit",
                 }}>
                 {!isViewMode && (
                   <Box display="flex" alignItems="center" gap={1} mb={2}>
@@ -674,7 +674,7 @@ export default function RolesModal({
                       sx={{
                         "& .MuiFormControlLabel-label": {
                           fontWeight: "bold",
-                          fontSize: "14px",
+                          fontSize: "0.875rem",
                         },
                         paddingLeft: 2,
                       }}
@@ -700,13 +700,13 @@ export default function RolesModal({
                   sx={{
                     marginBottom: 2,
                     "& .MuiInputBase-input": {
-                      color: isViewMode ? "#999 !important" : "inherit",
+                      color: isViewMode ? "var(--text-muted) !important" : "inherit",
                       WebkitTextFillColor: isViewMode
                         ? "#999 !important"
                         : "inherit",
                     },
                     "& .MuiInputLabel-root": {
-                      color: isViewMode ? "#999" : "inherit",
+                      color: isViewMode ? "var(--text-muted)" : "inherit",
                     },
                   }}
                 />
@@ -718,9 +718,9 @@ export default function RolesModal({
                         sx={{
                           mb: 1,
                           p: 2,
-                          border: "1px solid #e0e0e0",
+                          border: "1px solid var(--border-color)",
                           borderRadius: 1,
-                          backgroundColor: "#fff",
+                          backgroundColor: "var(--bg-paper)",
                         }}>
                         <FormControlLabel
                           control={
@@ -744,12 +744,12 @@ export default function RolesModal({
                           label={
                             <Box display="flex" alignItems="center" gap={2}>
                               {React.cloneElement(group.parent.icon, {
-                                sx: { color: "rgb(33, 61, 112)" },
+                                sx: { color: "var(--accent-on-bg)" },
                               })}
                               <Typography
                                 variant="subtitle2"
                                 fontWeight="bold"
-                                sx={{ color: "#333" }}>
+                                sx={{ color: "var(--text-primary)" }}>
                                 {group.parent.name}
                               </Typography>
                             </Box>
@@ -775,12 +775,12 @@ export default function RolesModal({
                           expandIcon={
                             !isViewMode && (
                               <ExpandMoreIcon
-                                sx={{ color: "rgb(33, 61, 112)" }}
+                                sx={{ color: "var(--accent-on-bg)" }}
                               />
                             )
                           }
                           sx={{
-                            backgroundColor: "#fff",
+                            backgroundColor: "var(--bg-paper)",
                             borderRadius: "4px",
                             minHeight: "56px",
                             "&.Mui-expanded": {
@@ -817,12 +817,12 @@ export default function RolesModal({
                               label={
                                 <Box display="flex" alignItems="center" gap={2}>
                                   {React.cloneElement(group.parent.icon, {
-                                    sx: { color: "rgb(33, 61, 112)" },
+                                    sx: { color: "var(--accent-on-bg)" },
                                   })}
                                   <Typography
                                     variant="subtitle2"
                                     fontWeight="bold"
-                                    sx={{ color: "#333" }}>
+                                    sx={{ color: "var(--text-primary)" }}>
                                     {group.parent.name}
                                   </Typography>
                                 </Box>
@@ -840,7 +840,7 @@ export default function RolesModal({
                         <AccordionDetails
                           sx={{
                             padding: "16px",
-                            backgroundColor: "#fafafa",
+                            backgroundColor: "var(--bg-subtle)",
                           }}>
                           <Grid container spacing={1.5}>
                             {renderNestedChildren(group.children, 0)}
@@ -856,7 +856,7 @@ export default function RolesModal({
       </DialogContent>
 
       {!isViewMode && (
-        <DialogActions sx={{ px: 3, py: 2, backgroundColor: "#fff" }}>
+        <DialogActions sx={{ px: 3, py: 2, backgroundColor: "var(--bg-paper)" }}>
           <Button
             onClick={handleSubmit}
             variant="contained"
@@ -885,8 +885,8 @@ export default function RolesModal({
                 border: "none !important",
               },
               "&:disabled": {
-                backgroundColor: "#cccccc !important",
-                color: "#666666 !important",
+                backgroundColor: "var(--bg-subtle) !important",
+                color: "var(--text-muted) !important",
                 border: "none !important",
               },
             }}>

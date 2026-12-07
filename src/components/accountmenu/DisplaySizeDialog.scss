@@ -1,0 +1,75 @@
+@use "../../styles/colors" as *;
+
+// Text & Icon Size dialog. Shell, header and group labels come from
+// styles/_modal.scss (app-modal__*).
+
+.display-size {
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+
+    @media (max-width: 420px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  &__option {
+    font-family: "Poppins", sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 8px 4px;
+    border-radius: 8px;
+    border: 1.5px solid $border-color;
+    background: transparent;
+    color: $text-primary;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      color 0.15s;
+
+    &:hover {
+      border-color: $accent-on-bg;
+    }
+
+    &--active {
+      border-color: $accent-on-bg;
+      background: alpha($primary-main, 10%);
+      color: $accent-on-bg;
+      font-weight: 600;
+    }
+  }
+
+  &__preview {
+    border: 1.5px dashed $border-color;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: "Poppins", sans-serif;
+  }
+
+  &__preview-icons {
+    display: flex;
+    gap: 10px;
+    color: $accent-on-bg;
+    margin-bottom: 8px;
+  }
+
+  &__preview-title {
+    margin: 0 0 2px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__preview-text {
+    margin: 0;
+    font-size: 0.75rem;
+    color: $text-muted;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+}

@@ -17,6 +17,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import ImageUploadField from "./ImageUploadField";
+import ESignatureField from "./ESignatureField";
 import { setApprovalForm } from "../../../../../features/slice/formSlice";
 
 const GeneralFormFields = ({
@@ -182,6 +183,21 @@ const GeneralFormFields = ({
             initialData={initialData}
           />
         </Box>
+
+        {/* The API leaves e_signature out for anyone who may not see it. */}
+        {(mode === "create" || initialData?.e_signature) && (
+          <Box sx={{ gridColumn: "1 / -1", mt: 0.5 }}>
+            <ESignatureField
+              saved={initialData?.e_signature}
+              isRequired={
+                mode === "create" ||
+                (mode === "edit" && initialData.e_signature.required)
+              }
+              isReadOnly={isReadOnly}
+              isDisabled={isFieldDisabled}
+            />
+          </Box>
+        )}
 
         <Box sx={{ gridColumn: "1 / -1" }}>
           <Controller
@@ -455,6 +471,13 @@ const GeneralFormFields = ({
                 }
                 error={!!errors.id_number}
                 helperText={errors.id_number?.message}
+                sx={{
+                  // the field is disabled while the ID is auto-generated; keep the red border for the error like the other fields
+                  "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
+                    errors.id_number
+                      ? { borderColor: "#d32f2f" }
+                      : {},
+                }}
                 InputProps={{
                   readOnly: isReadOnly || mode === "edit" || mode === "view",
                   endAdornment:

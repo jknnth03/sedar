@@ -396,7 +396,7 @@ const EmploymentTypesForm = ({
               key={field.id}
               sx={{
                 mb: 2,
-                border: "1px solid #e0e0e0",
+                border: "1px solid var(--border-color)",
                 borderRadius: 2,
                 p: 2,
               }}>
@@ -450,9 +450,9 @@ const EmploymentTypesForm = ({
                           sx={{
                             borderRadius: 2,
                             ...(typeLabelDisabled && {
-                              backgroundColor: "#f5f5f5",
+                              backgroundColor: "var(--bg-subtle)",
                               "& .MuiOutlinedInput-notchedOutline": {
-                                borderColor: "#e0e0e0",
+                                borderColor: "var(--border-color)",
                               },
                             }),
                           }}>

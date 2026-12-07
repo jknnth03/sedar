@@ -100,18 +100,18 @@ const FilterStatusDialog = ({
           alignItems: "center",
           justifyContent: "space-between",
           padding: "12px 20px 12px 24px",
-          backgroundColor: "#f8f9fa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <FilterListIcon
-            sx={{ color: "rgb(33, 61, 112)", fontSize: "20px" }}
+            sx={{ color: "var(--accent-on-bg)", fontSize: "1.25rem" }}
           />
           <Typography
             variant="h5"
             sx={{
               fontWeight: 700,
-              fontSize: "16px",
-              color: "rgb(33, 61, 112)",
+              fontSize: "1rem",
+              color: "var(--accent-on-bg)",
               letterSpacing: "0.5px",
             }}>
             FILTER BY STATUS
@@ -120,7 +120,7 @@ const FilterStatusDialog = ({
         <IconButton
           onClick={onClose}
           sx={{
-            color: "#666",
+            color: "var(--text-muted)",
             "&:hover": {
               backgroundColor: "rgba(0, 0, 0, 0.08)",
             },
@@ -139,14 +139,14 @@ const FilterStatusDialog = ({
             sx={{
               textTransform: "none",
               fontWeight: 600,
-              fontSize: "12px",
+              fontSize: "0.75rem",
               padding: "8px 16px",
-              borderColor: "rgb(33, 61, 112)",
-              color: "rgb(33, 61, 112)",
+              borderColor: "var(--accent-on-bg)",
+              color: "var(--accent-on-bg)",
               borderRadius: "8px",
               "&:hover": {
-                borderColor: "rgb(25, 45, 84)",
-                backgroundColor: "rgba(33, 61, 112, 0.04)",
+                borderColor: "var(--accent-on-bg)",
+                backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
               },
             }}>
             {isAllSelected ? "Deselect All" : "Select All"}
@@ -159,7 +159,7 @@ const FilterStatusDialog = ({
               sx={{
                 textTransform: "none",
                 fontWeight: 600,
-                fontSize: "12px",
+                fontSize: "0.75rem",
                 padding: "8px 16px",
                 borderColor: "#dc3545",
                 color: "#dc3545",
@@ -191,12 +191,12 @@ const FilterStatusDialog = ({
                   checked={selectedStatuses.includes(status)}
                   onChange={() => handleStatusToggle(status)}
                   sx={{
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     "&.Mui-checked": {
-                      color: "rgb(33, 61, 112)",
+                      color: "var(--accent-on-bg)",
                     },
                     "&:hover": {
-                      backgroundColor: "rgba(33, 61, 112, 0.04)",
+                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                     },
                   }}
                 />
@@ -208,11 +208,11 @@ const FilterStatusDialog = ({
                 borderRadius: "8px",
                 transition: "all 0.2s ease-in-out",
                 "&:hover": {
-                  backgroundColor: "rgba(33, 61, 112, 0.02)",
+                  backgroundColor: "color-mix(in srgb, var(--palette-primary) 2%, transparent)",
                 },
                 "& .MuiFormControlLabel-label": {
-                  fontSize: "14px",
-                  color: "#333",
+                  fontSize: "0.875rem",
+                  color: "var(--text-primary)",
                   fontWeight: 500,
                   userSelect: "none",
                 },
@@ -227,7 +227,7 @@ const FilterStatusDialog = ({
       <DialogActions
         sx={{
           padding: "20px 24px",
-          backgroundColor: "#f8f9fa",
+          backgroundColor: "var(--bg-subtle)",
           gap: 2,
           justifyContent: "right",
         }}>
@@ -238,13 +238,13 @@ const FilterStatusDialog = ({
             sx={{
               textTransform: "none",
               fontWeight: 600,
-              fontSize: "12px",
-              backgroundColor: "rgb(33, 61, 112)",
+              fontSize: "0.75rem",
+              backgroundColor: "var(--palette-primary)",
               padding: "10px 24px",
               borderRadius: "8px",
               boxShadow: "0 2px 8px rgba(33, 61, 112, 0.3)",
               "&:hover": {
-                backgroundColor: "rgb(25, 45, 84)",
+                backgroundColor: "var(--palette-primary-dark)",
                 boxShadow: "0 4px 12px rgba(33, 61, 112, 0.4)",
               },
             }}>

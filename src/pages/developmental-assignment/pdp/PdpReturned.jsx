@@ -278,7 +278,7 @@ const PdpReturned = ({ searchQuery, dateFilters, onRowClick, onCancel }) => {
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <PdpTable
           submissionsList={submissionsData}
@@ -339,7 +339,7 @@ const PdpReturned = ({ searchQuery, dateFilters, onRowClick, onCancel }) => {
               <Typography
                 sx={{
                   color: "white",
-                  fontSize: "30px",
+                  fontSize: "1.875rem",
                   fontWeight: "normal",
                 }}>
                 {getConfirmationIcon().icon}
@@ -350,7 +350,7 @@ const PdpReturned = ({ searchQuery, dateFilters, onRowClick, onCancel }) => {
             variant="h5"
             sx={{
               fontWeight: 600,
-              color: "rgb(25, 45, 84)",
+              color: "var(--accent-on-bg)",
               marginBottom: 0,
             }}>
             {getConfirmationTitle()}
@@ -361,8 +361,8 @@ const PdpReturned = ({ searchQuery, dateFilters, onRowClick, onCancel }) => {
             variant="body1"
             sx={{
               marginBottom: 2,
-              fontSize: "16px",
-              color: "#333",
+              fontSize: "1rem",
+              color: "var(--text-primary)",
               fontWeight: 400,
             }}>
             {getConfirmationMessage()}
@@ -370,8 +370,8 @@ const PdpReturned = ({ searchQuery, dateFilters, onRowClick, onCancel }) => {
           <Typography
             variant="body2"
             sx={{
-              fontSize: "14px",
-              color: "#666",
+              fontSize: "0.875rem",
+              color: "var(--text-muted)",
               fontWeight: 500,
               textTransform: "uppercase",
               letterSpacing: "0.5px",

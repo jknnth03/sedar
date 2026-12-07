@@ -61,13 +61,13 @@ const EvaluationForMDAProcessingTable = ({
     if (!submission?.employee_name) return "-";
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
           {submission.employee_name}
         </Typography>
         <Typography
           variant="caption"
           color="text.secondary"
-          sx={{ fontSize: "14px" }}>
+          sx={{ fontSize: "0.875rem" }}>
           {submission.employee_number || submission.employee_code || ""}
         </Typography>
       </Box>
@@ -78,7 +78,7 @@ const EvaluationForMDAProcessingTable = ({
     if (!submission?.position_title) return "-";
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontSize: "14px" }}>
+        <Typography variant="body2" sx={{ fontSize: "0.875rem" }}>
           {submission.position_title}
         </Typography>
       </Box>
@@ -118,7 +118,7 @@ const EvaluationForMDAProcessingTable = ({
         label: "COMPLETED",
       },
       cancelled: {
-        color: "#757575",
+        color: "var(--text-muted)",
         bgColor: "#f5f5f5",
         label: "CANCELLED",
       },
@@ -128,7 +128,7 @@ const EvaluationForMDAProcessingTable = ({
       submission.approval_status?.toLowerCase() ||
       submission.status?.toLowerCase();
     const config = statusConfig[status] || {
-      color: "#757575",
+      color: "var(--text-muted)",
       bgColor: "#f5f5f5",
       label: (
         submission.approval_status ||
@@ -149,7 +149,7 @@ const EvaluationForMDAProcessingTable = ({
       <Typography
         variant="body2"
         sx={{
-          fontSize: "14px",
+          fontSize: "0.875rem",
           fontWeight: 600,
         }}>
         {submission.recommendation}
@@ -235,7 +235,7 @@ const EvaluationForMDAProcessingTable = ({
           onClick={(e) => handleViewActivityClick(e, submission)}
           size="small"
           sx={styles.historyIconButton(theme)}>
-          <RestoreIcon sx={{ fontSize: "20px" }} />
+          <RestoreIcon sx={{ fontSize: "1.25rem" }} />
         </IconButton>
       </Tooltip>
     );
@@ -559,7 +559,7 @@ const EvaluationForMDAProcessingTable = ({
               <Typography
                 sx={{
                   color: "white",
-                  fontSize: "30px",
+                  fontSize: "1.875rem",
                   fontWeight: "normal",
                 }}>
                 ?
@@ -570,7 +570,7 @@ const EvaluationForMDAProcessingTable = ({
             variant="h5"
             sx={{
               fontWeight: 600,
-              color: "rgb(25, 45, 84)",
+              color: "var(--accent-on-bg)",
               marginBottom: 0,
             }}>
             Confirmation
@@ -581,8 +581,8 @@ const EvaluationForMDAProcessingTable = ({
             variant="body1"
             sx={{
               marginBottom: 2,
-              fontSize: "16px",
-              color: "#333",
+              fontSize: "1rem",
+              color: "var(--text-primary)",
               fontWeight: 400,
             }}>
             Are you sure you want to <strong>Cancel</strong> this Evaluation
@@ -592,8 +592,8 @@ const EvaluationForMDAProcessingTable = ({
             <Typography
               variant="body2"
               sx={{
-                fontSize: "14px",
-                color: "#666",
+                fontSize: "0.875rem",
+                color: "var(--text-muted)",
                 fontWeight: 500,
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",

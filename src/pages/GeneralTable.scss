@@ -90,7 +90,7 @@
     min-width: 100px !important;
     height: 36px !important;
     padding: 0 16px !important;
-    font-size: 12px !important;
+    font-size: 0.75rem !important;
 
     .MuiButton-startIcon {
       margin-right: 4px !important;
@@ -103,7 +103,7 @@
     min-width: 120px !important;
     height: 38px !important;
     padding: 0 18px !important;
-    font-size: 13px !important;
+    font-size: 0.8125rem !important;
 
     .MuiButton-startIcon {
       margin-right: 6px !important;
@@ -116,7 +116,7 @@
     min-width: 130px !important;
     height: 38px !important;
     padding: 0 20px !important;
-    font-size: 14px !important;
+    font-size: 0.875rem !important;
 
     .MuiButton-startIcon {
       margin-right: 8px !important;
@@ -129,7 +129,7 @@
     min-width: 140px !important;
     height: 38px !important;
     padding: 0 20px !important;
-    font-size: 14px !important;
+    font-size: 0.875rem !important;
 
     .MuiButton-startIcon {
       margin-right: 8px !important;
@@ -141,7 +141,7 @@
     min-width: 100px !important;
     height: 36px !important;
     padding: 0 16px !important;
-    font-size: 12px !important;
+    font-size: 0.75rem !important;
 
     .MuiButton-startIcon {
       margin-right: 4px !important;
@@ -196,7 +196,7 @@
     padding-right: 8px !important;
 
     .MuiFormControlLabel-label {
-      font-size: 11px !important;
+      font-size: 0.6875rem !important;
     }
   }
 
@@ -209,7 +209,7 @@
     padding-right: 10px !important;
 
     .MuiFormControlLabel-label {
-      font-size: 12px !important;
+      font-size: 0.75rem !important;
     }
   }
 
@@ -222,7 +222,7 @@
     padding-right: 12px !important;
 
     .MuiFormControlLabel-label {
-      font-size: 12px !important;
+      font-size: 0.75rem !important;
     }
   }
 
@@ -234,7 +234,7 @@
     padding-right: 8px !important;
 
     .MuiFormControlLabel-label {
-      font-size: 11px !important;
+      font-size: 0.6875rem !important;
     }
   }
 }
@@ -292,14 +292,14 @@
 .table-header {
   font-weight: bold !important;
   font-size: 1.11rem !important;
-  color: rgb(33, 61, 112) !important;
+  color: var(--accent-on-bg) !important;
   display: flex;
 }
 
 .table-header2 {
   font-weight: bold !important;
   font-size: 1.11rem !important;
-  color: rgb(33, 61, 112) !important;
+  color: var(--accent-on-bg) !important;
   width: 200px !important;
   min-width: 200px !important;
   max-width: 200px !important;
@@ -309,14 +309,14 @@
 .table-header3 {
   font-weight: bold !important;
   font-size: 1.11rem !important;
-  color: rgb(33, 61, 112) !important;
+  color: var(--accent-on-bg) !important;
   padding-left: 30px !important;
 }
 
 .table-status.MuiTableCell-root {
   font-weight: bold !important;
   font-size: 1.11rem !important;
-  color: rgb(33, 61, 112) !important;
+  color: var(--accent-on-bg) !important;
   width: 14%;
   text-align: center;
 }
@@ -324,7 +324,7 @@
 .table-id {
   font-weight: bold !important;
   font-size: 1.11rem !important;
-  color: rgb(33, 61, 112) !important;
+  color: var(--accent-on-bg) !important;
   padding-left: 30px !important;
   display: flex;
   width: 10%;
@@ -333,7 +333,7 @@
 .table-id2 {
   font-weight: bold !important;
   font-size: 1.11rem !important;
-  color: rgb(33, 61, 112) !important;
+  color: var(--accent-on-bg) !important;
   padding-left: 30px !important;
   display: flex;
   width: 24%;
@@ -342,7 +342,7 @@
 .table-id3 {
   font-weight: bold !important;
   font-size: 1.11rem !important;
-  color: rgb(33, 61, 112) !important;
+  color: var(--accent-on-bg) !important;
   padding-left: 30px !important;
   display: flex;
   width: 20%;
@@ -409,7 +409,7 @@
   bottom: 0 !important;
   right: 0 !important;
   width: 100% !important;
-  background-color: #fff !important;
+  background-color: var(--bg-paper) !important;
   min-height: 48px !important;
   border: none !important;
   border-top: none !important;

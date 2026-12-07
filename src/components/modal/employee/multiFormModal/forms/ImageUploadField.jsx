@@ -113,7 +113,7 @@ const ImageUploadField = ({
         } else if (existingImageUrl) {
           setImagePreview(
             `${
-              process.env.REACT_APP_API_BASE_URL || ""
+              import.meta.env.VITE_API_BASE_URL || ""
             }/uploads/employees/${existingImageUrl}`
           );
         } else {
@@ -140,7 +140,7 @@ const ImageUploadField = ({
         } else if (existingImageUrl) {
           setImagePreview(
             `${
-              process.env.REACT_APP_API_BASE_URL || ""
+              import.meta.env.VITE_API_BASE_URL || ""
             }/uploads/employees/${existingImageUrl}`
           );
         } else {
@@ -245,10 +245,10 @@ const ImageUploadField = ({
                 alignItems: "center",
                 border: errors.image
                   ? "2px dashed #d32f2f"
-                  : "2px dashed #e0e0e0",
+                  : "2px dashed var(--border-color)",
                 borderRadius: 1,
                 overflow: "hidden",
-                backgroundColor: "#fff",
+                backgroundColor: "var(--bg-paper)",
                 minHeight: "56px",
                 "&:hover": {
                   borderColor:
@@ -258,7 +258,7 @@ const ImageUploadField = ({
                         : "#1976d2"
                       : errors.image
                       ? "#d32f2f"
-                      : "#e0e0e0",
+                      : "var(--border-color)",
                 },
               }}>
               {displayImage && (
@@ -268,7 +268,7 @@ const ImageUploadField = ({
                     sx={{
                       width: 40,
                       height: 40,
-                      border: "1px solid #e0e0e0",
+                      border: "1px solid var(--border-color)",
                     }}
                   />
                 </Box>
@@ -303,7 +303,7 @@ const ImageUploadField = ({
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <div
                     style={{
-                      fontSize: "14px",
+                      fontSize: "0.875rem",
                       color: "#888888",
                       textOverflow: "ellipsis",
                       overflow: "hidden",

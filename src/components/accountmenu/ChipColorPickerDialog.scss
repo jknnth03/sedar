@@ -1,0 +1,333 @@
+@use "../../styles/colors" as *;
+@use "../../styles/mixins.scss" as *;
+
+// ─── Dialog Paper ─────────────────────────────────────────────────────────────
+.ccd-paper {
+  border-radius: 16px !important;
+  background-color: var(--bg-paper) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18) !important;
+  font-family: "Poppins", sans-serif !important;
+  overflow: hidden !important;
+  max-width: 660px !important;
+  width: 92vw !important;
+
+  @include sm {
+    max-width: 100% !important;
+    width: 100vw !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+// ─── Header ───────────────────────────────────────────────────────────────────
+.ccd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 12px;
+  border-bottom: 1px solid var(--border-color);
+
+  @include sm {
+    padding: 14px 16px 10px;
+  }
+}
+
+.ccd-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ccd-icon {
+  color: $accent-on-bg !important;
+  font-size: calc(1.3rem * var(--icon-scale, 1)) !important;
+}
+
+.ccd-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: $accent-on-bg;
+  font-family: "Courier New", monospace;
+  letter-spacing: 1px;
+
+  @include xs {
+    font-size: 0.95rem;
+  }
+}
+
+.ccd-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ccd-reset-all-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: "Poppins", sans-serif;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    border-color: $accent-on-bg;
+    color: $accent-on-bg;
+    background: alpha($primary-main, 5%);
+  }
+}
+
+.ccd-close {
+  color: var(--nav-icon) !important;
+
+  &:hover {
+    background: alpha($primary-main, 8%) !important;
+    color: $accent-on-bg !important;
+  }
+}
+
+// ─── Content ──────────────────────────────────────────────────────────────────
+.ccd-content {
+  padding: 16px 24px 24px !important;
+  overflow-y: auto !important;
+  max-height: 70vh !important;
+
+  @include sm {
+    padding: 12px 14px 20px !important;
+    max-height: 75vh !important;
+  }
+}
+
+// ─── Column Headers ───────────────────────────────────────────────────────────
+.ccd-col-header {
+  display: grid;
+  grid-template-columns: 140px 100px 100px 1fr 28px;
+  gap: 10px;
+  align-items: center;
+  padding: 0 10px 8px;
+  margin-bottom: 8px;
+
+  @include sm {
+    grid-template-columns: 110px 90px 90px 1fr 28px;
+  }
+
+  @include xs {
+    display: none;
+  }
+}
+
+.ccd-col-label-name,
+.ccd-col-label-preview,
+.ccd-col-label-bg,
+.ccd-col-label-text,
+.ccd-col-label-reset {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  font-family: "Poppins", sans-serif;
+}
+
+// ─── Groups ───────────────────────────────────────────────────────────────────
+.ccd-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ccd-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ccd-group-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: $accent-on-bg;
+  font-family: "Poppins", sans-serif;
+  padding: 0 0 4px 2px;
+  border-bottom: 1.5px solid alpha($primary-main, 18%);
+  margin-bottom: 4px;
+}
+
+.ccd-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+// ─── Row ──────────────────────────────────────────────────────────────────────
+.ccd-row {
+  display: grid;
+  grid-template-columns: 140px 100px 100px 1fr 28px;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+
+  @include sm {
+    grid-template-columns: 110px 90px 90px 1fr 28px;
+  }
+
+  @include xs {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 8px;
+  }
+
+  &:hover {
+    background: var(--bg-subtle);
+  }
+
+  &--active {
+    background: var(--bg-subtle);
+    border-color: var(--border-color);
+  }
+}
+
+// ─── Name Input ───────────────────────────────────────────────────────────────
+.ccd-name-input {
+  font-size: 0.76rem;
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 4px 8px;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  transition: border-color 0.15s;
+
+  &:focus {
+    border-color: $accent-on-bg;
+    background: var(--bg-paper);
+  }
+
+  &::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  @include xs {
+    grid-column: 1 / -1;
+  }
+}
+
+// ─── Preview Chip ─────────────────────────────────────────────────────────────
+.ccd-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: "Poppins", sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+
+  @include xs {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+// ─── Swatch Group (swatch + hex label) ────────────────────────────────────────
+.ccd-swatch-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  @include xs {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}
+
+.ccd-hex-label {
+  font-size: 0.64rem;
+  font-family: "Courier New", monospace;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include sm {
+    display: none;
+  }
+}
+
+// ─── Swatches ─────────────────────────────────────────────────────────────────
+.ccd-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+
+  &:hover {
+    transform: scale(1.2);
+  }
+
+  &--active {
+    transform: scale(1.2);
+    box-shadow:
+      0 0 0 2px var(--bg-paper),
+      0 0 0 4px $accent-on-bg;
+  }
+}
+
+// ─── Reset Button ─────────────────────────────────────────────────────────────
+.ccd-reset-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 5px;
+  flex-shrink: 0;
+  transition:
+    color 0.12s,
+    background 0.12s;
+
+  &:hover {
+    color: $accent-on-bg;
+    background: alpha($primary-main, 8%);
+  }
+
+  &--hidden {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

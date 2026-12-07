@@ -106,16 +106,7 @@ const AccountForm = ({
         setIsInitialized(true);
       }
     } else if (mode === "create") {
-      const currentFormValues = getValues();
-      if (currentFormValues.sss_number && !bankValue) {
-        const landBank = banks.find((bank) => bank.id === 1);
-        if (landBank) {
-          setValue("bank", landBank, {
-            shouldValidate: false,
-            shouldDirty: true,
-          });
-        }
-      }
+      // No bank is pre-selected: the user picks it (it used to default to bank id 1 once an SSS number was typed).
       setIsInitialized(true);
     }
   }, [
@@ -257,7 +248,7 @@ const AccountForm = ({
         <Box
           sx={{
             mb: 2,
-            border: "1px solid #e0e0e0",
+            border: "1px solid var(--border-color)",
             borderRadius: 2,
             p: 2,
           }}>
@@ -516,12 +507,12 @@ const AccountForm = ({
                           }}
                           sx={{
                             "& .MuiInputLabel-root": {
-                              color: "rgb(33, 61, 112)",
-                              "&.Mui-focused": { color: "rgb(33, 61, 112)" },
+                              color: "var(--accent-on-bg)",
+                              "&.Mui-focused": { color: "var(--accent-on-bg)" },
                             },
                             "& .MuiFormLabel-root": {
-                              color: "rgb(33, 61, 112)",
-                              "&.Mui-focused": { color: "rgb(33, 61, 112)" },
+                              color: "var(--accent-on-bg)",
+                              "&.Mui-focused": { color: "var(--accent-on-bg)" },
                             },
                           }}
                         />

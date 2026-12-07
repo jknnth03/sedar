@@ -10,6 +10,7 @@ import {
   IconButton,
   CircularProgress,
   Tooltip,
+  Skeleton,
 } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -42,7 +43,7 @@ const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flexShrink: 0,
   padding: "16px 24px",
   "& .MuiTypography-root": {
@@ -55,7 +56,7 @@ const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
 }));
 
 const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flex: 1,
   padding: "0px 10px",
   overflow: "auto",
@@ -63,7 +64,7 @@ const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
     width: "8px",
   },
   "&::-webkit-scrollbar-track": {
-    backgroundColor: "#f1f1f1",
+    backgroundColor: "var(--bg-subtle)",
     borderRadius: "4px",
   },
   "&::-webkit-scrollbar-thumb": {
@@ -76,7 +77,7 @@ const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
 }));
 
 const StyledDialogActions = styled(DialogActions)(({ theme }) => ({
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   justifyContent: "flex-end",
   flexShrink: 0,
   padding: "16px 24px",
@@ -105,8 +106,8 @@ const CreateButton = styled(Button)(({ theme }) => ({
     border: "none !important",
   },
   "&:disabled": {
-    backgroundColor: "#cccccc !important",
-    color: "#666666 !important",
+    backgroundColor: "var(--bg-subtle) !important",
+    color: "var(--text-muted) !important",
     border: "none !important",
   },
 }));
@@ -114,6 +115,49 @@ const CreateButton = styled(Button)(({ theme }) => ({
 const generateUniqueId = (prefix = "attachment") => {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 };
+
+const DataChangeModalSkeleton = () => (
+  <Box
+    sx={{
+      display: "flex",
+      flexDirection: "column",
+      gap: 3,
+      px: 2,
+      py: 1,
+    }}>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        columnGap: 4,
+        rowGap: 2.5,
+      }}>
+      {Array.from({ length: 6 }).map((_, idx) => (
+        <Box
+          key={idx}
+          sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+          <Skeleton variant="rounded" width={90} height={12} />
+          <Skeleton variant="rounded" width="65%" height={20} />
+        </Box>
+      ))}
+    </Box>
+
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        columnGap: 2,
+        rowGap: 1.5,
+      }}>
+      {Array.from({ length: 6 }).map((_, idx) => (
+        <Skeleton key={idx} variant="rounded" height={56} />
+      ))}
+    </Box>
+
+    <Skeleton variant="rounded" height={90} />
+    <Skeleton variant="rounded" height={90} />
+  </Box>
+);
 
 const DataChangeModal = ({
   open,
@@ -355,6 +399,8 @@ const DataChangeModal = ({
 
   useEffect(() => {
     if (open && currentMode === "create" && !formInitialized) {
+      // No to_job_rate: the requestor never sees or enters a salary.
+      // HR sets the new rate later in the MDA.
       reset({
         form_id: { id: 4 },
         employee_id: null,
@@ -362,7 +408,6 @@ const DataChangeModal = ({
         effective_date: null,
         to_position_id: null,
         approved_mrf_id: null,
-        to_job_rate: null,
         justification: "",
         remarks: "",
         attachments: [],
@@ -436,7 +481,6 @@ const DataChangeModal = ({
                     "",
                 }
               : null,
-          to_job_rate: submittable.to_job_rate || "",
           justification: submittable.justification || "",
           remarks: submittable.remarks || "",
         };
@@ -477,12 +521,16 @@ const DataChangeModal = ({
 
   const isProcessing = isLoading || isUpdating;
 
+  const isViewOrEdit = currentMode === "view" || currentMode === "edit";
+  const showSkeleton =
+    isViewOrEdit && (!selectedEntry?.result || !formInitialized);
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <StyledDialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <StyledDialogTitle>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <AssignmentIcon sx={{ color: "rgb(33, 61, 112)" }} />
+            <AssignmentIcon sx={{ color: "var(--accent-on-bg)" }} />
             <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
               {getModalTitle()}
             </Typography>
@@ -496,7 +544,9 @@ const DataChangeModal = ({
                 <span>
                   <IconButton
                     onClick={() => handleModeChange("edit")}
-                    disabled={!shouldEnableEditButton() || isProcessing}
+                    disabled={
+                      !shouldEnableEditButton() || isProcessing || showSkeleton
+                    }
                     size="small"
                     sx={{
                       ml: 1,
@@ -515,10 +565,12 @@ const DataChangeModal = ({
                     }}>
                     <EditIcon
                       sx={{
-                        fontSize: "20px",
+                        fontSize: "1.25rem",
                         "& path": {
                           fill:
-                            shouldEnableEditButton() && !isProcessing
+                            shouldEnableEditButton() &&
+                            !isProcessing &&
+                            !showSkeleton
                               ? "rgba(0, 136, 32, 1)"
                               : "rgba(0, 0, 0, 0.26)",
                         },
@@ -530,26 +582,28 @@ const DataChangeModal = ({
             )}
             {currentMode === "edit" && originalMode === "view" && (
               <Tooltip title="CANCEL EDIT">
-                <IconButton
-                  onClick={handleCancelEdit}
-                  disabled={isProcessing}
-                  size="small"
-                  sx={{
-                    ml: 1,
-                    padding: "8px",
-                    "&:hover": {
-                      backgroundColor: "rgba(235, 0, 0, 0.08)",
-                      transform: "scale(1.1)",
-                      transition: "all 0.2s ease-in-out",
-                    },
-                  }}>
-                  <EditOffIcon
+                <span>
+                  <IconButton
+                    onClick={handleCancelEdit}
+                    disabled={isProcessing}
+                    size="small"
                     sx={{
-                      fontSize: "20px",
-                      "& path": { fill: "rgba(235, 0, 0, 1)" },
-                    }}
-                  />
-                </IconButton>
+                      ml: 1,
+                      padding: "8px",
+                      "&:hover": {
+                        backgroundColor: "rgba(235, 0, 0, 0.08)",
+                        transform: "scale(1.1)",
+                        transition: "all 0.2s ease-in-out",
+                      },
+                    }}>
+                    <EditOffIcon
+                      sx={{
+                        fontSize: "1.25rem",
+                        "& path": { fill: "rgba(235, 0, 0, 1)" },
+                      }}
+                    />
+                  </IconButton>
+                </span>
               </Tooltip>
             )}
           </Box>
@@ -559,11 +613,11 @@ const DataChangeModal = ({
               width: 32,
               height: 32,
               borderRadius: "50%",
-              backgroundColor: "#fff",
-              "&:hover": { backgroundColor: "#f5f5f5" },
+              backgroundColor: "var(--bg-paper)",
+              "&:hover": { backgroundColor: "var(--bg-subtle)" },
               transition: "all 0.2s ease-in-out",
             }}>
-            <CloseIcon sx={{ fontSize: "18px", color: "#333" }} />
+            <CloseIcon sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }} />
           </IconButton>
         </StyledDialogTitle>
 
@@ -571,94 +625,103 @@ const DataChangeModal = ({
           onSubmit={handleSubmit(onSubmit)}
           style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <StyledDialogContent>
-            <DataChangeModalFields
-              isLoading={isProcessing}
-              mode={currentMode}
-              onFormDataCreate={handleFormDataCallback}
-              selectedEntry={selectedEntry}
-              formInitialized={formInitialized}
-              key={`${selectedEntry?.result?.id}-${currentMode}-${formInitialized}-${selectedEntry?.result?.updated_at}`}
-            />
+            {showSkeleton ? (
+              <DataChangeModalSkeleton />
+            ) : (
+              <DataChangeModalFields
+                isLoading={isProcessing}
+                mode={currentMode}
+                onFormDataCreate={handleFormDataCallback}
+                selectedEntry={selectedEntry}
+                formInitialized={formInitialized}
+                key={`${selectedEntry?.result?.id}-${currentMode}-${formInitialized}-${selectedEntry?.result?.updated_at}`}
+              />
+            )}
           </StyledDialogContent>
 
           <StyledDialogActions>
-            {currentMode === "view" && shouldShowCreateMDAButton() && (
-              <Button
-                onClick={handleCreateMDAClick}
-                variant="contained"
-                disabled={!shouldEnableCreateMDAButton() || isProcessing}
-                startIcon={
-                  isProcessing ? <CircularProgress size={16} /> : <AddIcon />
-                }
-                sx={{
-                  backgroundColor:
-                    shouldEnableCreateMDAButton() && !isProcessing
-                      ? "#4CAF50"
-                      : "rgba(76, 175, 80, 0.3)",
-                  color: "white",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  "&:hover": {
+            {currentMode === "view" &&
+              !showSkeleton &&
+              shouldShowCreateMDAButton() && (
+                <Button
+                  onClick={handleCreateMDAClick}
+                  variant="contained"
+                  disabled={!shouldEnableCreateMDAButton() || isProcessing}
+                  startIcon={
+                    isProcessing ? <CircularProgress size={16} /> : <AddIcon />
+                  }
+                  sx={{
                     backgroundColor:
                       shouldEnableCreateMDAButton() && !isProcessing
-                        ? "#45a049"
+                        ? "#4CAF50"
                         : "rgba(76, 175, 80, 0.3)",
-                  },
-                  "&:disabled": {
-                    backgroundColor: "rgba(76, 175, 80, 0.3)",
-                    color: "rgba(255, 255, 255, 0.5)",
-                  },
-                  mr: 2,
-                }}>
-                {isProcessing ? "Processing..." : "Create MDA Form"}
-              </Button>
-            )}
+                    color: "white",
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                    "&:hover": {
+                      backgroundColor:
+                        shouldEnableCreateMDAButton() && !isProcessing
+                          ? "#45a049"
+                          : "rgba(76, 175, 80, 0.3)",
+                    },
+                    "&:disabled": {
+                      backgroundColor: "rgba(76, 175, 80, 0.3)",
+                      color: "rgba(255, 255, 255, 0.5)",
+                    },
+                    mr: 2,
+                  }}>
+                  {isProcessing ? "Processing..." : "Create MDA Form"}
+                </Button>
+              )}
 
-            {currentMode === "view" && shouldShowResubmitButton() && (
-              <Button
-                onClick={handleResubmit}
-                variant="contained"
-                disabled={!shouldEnableResubmitButton() || isProcessing}
-                startIcon={
-                  isProcessing ? <CircularProgress size={16} /> : <SendIcon />
-                }
-                sx={{
-                  backgroundColor:
-                    shouldEnableResubmitButton() && !isProcessing
-                      ? "rgb(33, 61, 112)"
-                      : "rgba(33, 61, 112, 0.3)",
-                  "&:hover": {
+            {currentMode === "view" &&
+              !showSkeleton &&
+              shouldShowResubmitButton() && (
+                <Button
+                  onClick={handleResubmit}
+                  variant="contained"
+                  disabled={!shouldEnableResubmitButton() || isProcessing}
+                  startIcon={
+                    isProcessing ? <CircularProgress size={16} /> : <SendIcon />
+                  }
+                  sx={{
                     backgroundColor:
                       shouldEnableResubmitButton() && !isProcessing
-                        ? "rgb(25, 45, 84)"
-                        : "rgba(33, 61, 112, 0.3)",
-                  },
-                  "&:disabled": {
-                    backgroundColor: "rgba(33, 61, 112, 0.3)",
-                    color: "rgba(255, 255, 255, 0.5)",
-                  },
-                  mr: 2,
-                }}>
-                {isProcessing ? "Resubmitting..." : "Resubmit"}
-              </Button>
-            )}
+                        ? "var(--palette-primary)"
+                        : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
+                    "&:hover": {
+                      backgroundColor:
+                        shouldEnableResubmitButton() && !isProcessing
+                          ? "var(--palette-primary-dark)"
+                          : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
+                    },
+                    "&:disabled": {
+                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
+                      color: "rgba(255, 255, 255, 0.5)",
+                    },
+                    mr: 2,
+                  }}>
+                  {isProcessing ? "Resubmitting..." : "Resubmit"}
+                </Button>
+              )}
 
-            {(currentMode === "create" || currentMode === "edit") && (
-              <CreateButton type="submit" disabled={isProcessing}>
-                {isProcessing ? (
-                  <CircularProgress size={16} />
-                ) : (
-                  <>
-                    {currentMode === "create" ? (
-                      <AddIcon sx={{ fontSize: 16 }} />
-                    ) : (
-                      <EditIcon sx={{ fontSize: 16 }} />
-                    )}
-                    {currentMode === "edit" ? "UPDATE" : "CREATE"}
-                  </>
-                )}
-              </CreateButton>
-            )}
+            {(currentMode === "create" || currentMode === "edit") &&
+              !showSkeleton && (
+                <CreateButton type="submit" disabled={isProcessing}>
+                  {isProcessing ? (
+                    <CircularProgress size={16} />
+                  ) : (
+                    <>
+                      {currentMode === "create" ? (
+                        <AddIcon sx={{ fontSize: "1rem" }} />
+                      ) : (
+                        <EditIcon sx={{ fontSize: "1rem" }} />
+                      )}
+                      {currentMode === "edit" ? "UPDATE" : "CREATE"}
+                    </>
+                  )}
+                </CreateButton>
+              )}
           </StyledDialogActions>
         </form>
       </StyledDialog>

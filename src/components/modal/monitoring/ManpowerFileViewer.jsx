@@ -102,7 +102,7 @@ const ManpowerFileViewer = ({ open, onClose, submissionData }) => {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          borderBottom: "1px solid #e0e0e0",
+          borderBottom: "1px solid var(--border-color)",
         }}>
         <Typography variant="h6" component="div">
           {getFilename()}
@@ -110,7 +110,7 @@ const ManpowerFileViewer = ({ open, onClose, submissionData }) => {
         <IconButton
           onClick={handleClose}
           sx={{
-            color: "#666",
+            color: "var(--text-muted)",
           }}>
           <CloseIcon />
         </IconButton>
@@ -159,7 +159,7 @@ const ManpowerFileViewer = ({ open, onClose, submissionData }) => {
 
       <DialogActions
         sx={{
-          borderTop: "1px solid #e0e0e0",
+          borderTop: "1px solid var(--border-color)",
           padding: "12px 24px",
         }}>
         <Button

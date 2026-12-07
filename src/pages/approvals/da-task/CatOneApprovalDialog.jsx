@@ -11,12 +11,12 @@ import {
   Box,
   CircularProgress,
   Skeleton,
-  Chip,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
+import CatRatingsTable from "./CatRatingsTable";
 
 const CatOneApprovalDialog = ({
   open,
@@ -27,7 +27,6 @@ const CatOneApprovalDialog = ({
   isLoading = false,
   isLoadingData = false,
 }) => {
-  const [comments, setComments] = useState("");
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState(false);
   const [actionType, setActionType] = useState(null);
@@ -49,7 +48,7 @@ const CatOneApprovalDialog = ({
   const handleActionConfirm = async () => {
     if (confirmAction === "approve") {
       setConfirmOpen(false);
-      await onApprove({ comments });
+      await onApprove();
       handleReset();
     } else if (confirmAction === "return") {
       const trimmedReason = reason.trim();
@@ -69,7 +68,6 @@ const CatOneApprovalDialog = ({
   };
 
   const handleReset = () => {
-    setComments("");
     setReason("");
     setReasonError(false);
     setActionType(null);
@@ -84,17 +82,6 @@ const CatOneApprovalDialog = ({
       month: "short",
       day: "numeric",
     });
-  };
-
-  const getRatingColor = (ratingId, ratingScale) => {
-    if (!ratingId || !ratingScale) return "#9e9e9e";
-    const rating = ratingScale.find((r) => r.id === ratingId);
-    if (!rating) return "#9e9e9e";
-    const label = rating.label.toLowerCase();
-    if (label.includes("exceeds")) return "#28a745";
-    if (label.includes("meets")) return "#ffc107";
-    if (label.includes("needs")) return "#dc3545";
-    return "#9e9e9e";
   };
 
   const status = approval?.status || "";
@@ -113,7 +100,7 @@ const CatOneApprovalDialog = ({
   );
 
   const renderSkeletonRow = (fields = 3) => (
-    <Box sx={{ display: "flex", gap: 6, mb: 1.5 }}>
+    <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
       {Array.from({ length: fields }).map((_, index) => (
         <React.Fragment key={index}>{renderSkeletonField()}</React.Fragment>
       ))}
@@ -121,7 +108,7 @@ const CatOneApprovalDialog = ({
   );
 
   const renderSkeletonSection = (title, rows = 2) => (
-    <Box sx={{ backgroundColor: "#ffffff", p: 3, mb: 0 }}>
+    <Box sx={{ backgroundColor: "var(--bg-paper)", p: 3, mb: 0 }}>
       <Skeleton variant="text" width="30%" height={24} sx={{ mb: 2 }} />
       {Array.from({ length: rows }).map((_, index) => (
         <React.Fragment key={index}>{renderSkeletonRow()}</React.Fragment>
@@ -134,8 +121,8 @@ const CatOneApprovalDialog = ({
       <Typography
         variant="caption"
         sx={{
-          color: "rgb(33, 61, 112)",
-          fontSize: "11px",
+          color: "var(--accent-on-bg)",
+          fontSize: "0.6875rem",
           fontWeight: 600,
           display: "block",
           mb: 0.5,
@@ -144,72 +131,11 @@ const CatOneApprovalDialog = ({
       </Typography>
       <Typography
         variant="body2"
-        sx={{ color: "#000000ff", fontSize: "13px", fontWeight: 700 }}>
+        sx={{ color: "#000000ff", fontSize: "0.8125rem", fontWeight: 700 }}>
         {value || "N/A"}
       </Typography>
     </Box>
   );
-
-  const renderItem = (item, depth = 0) => {
-    const rating = ratingScale.find((r) => r.id === item.rating_id);
-
-    return (
-      <Box key={item.id} sx={{ mb: 0.5, ml: depth * 3 }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 2,
-          }}>
-          <Typography
-            variant="body2"
-            sx={{
-              color: "#000000",
-              fontSize: "13px",
-              fontWeight: item.is_header ? 600 : 400,
-              lineHeight: 1.8,
-              flex: 1,
-            }}>
-            {item.text}
-          </Typography>
-          {item.is_rateable && rating && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.75,
-                flexShrink: 0,
-              }}>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "#000000",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                }}>
-                {rating.label}
-              </Typography>
-              <Box
-                sx={{
-                  width: 10,
-                  height: 10,
-                  backgroundColor: getRatingColor(item.rating_id, ratingScale),
-                  borderRadius: "2px",
-                }}
-              />
-            </Box>
-          )}
-        </Box>
-        {item.children && item.children.length > 0 && (
-          <Box sx={{ mt: 0.5 }}>
-            {item.children.map((child) => renderItem(child, depth + 1))}
-          </Box>
-        )}
-      </Box>
-    );
-  };
 
   return (
     <>
@@ -237,14 +163,14 @@ const CatOneApprovalDialog = ({
                 variant="h6"
                 sx={{
                   fontWeight: 600,
-                  color: "rgb(33, 61, 112)",
-                  fontSize: "16px",
+                  color: "var(--accent-on-bg)",
+                  fontSize: "1rem",
                 }}>
                 VIEW CAT 1 REQUEST
               </Typography>
             </Box>
             <IconButton onClick={handleClose} size="small">
-              <CloseIcon sx={{ color: "rgb(33, 61, 112)" }} />
+              <CloseIcon sx={{ color: "var(--accent-on-bg)" }} />
             </IconButton>
           </Box>
         </DialogTitle>
@@ -257,14 +183,14 @@ const CatOneApprovalDialog = ({
             </Box>
           ) : (
             <>
-              <Box sx={{ backgroundColor: "#ffffff", px: 4, pt: 2, pb: 2 }}>
+              <Box sx={{ backgroundColor: "var(--bg-paper)", px: 4, pt: 2, pb: 2 }}>
                 <Typography
                   variant="subtitle2"
                   sx={{
                     fontWeight: 600,
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     mb: 1.5,
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                   }}>
                   Employee Information
                 </Typography>
@@ -319,57 +245,22 @@ const CatOneApprovalDialog = ({
               </Box>
 
               {sections.length > 0 && (
-                <Box sx={{ backgroundColor: "#ffffff", px: 4, pt: 2, pb: 3 }}>
+                <Box sx={{ backgroundColor: "var(--bg-paper)", px: 4, pt: 2, pb: 3 }}>
                   <Typography
                     variant="subtitle2"
                     sx={{
                       fontWeight: 600,
-                      color: "rgb(33, 61, 112)",
+                      color: "var(--accent-on-bg)",
                       mb: 1.5,
-                      fontSize: "14px",
+                      fontSize: "0.875rem",
                     }}>
                     Assessment Details
                   </Typography>
 
-                  {ratingScale.length > 0 && (
-                    <Box sx={{ mb: 3 }}>
-                      <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-                        {ratingScale.map((rating) => (
-                          <Chip
-                            key={rating.id}
-                            label={rating.label.toUpperCase()}
-                            size="small"
-                            sx={{
-                              backgroundColor: getRatingColor(
-                                rating.id,
-                                ratingScale,
-                              ),
-                              color: "white",
-                              fontWeight: 600,
-                              fontSize: "10px",
-                              padding: "2px",
-                            }}
-                          />
-                        ))}
-                      </Box>
-                    </Box>
-                  )}
-
-                  {sections.map((section) => (
-                    <Box key={section.id} sx={{ mb: 3 }}>
-                      <Typography
-                        variant="subtitle2"
-                        sx={{
-                          fontWeight: 600,
-                          color: "rgb(33, 61, 112)",
-                          mb: 2,
-                          fontSize: "13px",
-                        }}>
-                        {section.title}
-                      </Typography>
-                      {section.items.map((item) => renderItem(item))}
-                    </Box>
-                  ))}
+                  <CatRatingsTable
+                    sections={sections}
+                    ratingScale={ratingScale}
+                  />
                 </Box>
               )}
 
@@ -378,13 +269,13 @@ const CatOneApprovalDialog = ({
                   sx={{
                     textAlign: "center",
                     py: 2,
-                    backgroundColor: "#ffffff",
+                    backgroundColor: "var(--bg-paper)",
                     px: 4,
                   }}>
                   <Typography
                     variant="h6"
                     color="text.secondary"
-                    sx={{ fontSize: "16px" }}>
+                    sx={{ fontSize: "1rem" }}>
                     This CAT 1 request has already been processed.
                   </Typography>
                 </Box>
@@ -411,7 +302,7 @@ const CatOneApprovalDialog = ({
                   color: "white",
                   minWidth: "100px",
                   height: "40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   borderRadius: 1,
@@ -437,7 +328,7 @@ const CatOneApprovalDialog = ({
                   color: "white",
                   minWidth: "100px",
                   height: "40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   borderRadius: 1,
@@ -477,13 +368,13 @@ const CatOneApprovalDialog = ({
             justifyContent="center"
             alignItems="center"
             mb={2}>
-            <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
           </Box>
           <Typography
             variant="h6"
             fontWeight="bold"
             textAlign="center"
-            sx={{ color: "#213d70", fontSize: "18px" }}>
+            sx={{ color: "var(--accent-on-bg)", fontSize: "1.125rem" }}>
             {confirmAction === "approve"
               ? "Confirm Approval"
               : "Confirm Return"}
@@ -494,7 +385,7 @@ const CatOneApprovalDialog = ({
           <Typography
             variant="body1"
             gutterBottom
-            sx={{ fontSize: "14px", mb: 2 }}>
+            sx={{ fontSize: "0.875rem", mb: 2 }}>
             {confirmAction === "approve"
               ? "Are you sure you want to Approve this CAT 1 request?"
               : "Are you sure you want to Return this CAT 1 request?"}
@@ -502,8 +393,9 @@ const CatOneApprovalDialog = ({
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ fontSize: "13px", mb: 3 }}>
-            CAT 1 Request ID: {approval?.id || "N/A"}
+            sx={{ fontSize: "0.8125rem", mb: 3 }}>
+            {approval?.developmental_assignment?.reference_number || "N/A"} ·{" "}
+            {approval?.employee_name || "N/A"}
           </Typography>
 
           {confirmAction === "return" && (
@@ -521,20 +413,6 @@ const CatOneApprovalDialog = ({
               required
               error={reasonError}
               helperText={reasonError ? "Reason is required" : ""}
-              variant="outlined"
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
-            />
-          )}
-
-          {confirmAction === "approve" && (
-            <TextField
-              label="Comments (Optional)"
-              placeholder="Add any comments..."
-              value={comments}
-              onChange={(e) => setComments(e.target.value)}
-              multiline
-              rows={3}
-              fullWidth
               variant="outlined"
               sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
             />

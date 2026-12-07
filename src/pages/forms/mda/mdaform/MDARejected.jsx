@@ -227,7 +227,7 @@ const MDARejected = ({ searchQuery, dateFilters, onCancel }) => {
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          backgroundColor: "#fafafa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Box
           sx={{
@@ -235,7 +235,7 @@ const MDARejected = ({ searchQuery, dateFilters, onCancel }) => {
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
           }}>
           <MDAForApprovalTable
             submissionsList={filteredSubmissions}

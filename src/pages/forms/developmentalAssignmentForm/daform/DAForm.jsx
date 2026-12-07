@@ -120,20 +120,20 @@ const CustomSearchBar = ({
             borderRadius: "8px",
             backgroundColor: hasActiveFilters
               ? "rgba(0, 133, 49, 0.04)"
-              : "white",
+              : "var(--bg-paper)",
             color: iconColor,
             position: "relative",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: hasActiveFilters
                 ? "rgba(0, 133, 49, 0.08)"
-                : "#f5f5f5",
+                : "var(--bg-subtle)",
               borderColor: hasActiveFilters
                 ? "rgba(0, 133, 49, 1)"
-                : "rgb(33, 61, 112)",
+                : "var(--accent-on-bg)",
             },
           }}>
-          <CalendarTodayIcon sx={{ fontSize: "18px" }} />
+          <CalendarTodayIcon sx={{ fontSize: "1.125rem" }} />
           {hasActiveFilters && (
             <Box
               sx={{
@@ -148,7 +148,7 @@ const CustomSearchBar = ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "10px",
+                fontSize: "0.625rem",
                 fontWeight: 600,
               }}>
               1
@@ -182,18 +182,18 @@ const CustomSearchBar = ({
               height: "36px",
               backgroundColor: hasActiveFilters
                 ? "rgba(76, 175, 80, 0.04)"
-                : "white",
+                : "var(--bg-paper)",
               transition: "all 0.2s ease-in-out",
               "&:hover": {
                 backgroundColor: hasActiveFilters
                   ? "rgba(76, 175, 80, 0.08)"
-                  : "#f5f5f5",
-                borderColor: hasActiveFilters ? "#4caf50" : "rgb(33, 61, 112)",
+                  : "var(--bg-subtle)",
+                borderColor: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
               },
               "& .MuiFormControlLabel-label": {
-                fontSize: "12px",
+                fontSize: "0.75rem",
                 fontWeight: 600,
-                color: hasActiveFilters ? "#4caf50" : "rgb(33, 61, 112)",
+                color: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
                 letterSpacing: "0.5px",
               },
             }}
@@ -205,15 +205,14 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search DA Form..."}
         value={searchQuery}
         onChange={handleSearchChange}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
             <SearchIcon
               sx={{
-                color: isLoading ? "#ccc" : "#666",
+                color: isLoading ? "#ccc" : "var(--text-muted)",
                 marginRight: 1,
-                fontSize: "20px",
+                fontSize: "1.25rem",
               }}
             />
           ),
@@ -223,30 +222,30 @@ const CustomSearchBar = ({
           sx: {
             height: "36px",
             width: "320px",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "& .MuiOutlinedInput-root": {
               height: "36px",
               "& fieldset": {
-                borderColor: "#ccc",
+                borderColor: "var(--border-color)",
                 transition: "border-color 0.2s ease-in-out",
               },
               "&:hover fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
                 borderWidth: "2px",
               },
               "&.Mui-disabled": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
             },
           },
         }}
         sx={{
           "& .MuiInputBase-input": {
-            fontSize: "14px",
+            fontSize: "0.875rem",
             "&::placeholder": {
               opacity: 0.7,
             },
@@ -614,7 +613,7 @@ const DAForm = () => {
                       onClick={handleAddNew}
                       disabled={isLoading}
                       sx={{
-                        backgroundColor: "rgb(33, 61, 112)",
+                        backgroundColor: "var(--palette-primary)",
                         color: "white",
                         width: "36px",
                         height: "36px",
@@ -622,16 +621,16 @@ const DAForm = () => {
                         boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
                         transition: "all 0.2s ease-in-out",
                         "&:hover": {
-                          backgroundColor: "rgb(25, 45, 84)",
+                          backgroundColor: "var(--palette-primary-dark)",
                           boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
                           transform: "translateY(-1px)",
                         },
                         "&:disabled": {
-                          backgroundColor: "#ccc",
+                          backgroundColor: "var(--bg-subtle)",
                           boxShadow: "none",
                         },
                       }}>
-                      <AddIcon sx={{ fontSize: "18px" }} />
+                      <AddIcon sx={{ fontSize: "1.125rem" }} />
                     </IconButton>
                   ) : (
                     <Button
@@ -640,14 +639,14 @@ const DAForm = () => {
                       startIcon={<AddIcon />}
                       disabled={isLoading}
                       sx={{
-                        backgroundColor: "rgb(33, 61, 112)",
+                        backgroundColor: "var(--palette-primary)",
                         height: isMobile ? "36px" : "38px",
                         width: isMobile ? "auto" : "140px",
                         minWidth: isMobile ? "100px" : "140px",
                         padding: isMobile ? "0 16px" : "0 20px",
                         textTransform: "none",
                         fontWeight: 600,
-                        fontSize: isMobile ? "12px" : "14px",
+                        fontSize: isMobile ? "0.75rem" : "0.875rem",
                         borderRadius: "8px",
                         boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
                         transition: "all 0.2s ease-in-out",
@@ -655,12 +654,12 @@ const DAForm = () => {
                           marginRight: isMobile ? "4px" : "8px",
                         },
                         "&:hover": {
-                          backgroundColor: "rgb(25, 45, 84)",
+                          backgroundColor: "var(--palette-primary-dark)",
                           boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
                           transform: "translateY(-1px)",
                         },
                         "&:disabled": {
-                          backgroundColor: "#ccc",
+                          backgroundColor: "var(--bg-subtle)",
                           boxShadow: "none",
                         },
                       }}>

@@ -267,7 +267,7 @@ const EvaluationApprovalDialog = ({
                       gap: 1,
                       mb: 2,
                     }}>
-                    <TrendingUpIcon sx={{ color: "rgb(33, 61, 112)" }} />
+                    <TrendingUpIcon sx={{ color: "var(--accent-on-bg)" }} />
                     <Typography
                       variant="subtitle2"
                       sx={styles.sectionTitleStyles}>
@@ -282,9 +282,9 @@ const EvaluationApprovalDialog = ({
                         key={objective.id}
                         sx={{
                           p: 2,
-                          backgroundColor: "#f8f9fa",
+                          backgroundColor: "var(--bg-subtle)",
                           borderRadius: "8px",
-                          border: "1px solid #e0e0e0",
+                          border: "1px solid var(--border-color)",
                         }}>
                         <Box
                           sx={{
@@ -297,8 +297,8 @@ const EvaluationApprovalDialog = ({
                             variant="subtitle2"
                             sx={{
                               fontWeight: 700,
-                              color: "rgb(33, 61, 112)",
-                              fontSize: "14px",
+                              color: "var(--accent-on-bg)",
+                              fontSize: "0.875rem",
                             }}>
                             {index + 1}. {objective.objective_name}
                           </Typography>
@@ -306,7 +306,7 @@ const EvaluationApprovalDialog = ({
                             label={`${objective.distribution_percentage}%`}
                             size="small"
                             sx={{
-                              backgroundColor: "rgb(33, 61, 112)",
+                              backgroundColor: "var(--palette-primary)",
                               color: "white",
                               fontWeight: 600,
                             }}
@@ -323,8 +323,8 @@ const EvaluationApprovalDialog = ({
                             <Typography
                               variant="caption"
                               sx={{
-                                color: "#666",
-                                fontSize: "11px",
+                                color: "var(--text-muted)",
+                                fontSize: "0.6875rem",
                                 fontWeight: 600,
                                 textTransform: "uppercase",
                                 letterSpacing: "0.5px",
@@ -334,8 +334,8 @@ const EvaluationApprovalDialog = ({
                             <Typography
                               variant="body2"
                               sx={{
-                                color: "#333",
-                                fontSize: "13px",
+                                color: "var(--text-primary)",
+                                fontSize: "0.8125rem",
                                 mt: 0.5,
                                 whiteSpace: "pre-wrap",
                               }}>
@@ -349,14 +349,14 @@ const EvaluationApprovalDialog = ({
                               gap: 2,
                               mt: 1,
                               pt: 1,
-                              borderTop: "1px solid #e0e0e0",
+                              borderTop: "1px solid var(--border-color)",
                             }}>
                             <Box sx={{ flex: 1 }}>
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: "#666",
-                                  fontSize: "11px",
+                                  color: "var(--text-muted)",
+                                  fontSize: "0.6875rem",
                                   fontWeight: 600,
                                   textTransform: "uppercase",
                                 }}>
@@ -365,8 +365,8 @@ const EvaluationApprovalDialog = ({
                               <Typography
                                 variant="body2"
                                 sx={{
-                                  color: "#333",
-                                  fontSize: "13px",
+                                  color: "var(--text-primary)",
+                                  fontSize: "0.8125rem",
                                   fontWeight: 600,
                                   mt: 0.5,
                                 }}>
@@ -377,8 +377,8 @@ const EvaluationApprovalDialog = ({
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: "#666",
-                                  fontSize: "11px",
+                                  color: "var(--text-muted)",
+                                  fontSize: "0.6875rem",
                                   fontWeight: 600,
                                   textTransform: "uppercase",
                                 }}>
@@ -387,8 +387,8 @@ const EvaluationApprovalDialog = ({
                               <Typography
                                 variant="body2"
                                 sx={{
-                                  color: "#333",
-                                  fontSize: "13px",
+                                  color: "var(--text-primary)",
+                                  fontSize: "0.8125rem",
                                   fontWeight: 600,
                                   mt: 0.5,
                                 }}>
@@ -399,8 +399,8 @@ const EvaluationApprovalDialog = ({
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: "#666",
-                                  fontSize: "11px",
+                                  color: "var(--text-muted)",
+                                  fontSize: "0.6875rem",
                                   fontWeight: 600,
                                   textTransform: "uppercase",
                                 }}>
@@ -409,8 +409,8 @@ const EvaluationApprovalDialog = ({
                               <Typography
                                 variant="body2"
                                 sx={{
-                                  color: "#333",
-                                  fontSize: "13px",
+                                  color: "var(--text-primary)",
+                                  fontSize: "0.8125rem",
                                   fontWeight: 600,
                                   mt: 0.5,
                                 }}>
@@ -424,8 +424,8 @@ const EvaluationApprovalDialog = ({
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: "#666",
-                                  fontSize: "11px",
+                                  color: "var(--text-muted)",
+                                  fontSize: "0.6875rem",
                                   fontWeight: 600,
                                   textTransform: "uppercase",
                                 }}>
@@ -434,8 +434,8 @@ const EvaluationApprovalDialog = ({
                               <Typography
                                 variant="body2"
                                 sx={{
-                                  color: "#333",
-                                  fontSize: "13px",
+                                  color: "var(--text-primary)",
+                                  fontSize: "0.8125rem",
                                   mt: 0.5,
                                 }}>
                                 {objective.remarks}

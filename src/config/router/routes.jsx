@@ -3,6 +3,7 @@ import PrivateRoutes from "../../pages/index.jsx";
 import Login from "../../pages/login/Login";
 import Dashboard from "../../pages/dashboard/Dashboard";
 import Positions from "../../pages/masterlist/positions/Positions.jsx";
+import PositionSetup from "../../pages/masterlist/position-setup/PositionSetup.jsx";
 import Titles from "../../pages/extras/Titles.jsx";
 import Schedules from "../../pages/extras/Schedules.jsx";
 import Teams from "../../pages/extras/Teams.jsx";
@@ -583,6 +584,14 @@ export const ROUTES = [
         element: <Positions />,
         handle: {
           permission: MODULES.MASTERLIST.children.POSITIONS.permissionId,
+        },
+      },
+      {
+        id: "MASTERLIST.POSITIONSETUP",
+        path: `${MODULES.MASTERLIST.path}/${MODULES.MASTERLIST.children.POSITIONSETUP.path}`,
+        element: <PositionSetup />,
+        handle: {
+          permission: MODULES.MASTERLIST.children.POSITIONSETUP.permissionId,
         },
       },
       {

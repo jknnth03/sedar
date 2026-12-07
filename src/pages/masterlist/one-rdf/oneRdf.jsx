@@ -41,7 +41,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search charging..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -157,7 +156,7 @@ const OneRdf = () => {
           <TableContainer
             sx={{
               ...styles.tableContainerStyles,
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
             }}>
             <Table stickyHeader>
               <TableHead>

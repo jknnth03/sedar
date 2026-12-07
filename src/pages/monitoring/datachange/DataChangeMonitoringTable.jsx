@@ -40,13 +40,13 @@ const DataChangeMonitoringTable = ({
     if (!employeeName) return "-";
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
           {employeeName}
         </Typography>
         <Typography
           variant="caption"
           color="text.secondary"
-          sx={{ fontSize: "14px" }}>
+          sx={{ fontSize: "0.875rem" }}>
           {employeeCode || ""}
         </Typography>
       </Box>
@@ -57,7 +57,7 @@ const DataChangeMonitoringTable = ({
     if (!submittedBy) return "-";
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
           {submittedBy}
         </Typography>
       </Box>
@@ -87,7 +87,7 @@ const DataChangeMonitoringTable = ({
         label: "REJECTED",
       },
       cancelled: {
-        color: "#757575",
+        color: "var(--text-muted)",
         bgColor: "#f5f5f5",
         label: "CANCELLED",
       },
@@ -125,7 +125,7 @@ const DataChangeMonitoringTable = ({
 
     const status = submission.status?.toLowerCase();
     const config = statusConfig[status] || {
-      color: "#757575",
+      color: "var(--text-muted)",
       bgColor: "#f5f5f5",
       label: status?.toUpperCase() || "UNKNOWN",
     };
@@ -153,7 +153,7 @@ const DataChangeMonitoringTable = ({
           onClick={(e) => handleViewActivityClick(e, submission)}
           size="small"
           sx={styles.historyIconButton(theme)}>
-          <RestoreIcon sx={{ fontSize: "20px" }} />
+          <RestoreIcon sx={{ fontSize: "1.25rem" }} />
         </IconButton>
       </Tooltip>
     );

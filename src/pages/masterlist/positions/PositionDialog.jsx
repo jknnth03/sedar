@@ -166,7 +166,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
               key={index}
               sx={{
                 borderBottom:
-                  index < requestors.length - 1 ? "1px solid #e0e0e0" : "none",
+                  index < requestors.length - 1 ? "1px solid var(--border-color)" : "none",
               }}>
               <ListItemText
                 primary={requestor}
@@ -187,7 +187,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
             key={requestor?.id || index}
             sx={{
               borderBottom:
-                index < requestors.length - 1 ? "1px solid #e0e0e0" : "none",
+                index < requestors.length - 1 ? "1px solid var(--border-color)" : "none",
               flexDirection: "column",
               alignItems: "flex-start",
             }}>
@@ -280,7 +280,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          backgroundColor: "#f5f5f5",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         {fileUrl ? (
           <iframe
@@ -312,7 +312,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
           />
         ) : (
           <Box textAlign="center">
-            <AttachFile sx={{ fontSize: 64, color: "text.secondary", mb: 2 }} />
+            <AttachFile sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }} />
             <Typography variant="h6" color="text.secondary">
               {currentFileName}
             </Typography>
@@ -343,14 +343,14 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
         fullWidth: false,
         PaperProps: {
           sx: {
-            width: "77vw",
+            width: { xs: "96vw", md: "77vw" },
             height: "96vh",
-            maxWidth: "80vw",
+            maxWidth: { xs: "96vw", md: "80vw" },
             maxHeight: "96vh",
             margin: "0",
             position: "fixed",
             top: "2vh",
-            left: "320px",
+            left: { xs: "2vw", md: "320px" },
             transform: "none",
             borderRadius: 2,
             boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
@@ -397,7 +397,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
           borderBottom: 1,
           borderColor: "divider",
           padding: "12px 24px",
-          backgroundColor: "#f8f9fa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           {getDialogTitle()}

@@ -37,6 +37,7 @@ import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
 import CustomTablePagination from "../zzzreusable/CustomTablePagination";
 import NoDataFound from "../NoDataFound";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const Files = ({
   searchQuery,
   showArchived,
@@ -471,16 +472,7 @@ const Files = ({
             </TableHead>
             <TableBody>
               {isLoadingState ? (
-                <TableRow>
-                  <TableCell colSpan={3} align="center">
-                    <Box sx={{ py: 4 }}>
-                      <CircularProgress size={32} />
-                      <Typography variant="body2" sx={{ mt: 2 }}>
-                        Loading files...
-                      </Typography>
-                    </Box>
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={3} />
               ) : error ? (
                 <TableRow>
                   <TableCell colSpan={3} align="center" className="table-cell">
@@ -659,7 +651,7 @@ const Files = ({
             justifyContent: "space-between",
             alignItems: "center",
             pb: 2,
-            color: "rgb(33, 61, 112)",
+            color: "var(--accent-on-bg)",
             fontWeight: "bold",
           }}>
           <Typography variant="h6" component="div">
@@ -694,12 +686,12 @@ const Files = ({
                     {employeeDetails.files.map((file, index) => (
                       <Box
                         key={file.id || index}
-                        sx={{ border: "1px solid #e0e0e0", borderRadius: 1 }}>
+                        sx={{ border: "1px solid var(--border-color)", borderRadius: 1 }}>
                         <Box
                           sx={{
-                            backgroundColor: "#f8f9fa",
+                            backgroundColor: "var(--bg-subtle)",
                             p: 2,
-                            borderBottom: "1px solid #e0e0e0",
+                            borderBottom: "1px solid var(--border-color)",
                             display: "flex",
                             alignItems: "center",
                             gap: 2,

@@ -68,7 +68,7 @@ const ApprovalFlowFormFields = ({
   return (
     <Grid container spacing={1.2}>
       <Grid item xs={12} md={6}>
-        <Grid item xs={12} sm={4} sx={{ minWidth: "460px", maxWidth: "460px" }}>
+        <Grid item xs={12} sm={4} sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}>
           <Controller
             name="form_id"
             control={control}
@@ -138,7 +138,7 @@ const ApprovalFlowFormFields = ({
                         readOnly: isReadOnly,
                       }}
                       sx={{
-                        backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+                        backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
                       }}
                     />
                   )}
@@ -150,7 +150,7 @@ const ApprovalFlowFormFields = ({
       </Grid>
 
       <Grid item xs={12} md={6}>
-        <Grid item xs={12} sm={4} sx={{ minWidth: "460px", maxWidth: "460px" }}>
+        <Grid item xs={12} sm={4} sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}>
           <Controller
             name="rdf_charging"
             control={control}
@@ -222,8 +222,8 @@ const ApprovalFlowFormFields = ({
                       }}
                       sx={{
                         backgroundColor: isChargingFieldDisabled()
-                          ? "#f5f5f5"
-                          : "white",
+                          ? "var(--bg-subtle)"
+                          : "var(--bg-paper)",
                       }}
                     />
                   )}
@@ -239,7 +239,7 @@ const ApprovalFlowFormFields = ({
           item
           xs={12}
           sm={4}
-          sx={{ minWidth: "460px", maxWidth: "460px" }}></Grid>
+          sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}></Grid>
         <Controller
           name="department"
           control={control}
@@ -255,8 +255,8 @@ const ApprovalFlowFormFields = ({
                 value={noChargingChecked ? "" : field.value || ""}
                 sx={{
                   backgroundColor: isChargingFieldDisabled()
-                    ? "#f5f5f5"
-                    : "white",
+                    ? "var(--bg-subtle)"
+                    : "var(--bg-paper)",
                 }}>
                 {safeFilteredDepartments.map((department) => (
                   <MenuItem key={department.id} value={department.id}>
@@ -274,7 +274,7 @@ const ApprovalFlowFormFields = ({
           item
           xs={12}
           sm={4}
-          sx={{ minWidth: "460px", maxWidth: "460px" }}></Grid>
+          sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}></Grid>
         <Controller
           name="company"
           control={control}
@@ -290,8 +290,8 @@ const ApprovalFlowFormFields = ({
                 value={noChargingChecked ? "" : field.value || ""}
                 sx={{
                   backgroundColor: isChargingFieldDisabled()
-                    ? "#f5f5f5"
-                    : "white",
+                    ? "var(--bg-subtle)"
+                    : "var(--bg-paper)",
                 }}>
                 {safeFilteredCompanies.map((company) => (
                   <MenuItem key={company.id} value={company.id}>
@@ -309,7 +309,7 @@ const ApprovalFlowFormFields = ({
           item
           xs={12}
           sm={4}
-          sx={{ minWidth: "460px", maxWidth: "460px" }}></Grid>
+          sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}></Grid>
         <Controller
           name="business_unit"
           control={control}
@@ -325,8 +325,8 @@ const ApprovalFlowFormFields = ({
                 value={noChargingChecked ? "" : field.value || ""}
                 sx={{
                   backgroundColor: isChargingFieldDisabled()
-                    ? "#f5f5f5"
-                    : "white",
+                    ? "var(--bg-subtle)"
+                    : "var(--bg-paper)",
                 }}>
                 {safeFilteredBusinessUnits.map((businessUnit) => (
                   <MenuItem key={businessUnit.id} value={businessUnit.id}>
@@ -344,7 +344,7 @@ const ApprovalFlowFormFields = ({
           item
           xs={12}
           sm={4}
-          sx={{ minWidth: "460px", maxWidth: "460px" }}></Grid>
+          sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}></Grid>
         <Controller
           name="unit"
           control={control}
@@ -360,8 +360,8 @@ const ApprovalFlowFormFields = ({
                 value={noChargingChecked ? "" : field.value || ""}
                 sx={{
                   backgroundColor: isChargingFieldDisabled()
-                    ? "#f5f5f5"
-                    : "white",
+                    ? "var(--bg-subtle)"
+                    : "var(--bg-paper)",
                 }}>
                 {safeFilteredUnits.map((unit) => (
                   <MenuItem key={unit.id} value={unit.id}>
@@ -379,7 +379,7 @@ const ApprovalFlowFormFields = ({
           item
           xs={12}
           sm={4}
-          sx={{ minWidth: "460px", maxWidth: "460px" }}></Grid>
+          sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}></Grid>
         <Controller
           name="sub_unit"
           control={control}
@@ -395,8 +395,8 @@ const ApprovalFlowFormFields = ({
                 value={noChargingChecked ? "" : field.value || ""}
                 sx={{
                   backgroundColor: isChargingFieldDisabled()
-                    ? "#f5f5f5"
-                    : "white",
+                    ? "var(--bg-subtle)"
+                    : "var(--bg-paper)",
                 }}>
                 {safeFilteredSubUnits.map((subUnit) => (
                   <MenuItem key={subUnit.id} value={subUnit.id}>
@@ -414,7 +414,7 @@ const ApprovalFlowFormFields = ({
           item
           xs={12}
           sm={4}
-          sx={{ minWidth: "460px", maxWidth: "460px" }}></Grid>
+          sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}></Grid>
         <Controller
           name="location"
           control={control}
@@ -430,8 +430,8 @@ const ApprovalFlowFormFields = ({
                 value={noChargingChecked ? "" : field.value || ""}
                 sx={{
                   backgroundColor: isChargingFieldDisabled()
-                    ? "#f5f5f5"
-                    : "white",
+                    ? "var(--bg-subtle)"
+                    : "var(--bg-paper)",
                 }}>
                 {safeFilteredLocations.map((location) => (
                   <MenuItem key={location.id} value={location.id}>
@@ -449,7 +449,7 @@ const ApprovalFlowFormFields = ({
           item
           xs={12}
           sm={4}
-          sx={{ minWidth: "460px", maxWidth: "460px" }}></Grid>
+          sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}></Grid>
         <Controller
           name="name"
           control={control}
@@ -469,7 +469,7 @@ const ApprovalFlowFormFields = ({
               helperText={errors.name?.message}
               disabled={isReadOnly}
               sx={{
-                backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+                backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
               }}
             />
           )}
@@ -477,7 +477,7 @@ const ApprovalFlowFormFields = ({
       </Grid>
 
       <Grid item xs={12} md={6}>
-        <Grid item xs={12} sm={4} sx={{ minWidth: "460px", maxWidth: "460px" }}>
+        <Grid item xs={12} sm={4} sx={{ width: { xs: "100%", sm: "460px" }, maxWidth: "100%" }}>
           <Controller
             name="receiver_user_id"
             control={control}
@@ -544,7 +544,7 @@ const ApprovalFlowFormFields = ({
                         readOnly: isReadOnly,
                       }}
                       sx={{
-                        backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+                        backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
                       }}
                     />
                   )}
@@ -575,7 +575,7 @@ const ApprovalFlowFormFields = ({
               helperText={errors.description?.message}
               disabled={isReadOnly}
               sx={{
-                backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+                backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
               }}
             />
           )}

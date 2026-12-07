@@ -50,6 +50,13 @@ const catOneTemplateApi = sedarApi
         }),
         invalidatesTags: ["catOneTemplate"],
       }),
+      archiveCatOneTemplate: build.mutation({
+        query: (id) => ({
+          url: `assessment-templates/${id}`,
+          method: "DELETE",
+        }),
+        invalidatesTags: ["catOneTemplate"],
+      }),
     }),
   });
 
@@ -58,6 +65,7 @@ export const {
   useGetCatOneTemplateByIdQuery,
   useCreateCatOneTemplateMutation,
   useUpdateCatOneTemplateMutation,
+  useArchiveCatOneTemplateMutation,
 } = catOneTemplateApi;
 
 export default catOneTemplateApi;

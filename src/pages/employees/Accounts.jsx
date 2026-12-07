@@ -33,6 +33,7 @@ import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainA
 import CustomTablePagination from "../zzzreusable/CustomTablePagination";
 import NoDataFound from "../NoDataFound";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const Accounts = ({
   searchQuery: parentSearchQuery,
   showArchived: parentShowArchived,
@@ -382,16 +383,7 @@ const Accounts = ({
             </TableHead>
             <TableBody>
               {isLoadingState ? (
-                <TableRow>
-                  <TableCell colSpan={7} align="center">
-                    <Box sx={{ py: 4 }}>
-                      <CircularProgress size={32} />
-                      <Typography variant="body2" sx={{ mt: 2 }}>
-                        Loading accounts...
-                      </Typography>
-                    </Box>
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={7} />
               ) : accountList.length > 0 ? (
                 accountList.map((account) => (
                   <TableRow
@@ -553,7 +545,7 @@ const Accounts = ({
             justifyContent="center"
             alignItems="center"
             mb={1}>
-            <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
           </Box>
           <Typography
             variant="h6"

@@ -78,17 +78,17 @@ const CustomSearchBar = ({
             height: "36px",
             border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
             borderRadius: "8px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             color: iconColor,
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
           }}>
-          <ArchiveIcon sx={{ fontSize: "18px" }} />
+          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
         </IconButton>
       ) : (
         <FormControlLabel
@@ -110,16 +110,16 @@ const CustomSearchBar = ({
             paddingLeft: "8px",
             paddingRight: "12px",
             height: "36px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
             "& .MuiFormControlLabel-label": {
-              fontSize: "12px",
+              fontSize: "0.75rem",
               fontWeight: 600,
               color: labelColor,
               letterSpacing: "0.5px",
@@ -132,13 +132,12 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search approval forms..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
-            <SearchIcon sx={styles.searchIcon(isLoading, isVerySmall)} />
+            <SearchIcon sx={styles.searchIcon(false, isVerySmall)} />
           ),
-          sx: styles.searchInputProps(isLoading, isVerySmall, isMobile),
+          sx: styles.searchInputProps(false, isVerySmall, isMobile),
         }}
         sx={{
           ...(isVerySmall
@@ -369,7 +368,7 @@ const ApprovalForm = () => {
           color: isActive ? "#2e7d32" : "#d32f2f",
           border: `1px solid ${isActive ? "#4caf50" : "#d32f2f"}`,
           fontWeight: 600,
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           height: "24px",
           borderRadius: "12px",
           "& .MuiChip-label": {
@@ -412,17 +411,17 @@ const ApprovalForm = () => {
                   sx={{
                     width: "36px",
                     height: "36px",
-                    backgroundColor: "rgb(33, 61, 112)",
+                    backgroundColor: "var(--palette-primary)",
                     color: "white",
                     borderRadius: "8px",
                     "&:hover": {
-                      backgroundColor: "rgb(25, 45, 84)",
+                      backgroundColor: "var(--palette-primary-dark)",
                     },
                     "&:disabled": {
-                      backgroundColor: "#ccc",
+                      backgroundColor: "var(--bg-subtle)",
                     },
                   }}>
-                  <AddIcon sx={{ fontSize: "18px" }} />
+                  <AddIcon sx={{ fontSize: "1.125rem" }} />
                 </IconButton>
               ) : (
                 <Button
@@ -431,9 +430,9 @@ const ApprovalForm = () => {
                   startIcon={<AddIcon />}
                   sx={{
                     ...styles.createButton,
-                    backgroundColor: "rgb(33, 61, 112)",
+                    backgroundColor: "var(--palette-primary)",
                     "&:hover": {
-                      backgroundColor: "rgb(25, 45, 84)",
+                      backgroundColor: "var(--palette-primary-dark)",
                     },
                   }}>
                   CREATE
@@ -455,7 +454,7 @@ const ApprovalForm = () => {
           <TableContainer
             sx={{
               ...styles.tableContainerStyles,
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
             }}>
             <Table stickyHeader>
               <TableHead>
@@ -617,18 +616,10 @@ const ApprovalForm = () => {
                       {!isMobile && !isTablet && (
                         <TableCell sx={styles.formNameCell}>
                           <Tooltip
-                            title={
-                              form.description || "No description available"
-                            }
+                            title={form.description || ""}
                             placement="top">
-                            <span
-                              style={{
-                                ...styles.cellContentStyles,
-                                fontStyle: form.description
-                                  ? "normal"
-                                  : "italic",
-                              }}>
-                              {form.description || "No description available"}
+                            <span style={styles.cellContentStyles}>
+                              {form.description || "-"}
                             </span>
                           </Tooltip>
                         </TableCell>
@@ -747,7 +738,7 @@ const ApprovalForm = () => {
             justifyContent="center"
             alignItems="center"
             mb={1}>
-            <HelpIcon sx={{ fontSize: 60, color: "#55b8ff" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#55b8ff" }} />
           </Box>
           <Typography
             variant="h6"

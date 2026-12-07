@@ -47,9 +47,9 @@ const InfoSection = ({ title, children }) => (
         variant="subtitle2"
         sx={{
           fontWeight: "bold",
-          color: "rgb(33, 61, 112)",
+          color: "var(--accent-on-bg)",
           marginBottom: 1.5,
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           textTransform: "uppercase",
           letterSpacing: "0.5px",
         }}>
@@ -66,9 +66,9 @@ const InfoField = ({ label, value }) => (
       variant="subtitle2"
       sx={{
         fontWeight: "bold",
-        color: "rgb(33, 61, 112)",
+        color: "var(--accent-on-bg)",
         marginBottom: 0.5,
-        fontSize: "11px",
+        fontSize: "0.6875rem",
         textTransform: "uppercase",
         letterSpacing: "0.5px",
       }}>
@@ -77,10 +77,10 @@ const InfoField = ({ label, value }) => (
     <Typography
       variant="body2"
       sx={{
-        fontSize: "14px",
+        fontSize: "0.875rem",
         fontWeight: 600,
         lineHeight: 1.3,
-        color: "#1a1a1a",
+        color: "var(--text-primary)",
         overflow: "hidden",
         textOverflow: "ellipsis",
         display: "-webkit-box",
@@ -239,9 +239,8 @@ const MDAMonitoringModal = ({
         PaperProps={{
           sx: {
             width: "90vw",
-            height: "90vh",
             maxWidth: "1200px",
-            maxHeight: "900px",
+            maxHeight: "min(900px, 90vh)",
             overflow: "hidden",
           },
         }}>
@@ -261,7 +260,7 @@ const MDAMonitoringModal = ({
                   padding: "8px",
                   "&:hover": {
                     backgroundColor: !isProcessing
-                      ? "rgba(33, 61, 112, 0.08)"
+                      ? "color-mix(in srgb, var(--palette-primary) 8%, transparent)"
                       : "transparent",
                     transform: !isProcessing ? "scale(1.1)" : "none",
                     transition: "all 0.2s ease-in-out",
@@ -272,7 +271,7 @@ const MDAMonitoringModal = ({
                 ) : (
                   <PrintIcon
                     sx={{
-                      fontSize: "20px",
+                      fontSize: "1.25rem",
                       "& path": {
                         fill: "rgb(33, 61, 112)",
                       },
@@ -375,8 +374,13 @@ const MDAMonitoringModal = ({
               </Grid>
 
               <Grid item xs={12}>
-                <Box sx={{ display: "flex", gap: 3 }}>
-                  <Box sx={{ width: "600px" }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: { xs: "column", md: "row" },
+                    gap: { xs: 2, md: 3 },
+                  }}>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography
                       variant="h6"
                       sx={{
@@ -386,8 +390,13 @@ const MDAMonitoringModal = ({
                       }}>
                       FROM POSITION
                     </Typography>
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                      <Box sx={{ width: "400px" }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: { xs: "column", sm: "row" },
+                        gap: 1,
+                      }}>
+                      <Box sx={{ flex: 3, minWidth: 0 }}>
                         <InfoSection>
                           <InfoField
                             label="Position"
@@ -403,7 +412,7 @@ const MDAMonitoringModal = ({
                           />
                         </InfoSection>
                       </Box>
-                      <Box sx={{ width: "270px" }}>
+                      <Box sx={{ flex: 2, minWidth: 0 }}>
                         <InfoSection>
                           <InfoField
                             label="Job Level"
@@ -422,7 +431,7 @@ const MDAMonitoringModal = ({
                     </Box>
                   </Box>
 
-                  <Box sx={{ width: "550px" }}>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography
                       variant="h6"
                       sx={{
@@ -432,8 +441,13 @@ const MDAMonitoringModal = ({
                       }}>
                       TO POSITION
                     </Typography>
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                      <Box sx={{ width: "400px" }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: { xs: "column", sm: "row" },
+                        gap: 1,
+                      }}>
+                      <Box sx={{ flex: 3, minWidth: 0 }}>
                         <InfoSection>
                           <InfoField
                             label="Position"
@@ -449,7 +463,7 @@ const MDAMonitoringModal = ({
                           />
                         </InfoSection>
                       </Box>
-                      <Box sx={{ width: "270px" }}>
+                      <Box sx={{ flex: 2, minWidth: 0 }}>
                         <InfoSection>
                           <InfoField
                             label="Job Level"
@@ -476,8 +490,8 @@ const MDAMonitoringModal = ({
         <DialogActions
           sx={{
             padding: "16px 24px",
-            borderTop: "1px solid #e0e0e0",
-            backgroundColor: "#f8f9fa",
+            borderTop: "1px solid var(--border-color)",
+            backgroundColor: "var(--bg-subtle)",
           }}>
           <Button
             onClick={handleClose}
@@ -485,14 +499,14 @@ const MDAMonitoringModal = ({
             sx={{
               textTransform: "uppercase",
               fontWeight: 600,
-              borderColor: "rgb(33, 61, 112)",
-              color: "rgb(33, 61, 112)",
+              borderColor: "var(--accent-on-bg)",
+              color: "var(--accent-on-bg)",
               paddingX: 3,
               paddingY: 1,
               borderRadius: 2,
               "&:hover": {
-                borderColor: "rgb(25, 45, 84)",
-                backgroundColor: "rgba(33, 61, 112, 0.04)",
+                borderColor: "var(--accent-on-bg)",
+                backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
               },
             }}>
             CLOSE

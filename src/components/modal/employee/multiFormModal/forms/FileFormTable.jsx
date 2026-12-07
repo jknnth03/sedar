@@ -51,10 +51,37 @@ const FileFormTable = ({
         <Box key={field.id} sx={{ mb: 3 }}>
           <Box
             sx={{
-              border: "1px solid #e0e0e0",
+              border: "1px solid var(--border-color)",
               borderRadius: 2,
               p: 2,
             }}>
+            {!isReadOnly && (
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  mb: 2,
+                }}>
+                <Typography
+                  sx={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-secondary)" }}>
+                  File {index + 1}
+                </Typography>
+                {fields.length > 1 && (
+                  <Button
+                    onClick={() => removeFileLine(index)}
+                    disabled={isFieldDisabled}
+                    variant="outlined"
+                    color="error"
+                    size="small"
+                    startIcon={<DeleteIcon />}
+                    sx={{ textTransform: "none", fontWeight: 600 }}
+                    title="Remove this file">
+                    Remove
+                  </Button>
+                )}
+              </Box>
+            )}
             <Box
               sx={{
                 display: "grid",
@@ -373,57 +400,31 @@ const FileFormTable = ({
               )}
             </Box>
 
-            {!isReadOnly && (
-              <Box sx={{ display: "flex", gap: 1, mt: 2 }}>
-                {fields.length > 1 && (
-                  <Button
-                    onClick={() => removeFileLine(index)}
-                    disabled={isFieldDisabled}
-                    variant="contained"
-                    size="small"
-                    startIcon={<DeleteIcon />}
-                    fullWidth
-                    sx={{
-                      height: "50px",
-                      backgroundColor: "rgb(220, 53, 69)",
-                      color: "#fff !important",
-                      borderRadius: 2,
-                      "&:hover": {
-                        backgroundColor: "rgb(200, 35, 51)",
-                        color: "#fff !important",
-                      },
-                    }}
-                    title="Remove this file line">
-                    Remove Line
-                  </Button>
-                )}
-                {index === fields.length - 1 && (
-                  <Button
-                    onClick={addFileLine}
-                    disabled={isFieldDisabled}
-                    variant="contained"
-                    size="small"
-                    startIcon={<AddIcon />}
-                    fullWidth
-                    sx={{
-                      height: "50px",
-                      backgroundColor: "rgb(40, 167, 69)",
-                      color: "#fff !important",
-                      borderRadius: 2,
-                      "&:hover": {
-                        backgroundColor: "rgb(34, 142, 58)",
-                        color: "#fff !important",
-                      },
-                    }}
-                    title="Add new file line">
-                    Add Line
-                  </Button>
-                )}
-              </Box>
-            )}
           </Box>
         </Box>
       ))}
+
+      {!isReadOnly && (
+        <Button
+          onClick={addFileLine}
+          disabled={isFieldDisabled}
+          variant="contained"
+          startIcon={<AddIcon />}
+          fullWidth
+          sx={{
+            height: "50px",
+            backgroundColor: "rgb(40, 167, 69)",
+            color: "#fff !important",
+            borderRadius: 2,
+            "&:hover": {
+              backgroundColor: "rgb(34, 142, 58)",
+              color: "#fff !important",
+            },
+          }}
+          title="Add another file">
+          Add Another File
+        </Button>
+      )}
     </Box>
   );
 };

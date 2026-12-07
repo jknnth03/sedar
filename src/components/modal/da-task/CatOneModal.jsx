@@ -28,15 +28,14 @@ import dayjs from "dayjs";
 import { format, parseISO } from "date-fns";
 import CatOneModalFields from "./CarOneModalFields";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
-import CatOneModalPrinting from "./CatOneModalPrinting";
+import CatPrintForm from "./CatPrintForm";
 import Overdue from "../../../assets/clock-alert.svg";
 
 const StyledDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": {
-    maxWidth: "920px",
+    maxWidth: "1200px",
     width: "100%",
-    height: "70vh",
-    maxHeight: "70vh",
+    maxHeight: "90vh",
     display: "flex",
     flexDirection: "column",
     position: "relative",
@@ -47,7 +46,7 @@ const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flexShrink: 0,
   padding: "16px 24px",
   "& .MuiTypography-root": {
@@ -60,7 +59,7 @@ const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
 }));
 
 const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flex: 1,
   padding: "0px 10px",
   overflow: "auto",
@@ -68,7 +67,7 @@ const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
     width: "8px",
   },
   "&::-webkit-scrollbar-track": {
-    backgroundColor: "#f1f1f1",
+    backgroundColor: "var(--bg-subtle)",
     borderRadius: "4px",
   },
   "&::-webkit-scrollbar-thumb": {
@@ -81,7 +80,7 @@ const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
 }));
 
 const StyledDialogActions = styled(DialogActions)(({ theme }) => ({
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   justifyContent: "flex-end",
   flexShrink: 0,
   padding: "16px 24px",
@@ -110,8 +109,8 @@ const SubmitButton = styled(Button)(({ theme }) => ({
     border: "none !important",
   },
   "&:disabled": {
-    backgroundColor: "#cccccc !important",
-    color: "#666666 !important",
+    backgroundColor: "var(--bg-subtle) !important",
+    color: "var(--text-muted) !important",
     border: "none !important",
   },
 }));
@@ -136,8 +135,8 @@ const DraftButton = styled(Button)(({ theme }) => ({
     border: "none !important",
   },
   "&:disabled": {
-    backgroundColor: "#cccccc !important",
-    color: "#666666 !important",
+    backgroundColor: "var(--bg-subtle) !important",
+    color: "var(--text-muted) !important",
     border: "none !important",
   },
 }));
@@ -460,7 +459,8 @@ const CatOneModal = ({
     if (
       open &&
       (currentMode === "view" || currentMode === "edit") &&
-      selectedEntry &&
+      // The list row has no template or saved date; wait for the full details.
+      selectedEntry?.template &&
       !formInitialized
     ) {
       const formData = {
@@ -489,7 +489,7 @@ const CatOneModal = ({
         <StyledDialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
           <StyledDialogTitle>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <AssignmentIcon sx={{ color: "rgb(33, 61, 112)" }} />
+              <AssignmentIcon sx={{ color: "var(--accent-on-bg)" }} />
               <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
                 {getModalTitle()}
               </Typography>
@@ -512,7 +512,7 @@ const CatOneModal = ({
                     }}>
                     <EditIcon
                       sx={{
-                        fontSize: "20px",
+                        fontSize: "1.25rem",
                         "& path": {
                           fill: !isProcessing
                             ? "rgba(0, 136, 32, 1)"
@@ -533,7 +533,7 @@ const CatOneModal = ({
                     padding: "8px",
                     "&:hover": {
                       backgroundColor: !isProcessing
-                        ? "rgba(33, 61, 112, 0.08)"
+                        ? "color-mix(in srgb, var(--palette-primary) 8%, transparent)"
                         : "transparent",
                       transform: !isProcessing ? "scale(1.1)" : "none",
                       transition: "all 0.2s ease-in-out",
@@ -541,7 +541,7 @@ const CatOneModal = ({
                   }}>
                   <PrintIcon
                     sx={{
-                      fontSize: "20px",
+                      fontSize: "1.25rem",
                       "& path": {
                         fill: "rgb(33, 61, 112)",
                       },
@@ -566,7 +566,7 @@ const CatOneModal = ({
                     }}>
                     <EditOffIcon
                       sx={{
-                        fontSize: "20px",
+                        fontSize: "1.25rem",
                         "& path": { fill: "rgba(235, 0, 0, 1)" },
                       }}
                     />
@@ -580,11 +580,11 @@ const CatOneModal = ({
                 width: 32,
                 height: 32,
                 borderRadius: "50%",
-                backgroundColor: "#fff",
-                "&:hover": { backgroundColor: "#f5f5f5" },
+                backgroundColor: "var(--bg-paper)",
+                "&:hover": { backgroundColor: "var(--bg-subtle)" },
                 transition: "all 0.2s ease-in-out",
               }}>
-              <CloseIcon sx={{ fontSize: "18px", color: "#333" }} />
+              <CloseIcon sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }} />
             </IconButton>
           </StyledDialogTitle>
 
@@ -620,15 +620,15 @@ const CatOneModal = ({
                   }
                   sx={{
                     backgroundColor: !isProcessing
-                      ? "rgb(33, 61, 112)"
-                      : "rgba(33, 61, 112, 0.3)",
+                      ? "var(--palette-primary)"
+                      : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
                     "&:hover": {
                       backgroundColor: !isProcessing
-                        ? "rgb(25, 45, 84)"
-                        : "rgba(33, 61, 112, 0.3)",
+                        ? "var(--palette-primary-dark)"
+                        : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
                     },
                     "&:disabled": {
-                      backgroundColor: "rgba(33, 61, 112, 0.3)",
+                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
                       color: "rgba(255, 255, 255, 0.5)",
                     },
                     mr: 2,
@@ -648,7 +648,7 @@ const CatOneModal = ({
                         <CircularProgress size={16} />
                       ) : (
                         <>
-                          <SaveIcon sx={{ fontSize: 16 }} />
+                          <SaveIcon sx={{ fontSize: "1rem" }} />
                           SAVE AS DRAFT
                         </>
                       )}
@@ -661,12 +661,12 @@ const CatOneModal = ({
                       <>
                         {isForApprovalStatus() ? (
                           <>
-                            <EditIcon sx={{ fontSize: 16 }} />
+                            <EditIcon sx={{ fontSize: "1rem" }} />
                             UPDATE
                           </>
                         ) : (
                           <>
-                            <SendIcon sx={{ fontSize: 16 }} />
+                            <SendIcon sx={{ fontSize: "1rem" }} />
                             SUBMIT
                           </>
                         )}
@@ -696,7 +696,7 @@ const CatOneModal = ({
         maxWidth="lg"
         fullWidth>
         <DialogContent sx={{ p: 0 }}>
-          {selectedEntry && <CatOneModalPrinting data={selectedEntry} />}
+          {selectedEntry && <CatPrintForm data={selectedEntry} number={1} />}
         </DialogContent>
       </Dialog>
     </>

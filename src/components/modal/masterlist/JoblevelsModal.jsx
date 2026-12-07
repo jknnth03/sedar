@@ -18,6 +18,14 @@ import {
 } from "../../../features/api/masterlist/joblevelsApi";
 import "../../../pages/GeneralStyle.scss";
 
+const initialErrors = {
+  joblevelName: false,
+  joblevelCode: false,
+  salaryStructure: false,
+  payFrequency: false,
+  jobRate: false,
+};
+
 export default function JoblevelsModal({
   open,
   handleClose,
@@ -29,13 +37,9 @@ export default function JoblevelsModal({
   const [joblevelCode, setJoblevelCode] = useState("");
   const [salaryStructure, setSalaryStructure] = useState(null);
   const [payFrequency, setPayFrequency] = useState(null);
+  const [jobRate, setJobRate] = useState("");
   const [errorMessage, setErrorMessage] = useState(null);
-  const [errors, setErrors] = useState({
-    joblevelName: false,
-    joblevelCode: false,
-    salaryStructure: false,
-    payFrequency: false,
-  });
+  const [errors, setErrors] = useState(initialErrors);
 
   const [postJoblevel, { isLoading: adding }] = usePostJoblevelMutation();
   const [updateJoblevel, { isLoading: updating }] = useUpdateJoblevelMutation();
@@ -47,41 +51,42 @@ export default function JoblevelsModal({
       setJoblevelCode(selectedJoblevel?.code || "");
       setSalaryStructure(selectedJoblevel?.salary_structure || null);
       setPayFrequency(selectedJoblevel?.pay_frequency || null);
+      setJobRate(
+        selectedJoblevel?.job_rate !== null &&
+          selectedJoblevel?.job_rate !== undefined
+          ? String(selectedJoblevel.job_rate)
+          : "",
+      );
       setErrorMessage(null);
-      setErrors({
-        joblevelName: false,
-        joblevelCode: false,
-        salaryStructure: false,
-        payFrequency: false,
-      });
+      setErrors(initialErrors);
     } else if (!selectedJoblevel) {
       setJoblevelName("");
       setJoblevelCode("");
       setSalaryStructure(null);
       setPayFrequency(null);
+      setJobRate("");
       setErrorMessage(null);
-      setErrors({
-        joblevelName: false,
-        joblevelCode: false,
-        salaryStructure: false,
-        payFrequency: false,
-      });
+      setErrors(initialErrors);
     }
   }, [open, selectedJoblevel]);
 
   const handleSubmit = async () => {
     setErrorMessage(null);
-    let newErrors = {
-      joblevelName: false,
-      joblevelCode: false,
-      salaryStructure: false,
-      payFrequency: false,
-    };
+    let newErrors = { ...initialErrors };
+
+    const parsedJobRate = Number(jobRate);
 
     if (!joblevelName.trim()) newErrors.joblevelName = true;
     if (!joblevelCode.trim()) newErrors.joblevelCode = true;
     if (!salaryStructure) newErrors.salaryStructure = true;
     if (!payFrequency) newErrors.payFrequency = true;
+    if (
+      String(jobRate).trim() === "" ||
+      Number.isNaN(parsedJobRate) ||
+      parsedJobRate < 0
+    ) {
+      newErrors.jobRate = true;
+    }
 
     setErrors(newErrors);
 
@@ -89,7 +94,8 @@ export default function JoblevelsModal({
       newErrors.joblevelName ||
       newErrors.joblevelCode ||
       newErrors.salaryStructure ||
-      newErrors.payFrequency
+      newErrors.payFrequency ||
+      newErrors.jobRate
     ) {
       setErrorMessage("Please fill out all required fields.");
       return;
@@ -100,6 +106,7 @@ export default function JoblevelsModal({
       name: joblevelName.trim(),
       salary_structure: salaryStructure,
       pay_frequency: payFrequency,
+      job_rate: parsedJobRate,
       status: showArchived ? "inactive" : "active",
     };
 
@@ -203,6 +210,20 @@ export default function JoblevelsModal({
                 margin="dense"
               />
             )}
+          />
+
+          <TextField
+            label="Job Rate"
+            variant="outlined"
+            fullWidth
+            margin="dense"
+            type="number"
+            value={jobRate}
+            onChange={(e) => setJobRate(e.target.value)}
+            disabled={adding || updating}
+            error={errors.jobRate}
+            helperText={errors.jobRate ? "A valid Job Rate is required" : ""}
+            inputProps={{ min: 0, step: "any" }}
           />
         </Box>
       </DialogContent>

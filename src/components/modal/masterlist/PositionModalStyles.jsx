@@ -4,7 +4,7 @@ export const styles = {
     justifyContent: "space-between",
     alignItems: "center",
     pb: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
   },
 
   titleContainer: {
@@ -14,7 +14,7 @@ export const styles = {
   },
 
   titleIcon: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   titleText: {
@@ -32,14 +32,14 @@ export const styles = {
   },
 
   editIcon: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
     "& path": {
       fill: "rgba(0, 136, 32, 1)",
     },
   },
 
   editIconDisabled: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
     "& path": {
       fill: "rgba(0, 0, 0, 0.26)",
     },
@@ -56,7 +56,7 @@ export const styles = {
   },
 
   cancelEditIcon: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
     "& path": {
       fill: "rgba(235, 0, 0, 1)",
     },
@@ -72,16 +72,16 @@ export const styles = {
     width: 32,
     height: 32,
     borderRadius: "50%",
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
     "&:hover": {
-      backgroundColor: "#f5f5f5",
+      backgroundColor: "var(--bg-subtle)",
     },
     transition: "all 0.2s ease-in-out",
   },
 
   closeIcon: {
-    fontSize: "18px",
-    color: "#333",
+    fontSize: "1.125rem",
+    color: "var(--text-primary)",
   },
 
   alertContainer: {

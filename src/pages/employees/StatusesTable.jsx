@@ -18,6 +18,7 @@ import {
 import FilterListIcon from "@mui/icons-material/FilterList";
 import NoDataFound from "../NoDataFound";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const StatusesTable = ({
   employeeStatusList,
   isFetching,
@@ -229,7 +230,7 @@ const StatusesTable = ({
         };
       case "extended":
         return {
-          backgroundColor: "#E3F2FD",
+          backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
           color: "#1565C0",
           "&:hover": { backgroundColor: "#BBDEFB" },
         };
@@ -244,9 +245,9 @@ const StatusesTable = ({
       case "deceased":
       case "returned to agency":
         return {
-          backgroundColor: "#F5F5F5",
-          color: "#616161",
-          "&:hover": { backgroundColor: "#EEEEEE" },
+          backgroundColor: "var(--bg-subtle)",
+          color: "var(--text-secondary)",
+          "&:hover": { backgroundColor: "var(--bg-subtle)" },
         };
       case "absent without leave":
         return {
@@ -256,9 +257,9 @@ const StatusesTable = ({
         };
       default:
         return {
-          backgroundColor: "#F5F5F5",
-          color: "#616161",
-          "&:hover": { backgroundColor: "#EEEEEE" },
+          backgroundColor: "var(--bg-subtle)",
+          color: "var(--text-secondary)",
+          "&:hover": { backgroundColor: "var(--bg-subtle)" },
         };
     }
   }, []);
@@ -326,18 +327,18 @@ const StatusesTable = ({
                     sx={{
                       padding: "4px",
                       color: hasActiveFilters
-                        ? "rgb(33, 61, 112)"
+                        ? "var(--accent-on-bg)"
                         : "rgba(0, 0, 0, 0.54)",
                       backgroundColor: hasActiveFilters
-                        ? "rgba(33, 61, 112, 0.1)"
+                        ? "color-mix(in srgb, var(--palette-primary) 10%, transparent)"
                         : "transparent",
                       "&:hover": {
-                        backgroundColor: "rgba(33, 61, 112, 0.1)",
-                        color: "rgb(33, 61, 112)",
+                        backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+                        color: "var(--accent-on-bg)",
                       },
                       transition: "all 0.2s ease-in-out",
                     }}>
-                    <FilterListIcon sx={{ fontSize: "18px" }} />
+                    <FilterListIcon sx={{ fontSize: "1.125rem" }} />
                   </IconButton>
                 </Tooltip>
               </Box>
@@ -355,16 +356,7 @@ const StatusesTable = ({
         </TableHead>
         <TableBody>
           {isFetching ? (
-            <TableRow>
-              <TableCell colSpan={6} align="center">
-                <Box sx={{ py: 4 }}>
-                  <CircularProgress size={32} />
-                  <Typography variant="body2" sx={{ mt: 2 }}>
-                    Loading employee statuses...
-                  </Typography>
-                </Box>
-              </TableCell>
-            </TableRow>
+            <TableSkeletonRows columns={6} />
           ) : error ? (
             <TableRow>
               <TableCell colSpan={6} align="center" className="table-cell">

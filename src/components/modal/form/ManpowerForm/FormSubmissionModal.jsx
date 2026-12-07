@@ -37,41 +37,9 @@ import {
   shouldShowResubmitButton,
   buildCreatePayload,
   buildEditPayload,
-  buildResubmitPayload,
+  getPickedRow,
   safeRenderText,
 } from "./formSubmissionUtils";
-
-const MOVEMENT_REQUISITION_NAME = "REPLACEMENT DUE TO EMPLOYEE MOVEMENT";
-
-// For "Replacement due to Employee Movement" the server fills position_id,
-// employee_id and new_position_id from the picked move, so they are not sent.
-// Only source_mrf_submission_id goes out.
-// TODO: move this into buildCreatePayload (formSubmissionUtils) when convenient
-const MOVEMENT_SERVER_FILLED_KEYS = [
-  "position_id",
-  "employee_id",
-  "new_position_id",
-  "movement_employee_id",
-  "movement_new_position_id",
-];
-
-const applyMovementSourceToPayload = (payload, data, requisitionType) => {
-  if (!payload) return payload;
-  if (requisitionType?.name !== MOVEMENT_REQUISITION_NAME) return payload;
-
-  const sourceId = data?.source_mrf_submission_id;
-  if (sourceId === undefined || sourceId === null) return payload;
-
-  if (typeof FormData !== "undefined" && payload instanceof FormData) {
-    payload.set("source_mrf_submission_id", sourceId);
-    MOVEMENT_SERVER_FILLED_KEYS.forEach((key) => payload.delete(key));
-    return payload;
-  }
-
-  const nextPayload = { ...payload, source_mrf_submission_id: sourceId };
-  MOVEMENT_SERVER_FILLED_KEYS.forEach((key) => delete nextPayload[key]);
-  return nextPayload;
-};
 
 const FormContent = ({
   onSave,
@@ -82,13 +50,9 @@ const FormContent = ({
   onClose,
   onModeChange,
   backendErrors = {},
-  approverPreview = null,
 }) => {
   const {
-    formState: { errors },
-    setValue,
     watch,
-    handleSubmit,
     trigger,
     setError,
     getValues,
@@ -96,14 +60,10 @@ const FormContent = ({
   } = useFormContext();
 
   const [currentMode, setCurrentMode] = useState(mode);
-  const [originalMode, setOriginalMode] = useState(mode);
   const [isUpdating, setIsUpdating] = useState(false);
-
-  const watchedRequisitionType = watch("requisition_type_id");
 
   useEffect(() => {
     setCurrentMode(mode);
-    setOriginalMode(mode);
   }, [mode, selectedEntry]);
 
   useEffect(() => {
@@ -130,14 +90,8 @@ const FormContent = ({
     if (onModeChange) onModeChange(newMode);
   };
 
-  const handleCancelEdit = () => {
-    setCurrentMode(originalMode);
-    if (onModeChange) onModeChange(originalMode);
-  };
-
   const handleClose = () => {
     setCurrentMode("create");
-    setOriginalMode("create");
     reset(formSubmissionDefaultValues);
     onClose();
   };
@@ -161,60 +115,35 @@ const FormContent = ({
   const isViewMode = currentMode === "view";
 
   const handleResubmit = async () => {
-    const isValid = await trigger();
-    if (isValid) {
-      setIsUpdating(true);
-      try {
-        const data = getValues();
-        const resubmitData = buildResubmitPayload(data, watchedRequisitionType);
-        const submissionId =
-          selectedEntry?.id || selectedEntry?.submittable?.id;
-        if (onResubmit && submissionId) {
-          await onResubmit(resubmitData, "resubmit", submissionId);
-        }
-      } finally {
-        setIsUpdating(false);
-      }
+    if (!onResubmit || !selectedEntry?.id) return;
+    setIsUpdating(true);
+    try {
+      // The backend resubmits the MRF as it is saved.
+      await onResubmit({}, "resubmit", selectedEntry.id);
+    } finally {
+      setIsUpdating(false);
     }
   };
 
   const handleSaveClick = async () => {
     const isValid = await trigger();
-    if (isValid) {
-      setIsUpdating(true);
-      try {
-        const data = getValues();
-        const attachments = data.attachments || [];
-
-        if (currentMode === "create") {
-          const builtPayload = buildCreatePayload(
-            data,
-            currentMode,
-            attachments,
-            watchedRequisitionType,
-          );
-          const payload = applyMovementSourceToPayload(
-            builtPayload,
-            data,
-            watchedRequisitionType,
-          );
-          if (onSave) await onSave(payload, currentMode);
-        } else if (currentMode === "edit" && selectedEntry?.id) {
-          const payload = buildEditPayload(
-            data,
-            selectedEntry,
-            attachments,
-            watchedRequisitionType,
-          );
-          if (onSave) await onSave(payload, currentMode, selectedEntry.id);
-        }
-      } finally {
-        setIsUpdating(false);
+    if (!isValid || !onSave) return;
+    setIsUpdating(true);
+    try {
+      const data = getValues();
+      if (currentMode === "create") {
+        await onSave(buildCreatePayload(data), currentMode);
+      } else if (currentMode === "edit" && selectedEntry?.id) {
+        await onSave(buildEditPayload(data), currentMode, selectedEntry.id);
       }
+    } finally {
+      setIsUpdating(false);
     }
   };
 
   const isProcessing = isLoading || isUpdating;
+  const isNotReady =
+    isCreateMode && getPickedRow(watch())?.mrf_ready === false;
 
   return (
     <>
@@ -235,10 +164,10 @@ const FormContent = ({
               </IconButton>
             </Tooltip>
           )}
-          {isEditMode && originalMode === "view" && (
+          {isEditMode && (
             <Tooltip title="CANCEL EDIT">
               <IconButton
-                onClick={handleCancelEdit}
+                onClick={() => handleModeChange("view")}
                 disabled={isProcessing}
                 size="small"
                 sx={modalStyles.cancelEditButton(isProcessing)}>
@@ -262,7 +191,7 @@ const FormContent = ({
               color="error"
               sx={modalStyles.errorText}>
               Error: The manpower form attachment field must be a file of type:
-              pdf, doc, docx, jpg, png.
+              pdf, jpg, jpeg, png.
             </Typography>
           </Box>
         )}
@@ -314,7 +243,6 @@ const FormContent = ({
           <FormSubmissionFields
             mode={currentMode}
             selectedEntry={selectedEntry}
-            approverPreview={approverPreview}
           />
         )}
       </DialogContent>
@@ -333,16 +261,16 @@ const FormContent = ({
             sx={{
               backgroundColor:
                 shouldEnableResubmitButton(selectedEntry) && !isProcessing
-                  ? "rgb(33, 61, 112)"
-                  : "rgba(33, 61, 112, 0.3)",
+                  ? "var(--palette-primary)"
+                  : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
               "&:hover": {
                 backgroundColor:
                   shouldEnableResubmitButton(selectedEntry) && !isProcessing
-                    ? "rgb(25, 45, 84)"
-                    : "rgba(33, 61, 112, 0.3)",
+                    ? "var(--palette-primary-dark)"
+                    : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
               },
               "&:disabled": {
-                backgroundColor: "rgba(33, 61, 112, 0.3)",
+                backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
                 color: "rgba(255, 255, 255, 0.5)",
               },
               mr: 2,
@@ -352,11 +280,16 @@ const FormContent = ({
         )}
 
         {(isCreateMode || isEditMode) && (
-          <Box>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            {isNotReady && (
+              <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
+                Fix the issues above first
+              </Typography>
+            )}
             <Button
               onClick={handleSaveClick}
               variant="contained"
-              disabled={isProcessing}
+              disabled={isProcessing || isNotReady}
               startIcon={
                 isProcessing ? (
                   <CircularProgress size={16} />
@@ -388,12 +321,11 @@ const FormSubmissionModal = ({
   mode = "create",
   onModeChange,
   backendErrors = {},
-  approverPreview = null,
 }) => {
   const methods = useForm({
     defaultValues: formSubmissionDefaultValues,
     resolver: yupResolver(createFormSubmissionSchema(mode)),
-    mode: "onSubmit",
+    mode: "onChange",
   });
 
   useEffect(() => {
@@ -437,7 +369,6 @@ const FormSubmissionModal = ({
             onClose={handleClose}
             onModeChange={handleModeChange}
             backendErrors={backendErrors}
-            approverPreview={approverPreview}
           />
         </FormProvider>
       </Dialog>

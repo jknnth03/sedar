@@ -1,16 +1,15 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
-  Button,
   TextField,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Box,
   Alert,
   Autocomplete,
   CircularProgress,
 } from "@mui/material";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import AppModal from "../../app-modal/AppModal";
+import ModalField from "../../app-modal/ModalField";
+import ModalFooter from "../../app-modal/ModalFooter";
 import { useSnackbar } from "notistack";
 import {
   usePostSchedulesMutation,
@@ -19,7 +18,6 @@ import {
 import { useGetAllShowWorkHoursQuery } from "../../../features/api/extras/workHoursApi";
 import { useGetAllShowRestDaysQuery } from "../../../features/api/extras/restDaysApi";
 import { useGetAllShowWorkWeeksQuery } from "../../../features/api/extras/workWeeksApi";
-import { CONSTANT } from "../../../config/router";
 
 export default function SchedulesModal({
   open,
@@ -184,196 +182,145 @@ export default function SchedulesModal({
 
   const isDisabled = adding || updating;
 
+  const optionLabel = (option) =>
+    option.name ? `(${option.code}) - ${option.name}` : option.code || "";
+
+  // Dropdown in the Aurora field look: label on the border, small size.
+  const renderSelect = ({
+    label,
+    options,
+    value,
+    setValue,
+    loading,
+    isOpen,
+    setOpen,
+    error,
+  }) => (
+    <Autocomplete
+      className="app-modal__select-field"
+      options={options}
+      getOptionLabel={optionLabel}
+      value={value}
+      onChange={(_, newValue) => setValue(newValue)}
+      disabled={isDisabled}
+      loading={loading}
+      open={isOpen}
+      onOpen={() => setOpen(true)}
+      onClose={() => setOpen(false)}
+      isOptionEqualToValue={(option, v) => option.id === v?.id}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label={
+            <>
+              {label}
+              <span className="app-modal__required">*</span>
+            </>
+          }
+          size="small"
+          fullWidth
+          error={error}
+          helperText={error ? `${label} is required` : ""}
+          InputLabelProps={{ ...params.InputLabelProps, shrink: true }}
+          InputProps={{
+            ...params.InputProps,
+            endAdornment: (
+              <>
+                {loading ? (
+                  <CircularProgress color="inherit" size={16} />
+                ) : null}
+                {params.InputProps.endAdornment}
+              </>
+            ),
+          }}
+        />
+      )}
+    />
+  );
+
   return (
-    <Dialog open={open} onClose={!isDisabled ? handleClose : undefined}>
-      <DialogTitle className="dialog_title">
-        <Box className="dialog_title_text">
-          {selectedSchedule ? "EDIT SCHEDULE" : "ADD SCHEDULE"}
-        </Box>
-      </DialogTitle>
+    <AppModal
+      open={open}
+      onClose={!isDisabled ? handleClose : undefined}
+      icon={
+        selectedSchedule ? (
+          <EditOutlinedIcon className="app-modal__header-icon" />
+        ) : (
+          <AddCircleOutlineIcon className="app-modal__header-icon" />
+        )
+      }
+      title={selectedSchedule ? "Edit Schedule" : "Add Schedule"}>
+      {errorMessage && (
+        <Alert severity="error" className="app-modal__alert">
+          {errorMessage}
+        </Alert>
+      )}
 
-      <DialogContent>
-        <Box minWidth={350}>
-          {errorMessage && (
-            <Alert severity="error" sx={{ marginTop: 1 }}>
-              {errorMessage}
-            </Alert>
-          )}
-
-          <TextField
+      <div className="app-modal__group">
+        <p className="app-modal__group-label">Schedule Details</p>
+        <div className="app-modal__stack">
+          <ModalField
             label="Code"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={isDisabled}
             error={errors.code}
-            helperText={errors.code ? "Code is required" : ""}
-            sx={{ marginTop: 3 }}
+            helperText="Code is required"
           />
-
-          <TextField
+          <ModalField
             label="Schedule Name"
-            variant="outlined"
-            fullWidth
-            margin="dense"
+            required={false}
             value={scheduleName}
             onChange={(e) => setScheduleName(e.target.value)}
             disabled={isDisabled}
             error={errors.scheduleName}
-            helperText={errors.scheduleName ? "Schedule Name is required" : ""}
+            helperText="Schedule Name is required"
           />
+        </div>
+      </div>
 
-          <Autocomplete
-            options={workHoursList}
-            getOptionLabel={(option) =>
-              option.name
-                ? `(${option.code}) - ${option.name}`
-                : option.code || ""
-            }
-            value={workHour}
-            onChange={(_, newValue) => setWorkHour(newValue)}
-            disabled={isDisabled}
-            loading={loadingWorkHours}
-            open={workHourOpen}
-            onOpen={() => setWorkHourOpen(true)}
-            onClose={() => setWorkHourOpen(false)}
-            isOptionEqualToValue={(option, value) => option.id === value?.id}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Work Hour"
-                margin="dense"
-                fullWidth
-                error={errors.workHour}
-                helperText={errors.workHour ? "Work Hour is required" : ""}
-                InputProps={{
-                  ...params.InputProps,
-                  endAdornment: (
-                    <>
-                      {loadingWorkHours ? (
-                        <CircularProgress color="inherit" size={18} />
-                      ) : null}
-                      {params.InputProps.endAdornment}
-                    </>
-                  ),
-                }}
-              />
-            )}
-          />
+      <div className="app-modal__group">
+        <p className="app-modal__group-label">Work Setup</p>
+        <div className="app-modal__stack">
+          {renderSelect({
+            label: "Work Hour",
+            options: workHoursList,
+            value: workHour,
+            setValue: setWorkHour,
+            loading: loadingWorkHours,
+            isOpen: workHourOpen,
+            setOpen: setWorkHourOpen,
+            error: errors.workHour,
+          })}
+          {renderSelect({
+            label: "Rest Day",
+            options: restDaysList,
+            value: restDay,
+            setValue: setRestDay,
+            loading: loadingRestDays,
+            isOpen: restDayOpen,
+            setOpen: setRestDayOpen,
+            error: errors.restDay,
+          })}
+          {renderSelect({
+            label: "Work Week",
+            options: workWeeksList,
+            value: workWeek,
+            setValue: setWorkWeek,
+            loading: loadingWorkWeeks,
+            isOpen: workWeekOpen,
+            setOpen: setWorkWeekOpen,
+            error: errors.workWeek,
+          })}
+        </div>
+      </div>
 
-          <Autocomplete
-            options={restDaysList}
-            getOptionLabel={(option) =>
-              option.name
-                ? `(${option.code}) - ${option.name}`
-                : option.code || ""
-            }
-            value={restDay}
-            onChange={(_, newValue) => setRestDay(newValue)}
-            disabled={isDisabled}
-            loading={loadingRestDays}
-            open={restDayOpen}
-            onOpen={() => setRestDayOpen(true)}
-            onClose={() => setRestDayOpen(false)}
-            isOptionEqualToValue={(option, value) => option.id === value?.id}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Rest Day"
-                margin="dense"
-                fullWidth
-                error={errors.restDay}
-                helperText={errors.restDay ? "Rest Day is required" : ""}
-                InputProps={{
-                  ...params.InputProps,
-                  endAdornment: (
-                    <>
-                      {loadingRestDays ? (
-                        <CircularProgress color="inherit" size={18} />
-                      ) : null}
-                      {params.InputProps.endAdornment}
-                    </>
-                  ),
-                }}
-              />
-            )}
-          />
-
-          <Autocomplete
-            options={workWeeksList}
-            getOptionLabel={(option) =>
-              option.name
-                ? `(${option.code}) - ${option.name}`
-                : option.code || ""
-            }
-            value={workWeek}
-            onChange={(_, newValue) => setWorkWeek(newValue)}
-            disabled={isDisabled}
-            loading={loadingWorkWeeks}
-            open={workWeekOpen}
-            onOpen={() => setWorkWeekOpen(true)}
-            onClose={() => setWorkWeekOpen(false)}
-            isOptionEqualToValue={(option, value) => option.id === value?.id}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Work Week"
-                margin="dense"
-                fullWidth
-                error={errors.workWeek}
-                helperText={errors.workWeek ? "Work Week is required" : ""}
-                InputProps={{
-                  ...params.InputProps,
-                  endAdornment: (
-                    <>
-                      {loadingWorkWeeks ? (
-                        <CircularProgress color="inherit" size={18} />
-                      ) : null}
-                      {params.InputProps.endAdornment}
-                    </>
-                  ),
-                }}
-              />
-            )}
-          />
-        </Box>
-      </DialogContent>
-
-      <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          variant="contained"
-          color="inherit"
-          className="cancel_button"
-          onClick={handleClose}
-          size="medium"
-          disabled={isDisabled}>
-          <>
-            {CONSTANT.BUTTONS.CANCEL.icon}
-            {CONSTANT.BUTTONS.CANCEL.label}
-          </>
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          size="medium"
-          className="add_button"
-          disabled={isDisabled}>
-          {isDisabled ? (
-            "Saving..."
-          ) : (
-            <>
-              {selectedSchedule
-                ? CONSTANT.BUTTONS.ADD.icon2
-                : CONSTANT.BUTTONS.ADD.icon1}
-              {selectedSchedule
-                ? CONSTANT.BUTTONS.ADD.label2
-                : CONSTANT.BUTTONS.ADD.label1}
-            </>
-          )}
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <ModalFooter
+        onCancel={handleClose}
+        onSubmit={handleSubmit}
+        loading={isDisabled}
+        isEdit={!!selectedSchedule}
+      />
+    </AppModal>
   );
 }

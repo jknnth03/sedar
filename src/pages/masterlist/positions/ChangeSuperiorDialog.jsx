@@ -160,7 +160,7 @@ const ChangeSuperiorDialog = ({
             }}
           />
           <Typography
-            sx={{ fontWeight: 700, fontSize: "15px", color: NAVY }}
+            sx={{ fontWeight: 700, fontSize: "0.9375rem", color: "var(--accent-on-bg)" }}
             component="span">
             CHANGE SUPERIOR
           </Typography>
@@ -171,7 +171,7 @@ const ChangeSuperiorDialog = ({
       </DialogTitle>
 
       <DialogContent dividers sx={{ pt: 2 }}>
-        <Typography sx={{ fontSize: "12px", color: "text.secondary", mb: 1.5 }}>
+        <Typography sx={{ fontSize: "0.75rem", color: "text.secondary", mb: 1.5 }}>
           <b>
             {count} position{count === 1 ? "" : "s"}
           </b>{" "}
@@ -180,7 +180,7 @@ const ChangeSuperiorDialog = ({
           don&apos;t change.
         </Typography>
 
-        <Typography sx={{ fontSize: "11px", color: "text.secondary", mb: 0.5 }}>
+        <Typography sx={{ fontSize: "0.6875rem", color: "text.secondary", mb: 0.5 }}>
           New superior
         </Typography>
         <TextField
@@ -194,7 +194,7 @@ const ChangeSuperiorDialog = ({
           InputProps={{
             startAdornment: (
               <SearchIcon
-                sx={{ fontSize: 18, mr: 1, color: "text.secondary" }}
+                sx={{ fontSize: "1.125rem", mr: 1, color: "text.secondary" }}
               />
             ),
           }}
@@ -204,7 +204,7 @@ const ChangeSuperiorDialog = ({
         <Box
           sx={{
             mt: 1,
-            border: "1px solid #ddd",
+            border: "1px solid var(--border-color)",
             borderRadius: "6px",
             maxHeight: 180,
             overflowY: "auto",
@@ -216,7 +216,7 @@ const ChangeSuperiorDialog = ({
           ) : candidates.length === 0 ? (
             <Typography
               sx={{
-                fontSize: "12px",
+                fontSize: "0.75rem",
                 color: "text.secondary",
                 textAlign: "center",
                 py: 3,
@@ -236,7 +236,7 @@ const ChangeSuperiorDialog = ({
                     selected={isSelected}
                     onClick={() => setSelectedSuperior(option)}
                     disabled={isSaving || noAccount}
-                    sx={{ py: 0.5, borderBottom: "1px solid #eee" }}>
+                    sx={{ py: 0.5, borderBottom: "1px solid var(--border-color)" }}>
                     <Radio
                       checked={isSelected}
                       size="small"
@@ -245,14 +245,14 @@ const ChangeSuperiorDialog = ({
                     <Box>
                       <Typography
                         sx={{
-                          fontSize: "12px",
+                          fontSize: "0.75rem",
                           fontWeight: 700,
                           textTransform: "uppercase",
                         }}>
                         {option.full_name}
                       </Typography>
                       <Typography
-                        sx={{ fontSize: "11px", color: "text.secondary" }}>
+                        sx={{ fontSize: "0.6875rem", color: "text.secondary" }}>
                         {[option.employee_code, option.position_title]
                           .filter(Boolean)
                           .join(" · ")}
@@ -269,7 +269,7 @@ const ChangeSuperiorDialog = ({
         {/* Preview */}
         <Typography
           sx={{
-            fontSize: "11px",
+            fontSize: "0.6875rem",
             fontWeight: 700,
             color: "text.secondary",
             letterSpacing: "0.5px",
@@ -282,13 +282,13 @@ const ChangeSuperiorDialog = ({
           <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontSize: "10px", fontWeight: 700 }}>
+                <TableCell sx={{ fontSize: "0.625rem", fontWeight: 700 }}>
                   POSITION
                 </TableCell>
-                <TableCell sx={{ fontSize: "10px", fontWeight: 700 }}>
+                <TableCell sx={{ fontSize: "0.625rem", fontWeight: 700 }}>
                   CURRENT SUPERIOR
                 </TableCell>
-                <TableCell sx={{ fontSize: "10px", fontWeight: 700 }}>
+                <TableCell sx={{ fontSize: "0.625rem", fontWeight: 700 }}>
                   NEW SUPERIOR
                 </TableCell>
               </TableRow>
@@ -296,16 +296,16 @@ const ChangeSuperiorDialog = ({
             <TableBody>
               {selectedPositions.map((position) => (
                 <TableRow key={position.id}>
-                  <TableCell sx={{ fontSize: "12px" }}>
+                  <TableCell sx={{ fontSize: "0.75rem" }}>
                     <b>{position.code}</b> {getPositionTitle(position)}
                   </TableCell>
                   <TableCell
-                    sx={{ fontSize: "12px", textTransform: "uppercase" }}>
+                    sx={{ fontSize: "0.75rem", textTransform: "uppercase" }}>
                     {getCurrentSuperiorName(position)}
                   </TableCell>
                   <TableCell
                     sx={{
-                      fontSize: "12px",
+                      fontSize: "0.75rem",
                       textTransform: selectedSuperior ? "uppercase" : "none",
                       color: selectedSuperior ? "inherit" : "text.secondary",
                       fontWeight: selectedSuperior ? 700 : 400,
@@ -326,7 +326,7 @@ const ChangeSuperiorDialog = ({
           onClick={onClose}
           disabled={isSaving}
           variant="outlined"
-          sx={{ color: NAVY, borderColor: "#ccc" }}>
+          sx={{ color: "var(--accent-on-bg)", borderColor: "var(--border-color)" }}>
           CANCEL
         </Button>
         <Button
@@ -334,8 +334,8 @@ const ChangeSuperiorDialog = ({
           disabled={!selectedSuperior || isSaving}
           variant="contained"
           sx={{
-            backgroundColor: NAVY,
-            "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+            backgroundColor: "var(--palette-primary)",
+            "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
           }}>
           {isSaving ? "SAVING..." : "SAVE"}
         </Button>

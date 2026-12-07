@@ -95,7 +95,7 @@ export const KpiTable = ({
             sx={{
               fontWeight: 600,
               p: 2,
-              borderRight: "1px solid #e0e0e0",
+              borderRight: "1px solid var(--border-color)",
             }}>
             Key Performance Indicators
           </TableCell>
@@ -104,7 +104,7 @@ export const KpiTable = ({
               textAlign: "center",
               fontWeight: 600,
               p: 2,
-              borderRight: "1px solid #e0e0e0",
+              borderRight: "1px solid var(--border-color)",
             }}>
             Target (%)
           </TableCell>
@@ -113,7 +113,7 @@ export const KpiTable = ({
               textAlign: "center",
               fontWeight: 600,
               p: 2,
-              borderRight: "1px solid #e0e0e0",
+              borderRight: "1px solid var(--border-color)",
             }}>
             Actual Performance
           </TableCell>
@@ -137,7 +137,7 @@ export const KpiTable = ({
               sx={{
                 p: 2,
                 verticalAlign: "top",
-                borderRight: "1px solid #e0e0e0",
+                borderRight: "1px solid var(--border-color)",
               }}>
               <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
                 {kpi.objective_name}
@@ -153,7 +153,7 @@ export const KpiTable = ({
                 p: 2,
                 verticalAlign: "top",
                 textAlign: "center",
-                borderRight: "1px solid #e0e0e0",
+                borderRight: "1px solid var(--border-color)",
               }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {kpi.target_percentage}%
@@ -164,7 +164,7 @@ export const KpiTable = ({
                 p: 2,
                 verticalAlign: "top",
                 textAlign: "center",
-                borderRight: "1px solid #e0e0e0",
+                borderRight: "1px solid var(--border-color)",
               }}>
               <TextField
                 size="small"
@@ -186,13 +186,13 @@ export const KpiTable = ({
                 sx={{
                   width: "100%",
                   "& .MuiOutlinedInput-root": {
-                    backgroundColor: "white",
+                    backgroundColor: "var(--bg-paper)",
                     "& fieldset": {
                       borderColor:
                         kpiErrors[index]?.actual_performance ||
                         errors?.kpis?.[index]?.actual_performance?.message
                           ? "#d32f2f"
-                          : "#e0e0e0",
+                          : "var(--border-color)",
                     },
                   },
                 }}
@@ -212,7 +212,7 @@ export const KpiTable = ({
                 sx={{
                   width: "100%",
                   "& .MuiOutlinedInput-root": {
-                    backgroundColor: "white",
+                    backgroundColor: "var(--bg-paper)",
                   },
                 }}
                 disabled={isReadOnly}
@@ -244,7 +244,7 @@ export const CompetencyTable = ({
             sx={{
               fontWeight: 600,
               p: 2,
-              borderRight: "1px solid #e0e0e0",
+              borderRight: "1px solid var(--border-color)",
             }}>
             Competency Item
           </TableCell>
@@ -256,7 +256,7 @@ export const CompetencyTable = ({
       <TableBody>
         {competencyItems.map((item, index) => (
           <TableRow key={index}>
-            <TableCell sx={{ p: 2, borderRight: "1px solid #e0e0e0" }}>
+            <TableCell sx={{ p: 2, borderRight: "1px solid var(--border-color)" }}>
               <Typography variant="body2" sx={{ fontWeight: 500 }}>
                 {item.template_item_name || `Item ${index + 1}`}
               </Typography>
@@ -289,13 +289,13 @@ export const CompetencyTable = ({
                     sx={{
                       width: "100%",
                       "& .MuiOutlinedInput-root": {
-                        backgroundColor: "white",
+                        backgroundColor: "var(--bg-paper)",
                         "& fieldset": {
                           borderColor: errors?.competency_assessment?.answers?.[
                             index
                           ]?.rating_scale_id?.message
                             ? "#d32f2f"
-                            : "#e0e0e0",
+                            : "var(--border-color)",
                         },
                       },
                     }}

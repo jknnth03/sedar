@@ -182,7 +182,7 @@ const StatusModalFields = ({
                 : "rgba(0, 0, 0, 0.23)",
               borderRadius: 1,
               padding: 2,
-              backgroundColor: "#fafafa",
+              backgroundColor: "var(--bg-subtle)",
               transition: "all 0.2s",
               minHeight: "56px",
               display: "flex",
@@ -218,7 +218,7 @@ const StatusModalFields = ({
                   }}>
                   <CloudUploadIcon
                     sx={{
-                      fontSize: 24,
+                      fontSize: "1.5rem",
                       color: "text.secondary",
                     }}
                   />
@@ -260,8 +260,8 @@ const StatusModalFields = ({
                   }}>
                   <AttachFileIcon
                     sx={{
-                      fontSize: 24,
-                      color: "primary.main",
+                      fontSize: "1.5rem",
+                      color: "var(--accent-on-bg)",
                       flexShrink: 0,
                     }}
                   />

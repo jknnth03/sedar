@@ -258,7 +258,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                           </>
                         ),
                       }}
-                      sx={{ bgcolor: "white" }}
+                      sx={{ bgcolor: "var(--bg-paper)" }}
                     />
                   )}
                   disabled={isReadOnly}
@@ -269,7 +269,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                   value={formValues.employee_name || ""}
                   disabled
                   fullWidth
-                  sx={{ bgcolor: "white" }}
+                  sx={{ bgcolor: "var(--bg-paper)" }}
                 />
               )}
             </Box>
@@ -280,7 +280,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                 value={formValues.from_position_title || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -315,7 +315,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                           </>
                         ),
                       }}
-                      sx={{ bgcolor: "white" }}
+                      sx={{ bgcolor: "var(--bg-paper)" }}
                     />
                   )}
                   disabled={isReadOnly || !selectedEmployee}
@@ -330,7 +330,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                   }
                   disabled
                   fullWidth
-                  sx={{ bgcolor: "white" }}
+                  sx={{ bgcolor: "var(--bg-paper)" }}
                 />
               )}
             </Box>
@@ -341,7 +341,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                 value={formValues.from_department || "-"}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -351,7 +351,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                 value={formValues.to_department || "-"}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
           </Box>
@@ -403,7 +403,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                         fullWidth: true,
                         error: !!errors.start_date,
                         helperText: errors.start_date?.message,
-                        sx: { bgcolor: "white" },
+                        sx: { bgcolor: "var(--bg-paper)" },
                       },
                     }}
                   />
@@ -451,7 +451,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                         fullWidth: true,
                         error: !!errors.end_date,
                         helperText: errors.end_date?.message,
-                        sx: { bgcolor: "white" },
+                        sx: { bgcolor: "var(--bg-paper)" },
                       },
                     }}
                   />
@@ -498,13 +498,13 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                 <col style={{ width: "420px" }} />
               </colgroup>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                   <TableCell
                     colSpan={2}
                     sx={{
                       fontWeight: 700,
                       textAlign: "center",
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     PERFORMANCE METRICS
                   </TableCell>
@@ -526,7 +526,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                     sx={{
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Key Performance Indicators
                   </TableCell>
@@ -535,7 +535,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                       textAlign: "center",
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Target
                   </TableCell>
@@ -544,7 +544,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                       textAlign: "center",
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Actual
                     {!isReadOnly && (
@@ -579,7 +579,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                       sx={{
                         p: 2,
                         verticalAlign: "top",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <Typography
                         variant="body2"
@@ -597,7 +597,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                         p: 2,
                         verticalAlign: "top",
                         textAlign: "center",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <TextField
                         size="small"
@@ -617,7 +617,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                         p: 2,
                         verticalAlign: "top",
                         textAlign: "center",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <TextField
                         size="small"
@@ -662,7 +662,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                               : "#fffef7",
                             "& fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                   kpi.actual_performance !== undefined &&
                                   kpi.actual_performance !== ""
@@ -672,7 +672,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                             },
                             "&:hover fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                   kpi.actual_performance !== undefined &&
                                   kpi.actual_performance !== ""
@@ -681,7 +681,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                             },
                             "&.Mui-focused fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                   kpi.actual_performance !== undefined &&
                                   kpi.actual_performance !== ""
@@ -709,11 +709,11 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                         sx={{
                           width: "100%",
                           "& .MuiInputBase-input": {
-                            color: "#000000",
+                            color: "var(--text-primary)",
                             WebkitTextFillColor: "#000000",
                           },
                           "& .MuiOutlinedInput-root": {
-                            backgroundColor: "white",
+                            backgroundColor: "var(--bg-paper)",
                             "& fieldset": {
                               borderColor: "#000000",
                               borderWidth: "1px",
@@ -897,7 +897,7 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                               size: "small",
                               error: !!errors.extension_end_date,
                               helperText: errors.extension_end_date?.message,
-                              sx: { bgcolor: "white", width: "200px" },
+                              sx: { bgcolor: "var(--bg-paper)", width: "200px" },
                             },
                           }}
                         />

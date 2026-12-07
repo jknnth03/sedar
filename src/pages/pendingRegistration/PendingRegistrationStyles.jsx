@@ -2,7 +2,7 @@ import { styled } from "@mui/material/styles";
 import { Tabs, Tab } from "@mui/material";
 
 export const StyledTabs = styled(Tabs)(({ theme }) => ({
-  backgroundColor: "#ffffff",
+  backgroundColor: "var(--bg-paper)",
   borderRadius: "0",
   minHeight: 48,
   "& .MuiTabs-indicator": {
@@ -26,11 +26,11 @@ export const StyledTab = styled(Tab)(({ theme }) => ({
   paddingRight: 20,
   color: theme.palette.text.secondary,
   "&.Mui-selected": {
-    color: theme.palette.primary.main,
+    color: "var(--accent-on-bg)",
   },
   "&:hover": {
-    color: theme.palette.primary.main,
-    backgroundColor: "rgba(33, 61, 112, 0.04)",
+    color: "var(--accent-on-bg)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
   },
   transition: theme.transitions.create(["color", "background-color"], {
     duration: theme.transitions.duration.standard,
@@ -43,7 +43,7 @@ export const pendingRegistrationStyles = {
     height: "100vh",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "#fafafa",
+    backgroundColor: "var(--bg-subtle)",
     overflow: "hidden",
     minWidth: 0,
   },
@@ -64,8 +64,8 @@ export const pendingRegistrationStyles = {
     flexShrink: 0,
     minHeight: "72px",
     padding: "16px 14px",
-    backgroundColor: "white",
-    borderBottom: "1px solid #e0e0e0",
+    backgroundColor: "var(--bg-paper)",
+    borderBottom: "1px solid var(--border-color)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: "0",
   },
@@ -100,30 +100,30 @@ export const pendingRegistrationStyles = {
   },
 
   headerTitleText: {
-    fontSize: "24px",
+    fontSize: "1.5rem",
     fontWeight: 500,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     letterSpacing: "0.5px",
   },
 
   headerTitleTextMobile: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
   },
 
   headerTitleTextVerySmall: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   headerPaper: {
     borderRadius: "8px 8px 0 0",
-    backgroundColor: "#ffffff",
+    backgroundColor: "var(--bg-paper)",
   },
 
   tabsSection: {
     flexShrink: 0,
     minHeight: "56px",
-    backgroundColor: "white",
-    borderBottom: "1px solid #e0e0e0",
+    backgroundColor: "var(--bg-paper)",
+    borderBottom: "1px solid var(--border-color)",
   },
 
   tabsContainer: {
@@ -139,29 +139,29 @@ export const pendingRegistrationStyles = {
     "& .MuiTab-root": {
       textTransform: "none",
       fontWeight: 600,
-      fontSize: "13px",
+      fontSize: "0.8125rem",
       minHeight: "56px",
       padding: "12px 16px",
-      color: "#666",
+      color: "var(--text-muted)",
       transition: "all 0.2s ease-in-out",
       "&.Mui-selected": {
-        color: "rgb(33, 61, 112)",
+        color: "var(--accent-on-bg)",
         fontWeight: 700,
       },
       "&:hover": {
-        color: "rgb(33, 61, 112)",
-        backgroundColor: "rgba(33, 61, 112, 0.04)",
+        color: "var(--accent-on-bg)",
+        backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
       },
     },
     "& .MuiTabs-indicator": {
-      backgroundColor: "rgb(33, 61, 112)",
+      backgroundColor: "var(--palette-primary)",
       height: "3px",
     },
   },
 
   tabsStyledVerySmall: {
     "& .MuiTab-root": {
-      fontSize: "11px",
+      fontSize: "0.6875rem",
       padding: "12px 8px",
     },
   },
@@ -180,7 +180,7 @@ export const pendingRegistrationStyles = {
 
   tabBadge: {
     "& .MuiBadge-badge": {
-      fontSize: "11px",
+      fontSize: "0.6875rem",
       minWidth: "18px",
       height: "18px",
       borderRadius: "50%",
@@ -191,7 +191,7 @@ export const pendingRegistrationStyles = {
 
   tabBadgeVerySmall: {
     "& .MuiBadge-badge": {
-      fontSize: "10px",
+      fontSize: "0.625rem",
       minWidth: "16px",
       height: "16px",
     },
@@ -206,7 +206,7 @@ export const pendingRegistrationStyles = {
   },
 
   errorIcon: {
-    fontSize: 64,
+    fontSize: "4rem",
     color: "error.main",
   },
 
@@ -243,19 +243,19 @@ export const pendingRegistrationStyles = {
     height: "36px",
     border: `1px solid ${hasActiveFilters ? "#1976d2" : "#ccc"}`,
     borderRadius: "8px",
-    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "white",
-    color: hasActiveFilters ? "#1976d2" : "#666",
+    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "var(--bg-paper)",
+    color: hasActiveFilters ? "#1976d2" : "var(--text-muted)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
       backgroundColor: hasActiveFilters
         ? "rgba(25, 118, 210, 0.08)"
-        : "#f5f5f5",
-      borderColor: hasActiveFilters ? "#1976d2" : "rgb(33, 61, 112)",
+        : "var(--bg-subtle)",
+      borderColor: hasActiveFilters ? "#1976d2" : "var(--accent-on-bg)",
     },
   }),
 
   filterIconButtonIcon: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   filterControlLabel: (hasActiveFilters) => ({
@@ -265,18 +265,18 @@ export const pendingRegistrationStyles = {
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "white",
+    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
       backgroundColor: hasActiveFilters
         ? "rgba(25, 118, 210, 0.08)"
-        : "#f5f5f5",
-      borderColor: hasActiveFilters ? "#1976d2" : "rgb(33, 61, 112)",
+        : "var(--bg-subtle)",
+      borderColor: hasActiveFilters ? "#1976d2" : "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: hasActiveFilters ? "#1976d2" : "#666",
+      color: hasActiveFilters ? "#1976d2" : "var(--text-muted)",
       letterSpacing: "0.5px",
     },
   }),
@@ -293,7 +293,7 @@ export const pendingRegistrationStyles = {
   searchTextField: {
     flex: "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -303,7 +303,7 @@ export const pendingRegistrationStyles = {
   searchTextFieldVerySmall: {
     flex: 1,
     "& .MuiInputBase-input": {
-      fontSize: "13px",
+      fontSize: "0.8125rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -314,35 +314,35 @@ export const pendingRegistrationStyles = {
     height: "36px",
     width: isVerySmall ? "100%" : isMobile ? "280px" : "320px",
     minWidth: isVerySmall ? "160px" : "200px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "& .MuiOutlinedInput-root": {
       height: "36px",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   }),
 
   searchIcon: (isLoading, isVerySmall) => ({
     color: isLoading ? "action.disabled" : "action.active",
-    fontSize: isVerySmall ? "18px" : "20px",
+    fontSize: isVerySmall ? "1.125rem" : "1.25rem",
     marginRight: 1,
   }),
 
   searchProgress: {
-    color: "primary.main",
+    color: "var(--accent-on-bg)",
     marginLeft: 1,
   },
 
@@ -373,18 +373,18 @@ export const pendingRegistrationStyles = {
   },
 
   filterIcon: {
-    fontSize: 20,
-    color: "primary.main",
+    fontSize: "1.25rem",
+    color: "var(--accent-on-bg)",
   },
 
   filterDialogTitleText: {
     fontWeight: 600,
-    fontSize: "18px",
+    fontSize: "1.125rem",
     color: "text.primary",
   },
 
   filterDialogTitleTextMobile: {
-    fontSize: "16px",
+    fontSize: "1rem",
   },
 
   selectAllButton: {
@@ -478,13 +478,13 @@ export const pendingRegistrationStyles = {
 
   confirmIconText: {
     color: "white",
-    fontSize: "30px",
+    fontSize: "1.875rem",
     fontWeight: "normal",
   },
 
   confirmTitle: {
     fontWeight: 600,
-    color: "rgb(25, 45, 84)",
+    color: "var(--accent-on-bg)",
     marginBottom: 0,
   },
 
@@ -495,14 +495,14 @@ export const pendingRegistrationStyles = {
 
   confirmMessage: {
     marginBottom: 2,
-    fontSize: "16px",
-    color: "#333",
+    fontSize: "1rem",
+    color: "var(--text-primary)",
     fontWeight: 400,
   },
 
   confirmEmployeeInfo: {
-    fontSize: "14px",
-    color: "#666",
+    fontSize: "0.875rem",
+    color: "var(--text-muted)",
     fontWeight: 500,
     textTransform: "uppercase",
     letterSpacing: "0.5px",

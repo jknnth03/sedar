@@ -61,19 +61,19 @@ const DaFormReceivingModalFields = ({
       "& .MuiOutlinedInput-root": {
         borderRadius: "8px",
         "& fieldset": {
-          borderColor: "#e0e0e0",
+          borderColor: "var(--border-color)",
         },
         "&:hover fieldset": {
           borderColor: "#b0b0b0",
         },
         "&.Mui-focused fieldset": {
-          borderColor: "rgb(33, 61, 112)",
+          borderColor: "var(--accent-on-bg)",
         },
       },
       "& .MuiInputLabel-root": {
-        color: "#666",
+        color: "var(--text-muted)",
         "&.Mui-focused": {
-          color: "rgb(33, 61, 112)",
+          color: "var(--accent-on-bg)",
         },
       },
     },
@@ -221,7 +221,7 @@ const DaFormReceivingModalFields = ({
               }}>
               <Table>
                 <TableHead>
-                  <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                  <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                     <TableCell
                       sx={{
                         fontWeight: 700,
@@ -244,7 +244,7 @@ const DaFormReceivingModalFields = ({
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ borderRight: "1px solid #e0e0e0" }}>
+                    <TableCell sx={{ borderRight: "1px solid var(--border-color)" }}>
                       <Box sx={{ display: "flex", gap: 1 }}>
                         <Box sx={{ flex: 1, fontWeight: 600 }}>
                           Key Performance Indicators
@@ -259,7 +259,7 @@ const DaFormReceivingModalFields = ({
                         </Box>
                       </Box>
                     </TableCell>
-                    <TableCell sx={{ borderRight: "1px solid #e0e0e0" }}>
+                    <TableCell sx={{ borderRight: "1px solid var(--border-color)" }}>
                       <Box sx={{ display: "flex", gap: 1 }}>
                         <Box
                           sx={{
@@ -284,7 +284,7 @@ const DaFormReceivingModalFields = ({
                 <TableBody>
                   {objectivesList.map((objective, index) => (
                     <TableRow key={index}>
-                      <TableCell sx={{ borderRight: "1px solid #e0e0e0" }}>
+                      <TableCell sx={{ borderRight: "1px solid var(--border-color)" }}>
                         <Box sx={{ display: "flex", gap: 1 }}>
                           <Box sx={{ flex: 1 }}>
                             <Typography
@@ -306,7 +306,7 @@ const DaFormReceivingModalFields = ({
                           </Box>
                         </Box>
                       </TableCell>
-                      <TableCell sx={{ borderRight: "1px solid #e0e0e0" }}>
+                      <TableCell sx={{ borderRight: "1px solid var(--border-color)" }}>
                         <Box sx={{ display: "flex", gap: 1 }}>
                           <Box sx={{ flex: 1, textAlign: "center" }}>
                             {objective.actual_performance !== null &&

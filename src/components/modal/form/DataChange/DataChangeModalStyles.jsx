@@ -2,44 +2,44 @@ import { styled } from "@mui/material/styles";
 import { Box } from "@mui/material";
 
 export const UploadBox = styled(Box)(({ theme }) => ({
-  border: "2px dashed #ddd",
+  border: "2px dashed var(--border-color)",
   borderRadius: 12,
   padding: "50px 10px",
   textAlign: "center",
   cursor: "pointer",
   transition: "all 0.3s ease",
-  backgroundColor: "#fafafa",
+  backgroundColor: "var(--bg-subtle)",
   "&:hover": {
     borderColor: "#1976d2",
-    backgroundColor: "#f0f7ff",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
   },
   "& .upload-icon": {
-    fontSize: 48,
+    fontSize: "3rem",
     color: "#bbb",
     marginBottom: 12,
   },
   "& .upload-text": {
-    color: "#666",
+    color: "var(--text-muted)",
     fontSize: "0.875rem",
     fontWeight: 500,
   },
 }));
 
 export const AttachmentBox = styled(Box)(({ theme, hasFile, isReadOnly }) => ({
-  border: hasFile ? "2px solid #ddd" : "2px dashed #ddd",
+  border: hasFile ? "2px solid var(--border-color)" : "2px dashed var(--border-color)",
   borderRadius: 8,
   padding: "16px",
   textAlign: "center",
   cursor: isReadOnly ? "default" : "pointer",
   transition: "all 0.3s ease",
-  backgroundColor: hasFile ? "#fff" : "#fafafa",
+  backgroundColor: hasFile ? "var(--bg-paper)" : "var(--bg-subtle)",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
   "&:hover": !isReadOnly
     ? {
         borderColor: "#1976d2",
-        backgroundColor: hasFile ? "#f9f9f9" : "#f0f7ff",
+        backgroundColor: hasFile ? "var(--bg-subtle)" : "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
       }
     : {},
 }));
@@ -59,7 +59,7 @@ export const textFieldStyles = {
   outlinedInput: {
     "& .MuiOutlinedInput-root": {
       borderRadius: "8px",
-      backgroundColor: "#fff",
+      backgroundColor: "var(--bg-paper)",
     },
   },
 };
@@ -70,13 +70,13 @@ export const labelWithRequired = {
 
 export const fileNameStyles = {
   fontWeight: 600,
-  color: "#333",
+  color: "var(--text-primary)",
   fontSize: "0.9rem",
 };
 
 export const replaceAttachmentStyles = {
   fontSize: "0.75rem",
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   cursor: "pointer",
   mt: 0.5,
   "&:hover": { textDecoration: "underline" },
@@ -84,13 +84,13 @@ export const replaceAttachmentStyles = {
 
 export const uploadAttachmentTitleStyles = {
   fontWeight: 600,
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   fontSize: "0.9rem",
 };
 
 export const uploadAttachmentSubtextStyles = {
   fontSize: "0.75rem",
-  color: "#666",
+  color: "var(--text-muted)",
   mt: 0.5,
 };
 
@@ -108,7 +108,7 @@ export const attachmentBoxMainStyles = {
 
 export const uploadIconStyles = {
   mr: 2,
-  fontSize: 24,
+  fontSize: "1.5rem",
 };
 
 export const uploadIconWithFileStyles = {

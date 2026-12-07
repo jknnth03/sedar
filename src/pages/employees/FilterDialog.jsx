@@ -202,17 +202,17 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
           pb: 2,
         }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <FilterListIcon sx={{ color: "rgb(33, 61, 112)", fontSize: 28 }} />
+          <FilterListIcon sx={{ color: "var(--accent-on-bg)", fontSize: "1.75rem" }} />
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Typography
               variant="h6"
-              sx={{ fontWeight: 600, color: "rgb(33, 61, 112)", m: 0 }}>
+              sx={{ fontWeight: 600, color: "var(--accent-on-bg)", m: 0 }}>
               Filters
             </Typography>
             {activeFilterCount > 0 && (
               <Typography
                 variant="caption"
-                sx={{ color: "#666", whiteSpace: "nowrap" }}>
+                sx={{ color: "var(--text-muted)", whiteSpace: "nowrap" }}>
                 ({activeFilterCount} active)
               </Typography>
             )}
@@ -222,9 +222,9 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
           onClick={onClose}
           size="small"
           sx={{
-            color: "rgb(33, 61, 112)",
+            color: "var(--accent-on-bg)",
             "&:hover": {
-              backgroundColor: "rgba(33, 61, 112, 0.08)",
+              backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
             },
           }}>
           <CloseIcon />
@@ -239,12 +239,12 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
               indeterminate={isSomeSelected}
               onChange={handleSelectAllChange}
               sx={{
-                color: "rgb(33, 61, 112)",
+                color: "var(--accent-on-bg)",
                 "&.Mui-checked": {
-                  color: "rgb(33, 61, 112)",
+                  color: "var(--accent-on-bg)",
                 },
                 "&.MuiCheckbox-indeterminate": {
-                  color: "rgb(33, 61, 112)",
+                  color: "var(--accent-on-bg)",
                 },
               }}
             />
@@ -252,8 +252,8 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
               sx={{
                 marginTop: 0,
                 fontWeight: 600,
-                color: "rgb(33, 61, 112)",
-                fontSize: "14px",
+                color: "var(--accent-on-bg)",
+                fontSize: "0.875rem",
               }}>
               Select All Filters
             </Typography>
@@ -283,13 +283,13 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                   checked={visibleFilters[filter.key] || false}
                   onChange={() => handleCheckboxChange(filter.key)}
                   sx={{
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     "&.Mui-checked": {
-                      color: "rgb(33, 61, 112)",
+                      color: "var(--accent-on-bg)",
                     },
                   }}
                 />
-                <Typography sx={{ fontSize: "14px" }}>
+                <Typography sx={{ fontSize: "0.875rem" }}>
                   {filter.label}
                 </Typography>
               </Box>
@@ -315,7 +315,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                   "& fieldset": { border: "none" },
                   "&:hover fieldset": { border: "none" },
                   "&.Mui-focused fieldset": {
-                    border: "1px solid rgb(33, 61, 112)",
+                    border: "1px solid var(--accent-on-bg)",
                   },
                 },
               }}
@@ -357,7 +357,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                       "& fieldset": { border: "none" },
                       "&:hover fieldset": { border: "none" },
                       "&.Mui-focused fieldset": {
-                        border: "1px solid rgb(33, 61, 112)",
+                        border: "1px solid var(--accent-on-bg)",
                       },
                     },
                   }}
@@ -386,7 +386,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                   "& fieldset": { border: "none" },
                   "&:hover fieldset": { border: "none" },
                   "&.Mui-focused fieldset": {
-                    border: "1px solid rgb(33, 61, 112)",
+                    border: "1px solid var(--accent-on-bg)",
                   },
                 },
               }}
@@ -410,7 +410,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                   "& fieldset": { border: "none" },
                   "&:hover fieldset": { border: "none" },
                   "&.Mui-focused fieldset": {
-                    border: "1px solid rgb(33, 61, 112)",
+                    border: "1px solid var(--accent-on-bg)",
                   },
                 },
               }}
@@ -434,7 +434,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                   "& fieldset": { border: "none" },
                   "&:hover fieldset": { border: "none" },
                   "&.Mui-focused fieldset": {
-                    border: "1px solid rgb(33, 61, 112)",
+                    border: "1px solid var(--accent-on-bg)",
                   },
                 },
               }}
@@ -461,7 +461,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                       "& fieldset": { border: "none" },
                       "&:hover fieldset": { border: "none" },
                       "&.Mui-focused fieldset": {
-                        border: "1px solid rgb(33, 61, 112)",
+                        border: "1px solid var(--accent-on-bg)",
                       },
                     },
                   }}
@@ -508,7 +508,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                       "& fieldset": { border: "none" },
                       "&:hover fieldset": { border: "none" },
                       "&.Mui-focused fieldset": {
-                        border: "1px solid rgb(33, 61, 112)",
+                        border: "1px solid var(--accent-on-bg)",
                       },
                     },
                   }}
@@ -562,7 +562,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                       "& fieldset": { border: "none" },
                       "&:hover fieldset": { border: "none" },
                       "&.Mui-focused fieldset": {
-                        border: "1px solid rgb(33, 61, 112)",
+                        border: "1px solid var(--accent-on-bg)",
                       },
                     },
                   }}
@@ -609,7 +609,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                       "& fieldset": { border: "none" },
                       "&:hover fieldset": { border: "none" },
                       "&.Mui-focused fieldset": {
-                        border: "1px solid rgb(33, 61, 112)",
+                        border: "1px solid var(--accent-on-bg)",
                       },
                     },
                   }}
@@ -656,7 +656,7 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
                       "& fieldset": { border: "none" },
                       "&:hover fieldset": { border: "none" },
                       "&.Mui-focused fieldset": {
-                        border: "1px solid rgb(33, 61, 112)",
+                        border: "1px solid var(--accent-on-bg)",
                       },
                     },
                   }}
@@ -689,16 +689,16 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
             onClick={handleReset}
             disabled={activeFilterCount === 0}
             sx={{
-              color: "#666",
+              color: "var(--text-muted)",
               textTransform: "none",
               fontWeight: 400,
-              border: "1px solid #ccc",
+              border: "1px solid var(--border-color)",
               "&:hover": {
                 backgroundColor: "rgba(0,0,0,0.04)",
                 borderColor: "#999",
               },
               "&.Mui-disabled": {
-                borderColor: "#e0e0e0",
+                borderColor: "var(--border-color)",
               },
             }}>
             Reset
@@ -709,9 +709,9 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
             sx={{
               textTransform: "none",
               fontWeight: 400,
-              backgroundColor: "rgb(33, 61, 112)",
+              backgroundColor: "var(--palette-primary)",
               "&:hover": {
-                backgroundColor: "rgb(25, 45, 84)",
+                backgroundColor: "var(--palette-primary-dark)",
               },
             }}>
             Apply Filters

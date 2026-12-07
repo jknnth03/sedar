@@ -7,7 +7,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background-color: #fafafa;
+    background-color: var(--bg-subtle);
   }
 
   // Used in: header div
@@ -18,8 +18,8 @@
     flex-shrink: 0;
     min-height: 72px;
     padding: 16px 14px;
-    background-color: white;
-    border-bottom: 1px solid #e0e0e0;
+    background-color: var(--bg-paper);
+    border-bottom: 1px solid var(--border-color);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   }
 
@@ -33,24 +33,24 @@
   // UNUSED - No CREATE FLOW button uses this class in the component
   // The button uses inline sx styling instead
   &__create-button {
-    background-color: rgb(33, 61, 112) !important;
+    background-color: var(--palette-primary) !important;
     height: 38px !important;
     width: 200px !important;
     text-transform: none !important;
     font-weight: 600 !important;
-    font-size: 14px !important;
+    font-size: 0.875rem !important;
     border-radius: 8px !important;
     box-shadow: 0 2px 8px rgba(33, 61, 112, 0.2) !important;
     transition: all 0.2s ease-in-out !important;
 
     &:hover {
-      background-color: rgb(25, 45, 84) !important;
+      background-color: var(--palette-primary-dark) !important;
       box-shadow: 0 4px 12px rgba(33, 61, 112, 0.3) !important;
       transform: translateY(-1px) !important;
     }
 
     &:disabled {
-      background-color: #ccc !important;
+      background-color: var(--bg-subtle) !important;
       box-shadow: none !important;
     }
   }
@@ -61,23 +61,23 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background-color: white;
+    background-color: var(--bg-paper);
   }
 
   // Used in: table wrapper div
   &__table-wrapper {
     flex: 1;
     overflow: auto;
-    background-color: #fafafa;
+    background-color: var(--bg-subtle);
 
     .MuiTableCell-head {
-      background-color: #f8f9fa !important;
+      background-color: var(--bg-subtle) !important;
       font-weight: 700 !important;
-      font-size: 18px !important;
-      color: rgb(33, 61, 112) !important;
+      font-size: 1.125rem !important;
+      color: var(--accent-on-bg) !important;
       text-transform: uppercase !important;
       letter-spacing: 0.5px !important;
-      border-bottom: 2px solid #e0e0e0 !important;
+      border-bottom: 2px solid var(--border-color) !important;
       position: sticky !important;
       top: 0 !important;
       z-index: 10 !important;
@@ -86,12 +86,12 @@
     }
 
     .MuiTableCell-body {
-      font-size: 16px !important;
-      color: #333 !important;
-      border-bottom: 1px solid #f0f0f0 !important;
+      font-size: 1rem !important;
+      color: var(--text-primary) !important;
+      border-bottom: 1px solid var(--border-color) !important;
       padding: 8px 16px !important;
       height: 60px !important;
-      background-color: white !important;
+      background-color: var(--bg-paper) !important;
       vertical-align: middle !important;
     }
 
@@ -99,7 +99,7 @@
       transition: background-color 0.2s ease-in-out !important;
 
       &:hover {
-        background-color: #f8f9fa !important;
+        background-color: var(--bg-subtle) !important;
         cursor: pointer !important;
 
         .MuiTableCell-root {
@@ -142,9 +142,9 @@
 
   // UNUSED - No form slug element uses this class
   &__form-slug {
-    color: #666 !important;
+    color: var(--text-muted) !important;
     font-family: monospace !important;
-    font-size: 11px !important;
+    font-size: 0.6875rem !important;
   }
 
   // UNUSED - No unit info div uses this class
@@ -152,18 +152,18 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: 12px !important;
+    font-size: 0.75rem !important;
   }
 
   // UNUSED - No unit icon uses this class
   &__unit-icon {
-    font-size: 16px !important;
-    color: #666 !important;
+    font-size: 1rem !important;
+    color: var(--text-muted) !important;
   }
 
   // UNUSED - No unit text uses this class
   &__unit-text {
-    font-size: 12px !important;
+    font-size: 0.75rem !important;
   }
 
   // UNUSED - No receiver info div uses this class
@@ -171,20 +171,20 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: 12px !important;
+    font-size: 0.75rem !important;
   }
 
   // UNUSED - No receiver avatar uses this class
   &__receiver-avatar {
     width: 24px !important;
     height: 24px !important;
-    font-size: 12px !important;
+    font-size: 0.75rem !important;
   }
 
   // UNUSED - No receiver name uses this class (renderReceiver uses inline Typography)
   &__receiver-name {
     font-weight: 400 !important;
-    font-size: 16px !important; // Changed from 14px to 16px to match table cell default
+    font-size: 1rem !important; // Changed from 14px to 16px to match table cell default
   }
 
   // UNUSED - No steps info div uses this class
@@ -196,19 +196,19 @@
 
   // UNUSED - No steps icon uses this class
   &__steps-icon {
-    font-size: 16px !important;
-    color: #666 !important;
+    font-size: 1rem !important;
+    color: var(--text-muted) !important;
   }
 
   // UNUSED - No steps text uses this class
   &__steps-text {
     font-weight: 400 !important; // Changed from 600 to 400 to match default
-    font-size: 16px !important; // Matches table cell default
+    font-size: 1rem !important; // Matches table cell default
   }
 
   // UNUSED - renderApprovalSteps uses approval-flow__steps-container and approval-flow__steps-chip
   &__status-chip {
-    font-size: 11px !important;
+    font-size: 0.6875rem !important;
     font-weight: 600 !important;
     height: 30px !important;
   }
@@ -216,15 +216,15 @@
   // UNUSED - renderStatus uses inline sx styling instead
   &__date-text {
     font-weight: 400 !important;
-    font-size: 16px !important;
+    font-size: 1rem !important;
   }
 
   // Used in: action button IconButton
   &__action-button {
-    color: rgb(33, 61, 112) !important;
+    color: var(--accent-on-bg) !important;
 
     &:hover {
-      background-color: rgba(33, 61, 112, 0.04) !important;
+      background-color: color-mix(in srgb, var(--palette-primary) 4%, transparent) !important;
     }
   }
 
@@ -248,28 +248,28 @@
 
   // Used in: pagination container div
   &__pagination-container {
-    border-top: 1px solid #e0e0e0;
-    background-color: #f8f9fa;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
     flex-shrink: 0;
 
     .MuiTablePagination-root {
-      color: #666 !important;
+      color: var(--text-muted) !important;
 
       .MuiTablePagination-selectLabel,
       .MuiTablePagination-displayedRows {
-        font-size: 14px !important;
+        font-size: 0.875rem !important;
         font-weight: 500 !important;
       }
 
       .MuiTablePagination-select {
-        font-size: 14px !important;
+        font-size: 0.875rem !important;
       }
 
       .MuiIconButton-root {
-        color: rgb(33, 61, 112) !important;
+        color: var(--accent-on-bg) !important;
 
         &:hover {
-          background-color: rgba(33, 61, 112, 0.04) !important;
+          background-color: color-mix(in srgb, var(--palette-primary) 4%, transparent) !important;
         }
 
         &.Mui-disabled {
@@ -291,7 +291,7 @@
 
   // Used in: loading CircularProgress
   &__loading-spinner {
-    color: rgb(33, 61, 112) !important;
+    color: var(--accent-on-bg) !important;
   }
 
   // Used in: error state TableCell
@@ -303,8 +303,8 @@
   &__no-data-container {
     padding: 4rem 0 !important;
     border-bottom: none !important;
-    color: #666 !important;
-    font-size: 16px !important;
+    color: var(--text-muted) !important;
+    font-size: 1rem !important;
   }
 
   // Used in: no data content div
@@ -336,28 +336,28 @@
   &__search-input {
     height: 36px !important;
     width: 300px !important; // Increased from 320px to 500px
-    background-color: white !important;
+    background-color: var(--bg-paper) !important;
     transition: all 0.2s ease-in-out !important;
 
     .MuiOutlinedInput-root {
       height: 36px !important;
 
       fieldset {
-        border-color: #ccc !important;
+        border-color: var(--border-color) !important;
         transition: border-color 0.2s ease-in-out !important;
       }
 
       &:hover fieldset {
-        border-color: rgb(33, 61, 112) !important;
+        border-color: var(--accent-on-bg) !important;
       }
 
       &.Mui-focused fieldset {
-        border-color: rgb(33, 61, 112) !important;
+        border-color: var(--accent-on-bg) !important;
         border-width: 2px !important;
       }
 
       &.Mui-disabled {
-        background-color: #f5f5f5 !important;
+        background-color: var(--bg-subtle) !important;
       }
     }
   }
@@ -392,21 +392,21 @@
     }
 
     &--inactive {
-      border: 1px solid #ccc !important;
-      background-color: white !important;
+      border: 1px solid var(--border-color) !important;
+      background-color: var(--bg-paper) !important;
 
       &:hover {
-        background-color: #f5f5f5 !important;
-        border-color: rgb(33, 61, 112) !important;
+        background-color: var(--bg-subtle) !important;
+        border-color: var(--accent-on-bg) !important;
       }
 
       .MuiFormControlLabel-label {
-        color: rgb(33, 61, 112) !important;
+        color: var(--accent-on-bg) !important;
       }
     }
 
     .MuiFormControlLabel-label {
-      font-size: 12px !important;
+      font-size: 0.75rem !important;
       font-weight: 600 !important;
       letter-spacing: 0.5px !important;
     }
@@ -419,14 +419,14 @@
     }
 
     &--inactive {
-      color: rgb(33, 61, 112) !important;
+      color: var(--accent-on-bg) !important;
     }
   }
 
   // Used in: TextField className
   &__search-field {
     .MuiInputBase-input {
-      font-size: 14px !important;
+      font-size: 0.875rem !important;
 
       &::placeholder {
         opacity: 0.7 !important;
@@ -438,28 +438,28 @@
   &__search-input {
     height: 36px !important;
     width: 320px !important;
-    background-color: white !important;
+    background-color: var(--bg-paper) !important;
     transition: all 0.2s ease-in-out !important;
 
     .MuiOutlinedInput-root {
       height: 36px !important;
 
       fieldset {
-        border-color: #ccc !important;
+        border-color: var(--border-color) !important;
         transition: border-color 0.2s ease-in-out !important;
       }
 
       &:hover fieldset {
-        border-color: rgb(33, 61, 112) !important;
+        border-color: var(--accent-on-bg) !important;
       }
 
       &.Mui-focused fieldset {
-        border-color: rgb(33, 61, 112) !important;
+        border-color: var(--accent-on-bg) !important;
         border-width: 2px !important;
       }
 
       &.Mui-disabled {
-        background-color: #f5f5f5 !important;
+        background-color: var(--bg-subtle) !important;
       }
     }
   }
@@ -467,14 +467,14 @@
   // Used in: SearchIcon className
   &__search-icon {
     margin-right: 0.5rem !important;
-    font-size: 20px !important;
+    font-size: 1.25rem !important;
 
     &--loading {
       color: #ccc !important;
     }
 
     &--normal {
-      color: #666 !important;
+      color: var(--text-muted) !important;
     }
   }
 
@@ -507,7 +507,7 @@
 
   // Used in: HelpIcon className
   &__icon {
-    font-size: 60px !important;
+    font-size: 3.75rem !important;
     color: #ff4400 !important;
   }
 
@@ -515,7 +515,7 @@
   &__title {
     font-weight: bold !important;
     text-align: center !important;
-    color: rgb(33, 61, 112) !important;
+    color: var(--accent-on-bg) !important;
   }
 
   // Used in: DialogContent className

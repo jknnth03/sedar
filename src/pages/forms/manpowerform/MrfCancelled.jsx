@@ -179,7 +179,7 @@ const MrfCancelled = ({ searchQuery, dateFilters }) => {
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <MrfTable
           submissionsList={filteredSubmissions}

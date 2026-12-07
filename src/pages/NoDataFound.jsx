@@ -1,86 +1,130 @@
-import React from "react";
-import { Box, Typography, useTheme, useMediaQuery } from "@mui/material";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
-import NoDataFoundImage from "../assets/NoDataFound.jpg";
+import PropTypes from "prop-types";
+import { Box, Typography } from "@mui/material";
+import "./NoDataFound.scss";
 
-const NoDataFound = ({
-  message = "No data found",
-  subMessage = "",
-  useIcon = false,
-}) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const isTablet = useMediaQuery(theme.breakpoints.down("md"));
+// Empty-state shown inside tables. Drawn with theme colors, so it fits
+// light mode, dark mode and every palette. It stays centered in the
+// visible part of a table that scrolls sideways.
+const EmptyIllustration = () => (
+  <svg
+    className="no-data__art"
+    viewBox="0 0 200 150"
+    role="img"
+    aria-hidden="true">
+    {/* soft backdrop */}
+    <ellipse className="no-data__shadow" cx="100" cy="132" rx="70" ry="8" />
+    <circle className="no-data__glow" cx="100" cy="70" r="58" />
 
-  const getResponsiveIconSize = () => {
-    if (isMobile) return 60;
-    if (isTablet) return 80;
-    return 100;
-  };
+    {/* back sheet */}
+    <rect
+      className="no-data__sheet no-data__sheet--back"
+      x="62"
+      y="22"
+      width="62"
+      height="78"
+      rx="8"
+      transform="rotate(-8 93 61)"
+    />
 
-  const getResponsiveImageSize = () => {
-    if (isMobile) return { width: "220px", height: "220px" };
-    if (isTablet) return { width: "280px", height: "280px" };
-    return { width: "350px", height: "350px" };
-  };
+    {/* front sheet */}
+    <rect
+      className="no-data__sheet"
+      x="72"
+      y="26"
+      width="62"
+      height="80"
+      rx="8"
+    />
+    <rect
+      className="no-data__line no-data__line--accent"
+      x="82"
+      y="38"
+      width="28"
+      height="6"
+      rx="3"
+    />
+    <rect
+      className="no-data__line"
+      x="82"
+      y="52"
+      width="42"
+      height="5"
+      rx="2.5"
+    />
+    <rect
+      className="no-data__line"
+      x="82"
+      y="63"
+      width="36"
+      height="5"
+      rx="2.5"
+    />
+    <rect
+      className="no-data__line"
+      x="82"
+      y="74"
+      width="40"
+      height="5"
+      rx="2.5"
+    />
+    <rect
+      className="no-data__line"
+      x="82"
+      y="85"
+      width="24"
+      height="5"
+      rx="2.5"
+    />
 
-  const imageSize = getResponsiveImageSize();
+    {/* magnifier */}
+    <g className="no-data__lens">
+      <circle className="no-data__lens-glass" cx="134" cy="92" r="17" />
+      <circle className="no-data__lens-ring" cx="134" cy="92" r="17" />
+      <line
+        className="no-data__lens-handle"
+        x1="146.5"
+        y1="104.5"
+        x2="160"
+        y2="118"
+      />
+      <path className="no-data__lens-x" d="M127 85 L141 99 M141 85 L127 99" />
+    </g>
 
-  return (
-    <Box
-      sx={{
-        position: "sticky",
-        left: `calc(50% - (${imageSize.width} / 2))`,
-        minHeight: imageSize.height,
-        height: imageSize.height,
-        width: imageSize.width,
-      }}>
-      {!useIcon ? (
-        <Box
-          component="img"
-          src={NoDataFoundImage}
-          alt="No data found"
-          sx={{
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            opacity: 0.85,
-            filter: "brightness(1.05) contrast(1.1)",
-            mixBlendMode: "multiply",
-          }}
-          onError={(e) => {
-            console.error("Failed to load NoDataFound image");
-            e.target.style.display = "none";
-            const fallbackIcon =
-              e.target.parentElement?.querySelector(".fallback-icon");
-            if (fallbackIcon) {
-              fallbackIcon.style.display = "block";
-            }
-          }}
-        />
-      ) : (
-        <ErrorOutlineIcon
-          className="fallback-icon"
-          sx={{
-            fontSize: getResponsiveIconSize(),
-            color: "#ccc",
-            marginBottom: { xs: 1.5, sm: 2, md: 2.5 },
-          }}
-        />
-      )}
-      {!useIcon && (
-        <ErrorOutlineIcon
-          className="fallback-icon"
-          sx={{
-            display: "none",
-            fontSize: getResponsiveIconSize(),
-            color: "#ccc",
-            marginBottom: { xs: 1.5, sm: 2, md: 2.5 },
-          }}
-        />
-      )}
-    </Box>
-  );
+    {/* sparkles */}
+    <circle
+      className="no-data__dot no-data__dot--orange"
+      cx="52"
+      cy="40"
+      r="3"
+    />
+    <circle className="no-data__dot" cx="152" cy="34" r="2.5" />
+    <circle className="no-data__dot" cx="44" cy="96" r="2" />
+    <circle
+      className="no-data__dot no-data__dot--orange"
+      cx="166"
+      cy="70"
+      r="2"
+    />
+  </svg>
+);
+
+const NoDataFound = ({ message = "", subMessage = "" }) => (
+  <Box className="no-data">
+    <EmptyIllustration />
+    <Typography component="p" className="no-data__title">
+      {message || "No data found"}
+    </Typography>
+    <Typography component="p" className="no-data__text">
+      {subMessage || "There's nothing to show here yet."}
+    </Typography>
+  </Box>
+);
+
+NoDataFound.propTypes = {
+  message: PropTypes.string,
+  subMessage: PropTypes.string,
+  // Kept so existing callers still work; the illustration is always shown.
+  useIcon: PropTypes.bool,
 };
 
 export default NoDataFound;

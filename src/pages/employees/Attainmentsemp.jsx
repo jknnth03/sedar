@@ -35,6 +35,7 @@ import AttainmentDialog from "./AttainmentDialog";
 import CustomTablePagination from "../zzzreusable/CustomTablePagination";
 import NoDataFound from "../NoDataFound";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const Attainmentsemp = ({
   searchQuery: parentSearchQuery,
   debounceValue: parentDebounceValue,
@@ -474,7 +475,7 @@ const Attainmentsemp = ({
             maxWidth: "100%",
             minHeight: 0,
           }}>
-          <Table stickyHeader sx={{ minWidth: 1400, width: "max-content" }}>
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell className="table-header">EMPLOYEE</TableCell>
@@ -491,16 +492,7 @@ const Attainmentsemp = ({
             </TableHead>
             <TableBody>
               {isLoadingState ? (
-                <TableRow>
-                  <TableCell colSpan={10} align="center">
-                    <Box sx={{ py: 4 }}>
-                      <CircularProgress size={32} />
-                      <Typography variant="body2" sx={{ mt: 2 }}>
-                        Loading attainments...
-                      </Typography>
-                    </Box>
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={10} />
               ) : error ? (
                 <TableRow>
                   <TableCell colSpan={10} align="center" className="table-cell">
@@ -656,7 +648,7 @@ const Attainmentsemp = ({
                           }}
                           underline="hover"
                           sx={{
-                            color: "primary.main",
+                            color: "var(--accent-on-bg)",
                             fontWeight: 500,
                             display: "block",
                             maxWidth: "150px",
@@ -732,7 +724,7 @@ const Attainmentsemp = ({
             justifyContent="center"
             alignItems="center"
             mb={1}>
-            <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
           </Box>
           <Typography variant="h6" align="center" gutterBottom>
             Confirm Action

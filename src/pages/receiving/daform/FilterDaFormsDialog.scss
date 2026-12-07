@@ -17,7 +17,7 @@ $white: #ffffff;
 
 .filter-dialog {
   font-family: $font-family !important;
-  background-color: $white !important;
+  background-color: var(--bg-paper) !important;
   color: $text-primary !important;
   border-radius: 12px !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16) !important;
@@ -68,7 +68,7 @@ $white: #ffffff;
     padding: 4px 12px !important;
     border-radius: 6px !important;
     border: 1px solid $border-color !important;
-    background-color: $white !important;
+    background-color: var(--bg-paper) !important;
     color: $text-secondary !important;
     font-size: 0.7rem !important;
     font-weight: 700 !important;
@@ -115,7 +115,7 @@ $white: #ffffff;
     }
 
     .MuiOutlinedInput-root {
-      background-color: $white;
+      background-color: var(--bg-paper);
       border-radius: 6px;
       color: $text-primary;
 
@@ -209,7 +209,7 @@ $white: #ffffff;
 
     &--cancel {
       border: 1px solid $border-color !important;
-      background-color: $white !important;
+      background-color: var(--bg-paper) !important;
       color: $text-secondary !important;
 
       &:hover {

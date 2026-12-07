@@ -2,11 +2,11 @@ import { alpha } from "@mui/material";
 
 export const positionStyles = {
   attachmentLink: {
-    fontSize: "12px",
-    color: "rgb(33, 61, 112)",
+    fontSize: "0.75rem",
+    color: "var(--accent-on-bg)",
     textDecoration: "underline",
     "&:hover": {
-      color: "rgb(25, 45, 84)",
+      color: "var(--accent-on-bg)",
     },
   },
   statusChip: (deleted_at) => ({
@@ -14,7 +14,7 @@ export const positionStyles = {
     color: deleted_at ? "#ed6c02" : "#2e7d32",
     border: `1px solid ${deleted_at ? "#ff9800" : "#4caf50"}`,
     fontWeight: 600,
-    fontSize: "11px",
+    fontSize: "0.6875rem",
     height: "24px",
     borderRadius: "12px",
     "& .MuiChip-label": {
@@ -24,15 +24,15 @@ export const positionStyles = {
   emptyRow: {
     py: 4,
     textAlign: "center",
-    color: "#999",
+    color: "var(--text-muted)",
     fontStyle: "italic",
   },
   tablePagination: {
-    borderTop: "1px solid #e0e0e0",
-    backgroundColor: "white",
+    borderTop: "1px solid var(--border-color)",
+    backgroundColor: "var(--bg-paper)",
   },
   dialogTitle: {
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     color: "white",
     padding: "16px 24px",
   },
@@ -44,8 +44,8 @@ export const positionStyles = {
     gap: "8px",
   },
   cancelButton: {
-    color: "rgb(33, 61, 112)",
-    border: "1px solid #ccc",
+    color: "var(--accent-on-bg)",
+    border: "1px solid var(--border-color)",
   },
   confirmButton: (deleted_at) => ({
     backgroundColor: deleted_at ? "#ed6c02" : "#2e7d32",
@@ -54,9 +54,9 @@ export const positionStyles = {
     },
   }),
   actionIconButton: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     "&:hover": {
-      backgroundColor: "rgba(33, 61, 112, 0.04)",
+      backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
     },
   },
 };
@@ -74,16 +74,16 @@ export const searchBarStyles = {
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "#f5f5f5",
-      borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "var(--bg-subtle)",
+      borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+      color: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
       letterSpacing: "0.5px",
     },
   }),
@@ -92,30 +92,30 @@ export const searchBarStyles = {
     height: "36px",
     border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
     borderRadius: "8px",
-    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
-    color: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
+    color: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "#f5f5f5",
-      borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "var(--bg-subtle)",
+      borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
     },
   }),
   checkboxIcon: (showArchived) => ({
-    color: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+    color: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
   }),
   searchIcon: (isLoading, isVerySmall) => ({
-    color: isLoading ? "#ccc" : "#666",
+    color: isLoading ? "#ccc" : "var(--text-muted)",
     marginRight: 1,
-    fontSize: isVerySmall ? "18px" : "20px",
+    fontSize: isVerySmall ? "1.125rem" : "1.25rem",
   }),
   inputProps: {
     height: "36px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
   },
   searchTextField: (isVerySmall, isLoading) => ({
     flex: isVerySmall ? 1 : "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: isVerySmall ? "13px" : "14px",
+      fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -124,21 +124,21 @@ export const searchBarStyles = {
       height: "36px",
       width: isVerySmall ? "100%" : "320px",
       minWidth: isVerySmall ? "160px" : "200px",
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
       transition: "all 0.2s ease-in-out",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   }),
@@ -148,15 +148,15 @@ export const tableStyles = {
   container: {
     flex: 1,
     overflow: "auto",
-    backgroundColor: { xs: "white", sm: "#fafafa" },
+    backgroundColor: { xs: "var(--bg-paper)", sm: "#fafafa" },
     "& .MuiTableCell-head": {
-      backgroundColor: "#f8f9fa",
+      backgroundColor: "var(--bg-subtle)",
       fontWeight: 700,
-      fontSize: { xs: "12px", sm: "14px", md: "16px" },
-      color: "rgb(33, 61, 112)",
+      fontSize: { xs: "0.75rem", sm: "14px", md: "16px" },
+      color: "var(--accent-on-bg)",
       textTransform: "uppercase",
       letterSpacing: "0.5px",
-      borderBottom: "2px solid #e0e0e0",
+      borderBottom: "2px solid var(--border-color)",
       position: "sticky",
       top: 0,
       zIndex: 10,
@@ -164,17 +164,17 @@ export const tableStyles = {
       padding: { xs: "6px 8px", sm: "8px 12px" },
     },
     "& .MuiTableCell-body": {
-      fontSize: { xs: "11px", sm: "12px", md: "14px" },
-      color: "#333",
-      borderBottom: "1px solid #f0f0f0",
+      fontSize: { xs: "0.6875rem", sm: "12px", md: "14px" },
+      color: "var(--text-primary)",
+      borderBottom: "1px solid var(--border-color)",
       padding: { xs: "6px 8px", sm: "8px 12px" },
       height: { xs: "48px", sm: "52px" },
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
     },
     "& .MuiTableRow-root": {
       transition: "background-color 0.2s ease-in-out",
       "&:hover": {
-        backgroundColor: "#f8f9fa",
+        backgroundColor: "var(--bg-subtle)",
         cursor: "pointer",
         "& .MuiTableCell-root": {
           backgroundColor: "transparent",
@@ -203,8 +203,8 @@ export const headerStyles = {
     flexShrink: 0,
     minHeight: { xs: "auto", sm: "72px" },
     padding: { xs: "12px 14px", sm: "16px", md: "16px 14px" },
-    backgroundColor: "white",
-    borderBottom: "1px solid #e0e0e0",
+    backgroundColor: "var(--bg-paper)",
+    borderBottom: "1px solid var(--border-color)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: { xs: "16px", sm: "0" },
   },
@@ -216,14 +216,14 @@ export const headerStyles = {
     justifyContent: "flex-start",
   },
   addButton: {
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     height: { xs: "36px", sm: "38px" },
     width: { xs: "auto", sm: "160px" },
     minWidth: { xs: "100px", sm: "160px" },
     padding: { xs: "0 16px", sm: "0 20px" },
     textTransform: "none",
     fontWeight: 600,
-    fontSize: { xs: "12px", sm: "14px" },
+    fontSize: { xs: "0.75rem", sm: "14px" },
     borderRadius: "8px",
     boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
     transition: "all 0.2s ease-in-out",
@@ -231,17 +231,17 @@ export const headerStyles = {
       marginRight: { xs: "4px", sm: "8px" },
     },
     "&:hover": {
-      backgroundColor: "rgb(25, 45, 84)",
+      backgroundColor: "var(--palette-primary-dark)",
       boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
       transform: "translateY(-1px)",
     },
     "&:disabled": {
-      backgroundColor: "#ccc",
+      backgroundColor: "var(--bg-subtle)",
       boxShadow: "none",
     },
   },
   addIconButton: {
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     color: "white",
     width: "36px",
     height: "36px",
@@ -249,12 +249,12 @@ export const headerStyles = {
     boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: "rgb(25, 45, 84)",
+      backgroundColor: "var(--palette-primary-dark)",
       boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
       transform: "translateY(-1px)",
     },
     "&:disabled": {
-      backgroundColor: "#ccc",
+      backgroundColor: "var(--bg-subtle)",
       boxShadow: "none",
     },
   },
@@ -266,7 +266,7 @@ export const mainContainerStyles = {
   display: "flex",
   flexDirection: "column",
   overflow: "hidden",
-  backgroundColor: "white",
+  backgroundColor: "var(--bg-paper)",
 };
 
 export const contentContainerStyles = {
@@ -274,7 +274,7 @@ export const contentContainerStyles = {
   overflow: "hidden",
   display: "flex",
   flexDirection: "column",
-  backgroundColor: "white",
+  backgroundColor: "var(--bg-paper)",
 };
 
 export const tableCellStyles = {
@@ -338,8 +338,8 @@ export const tableCellStyles = {
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: isVerySmall ? "10px" : "12px",
-    color: "#666",
+    fontSize: isVerySmall ? "0.625rem" : "0.75rem",
+    color: "var(--text-muted)",
     fontFamily: "monospace",
   }),
   nameCell: {
@@ -354,6 +354,6 @@ export const tableCellStyles = {
     whiteSpace: "nowrap",
   },
   iconSize: (isVerySmall) => ({
-    fontSize: isVerySmall ? "16px" : "18px",
+    fontSize: isVerySmall ? "1rem" : "1.125rem",
   }),
 };

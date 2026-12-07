@@ -295,7 +295,7 @@ const EvaluationFormModalFields = ({
                           </>
                         ),
                       }}
-                      sx={{ bgcolor: "white" }}
+                      sx={{ bgcolor: "var(--bg-paper)" }}
                     />
                   )}
                   disabled={isReadOnly}
@@ -306,7 +306,7 @@ const EvaluationFormModalFields = ({
                   value={formValues.employee_name || ""}
                   disabled
                   fullWidth
-                  sx={{ bgcolor: "white" }}
+                  sx={{ bgcolor: "var(--bg-paper)" }}
                 />
               )}
             </Box>
@@ -317,7 +317,7 @@ const EvaluationFormModalFields = ({
                 value={formValues.employee_code || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -327,7 +327,7 @@ const EvaluationFormModalFields = ({
                 value={formValues.position_title || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
           </Box>
@@ -372,7 +372,7 @@ const EvaluationFormModalFields = ({
                         fullWidth: true,
                         error: !!errors.probation_start_date,
                         helperText: errors.probation_start_date?.message,
-                        sx: { bgcolor: "white" },
+                        sx: { bgcolor: "var(--bg-paper)" },
                       },
                     }}
                   />
@@ -407,7 +407,7 @@ const EvaluationFormModalFields = ({
                         fullWidth: true,
                         error: !!errors.probation_end_date,
                         helperText: errors.probation_end_date?.message,
-                        sx: { bgcolor: "white" },
+                        sx: { bgcolor: "var(--bg-paper)" },
                       },
                     }}
                   />
@@ -454,13 +454,13 @@ const EvaluationFormModalFields = ({
                 <col style={{ width: "420px" }} />
               </colgroup>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                   <TableCell
                     colSpan={2}
                     sx={{
                       fontWeight: 700,
                       textAlign: "center",
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     PERFORMANCE METRICS
                   </TableCell>
@@ -476,7 +476,7 @@ const EvaluationFormModalFields = ({
                     sx={{
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Key Performance Indicators
                   </TableCell>
@@ -485,7 +485,7 @@ const EvaluationFormModalFields = ({
                       textAlign: "center",
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Target
                   </TableCell>
@@ -494,7 +494,7 @@ const EvaluationFormModalFields = ({
                       textAlign: "center",
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Actual <span style={{ color: "red" }}>*</span>
                   </TableCell>
@@ -524,7 +524,7 @@ const EvaluationFormModalFields = ({
                       sx={{
                         p: 2,
                         verticalAlign: "top",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <Typography
                         variant="body2"
@@ -542,7 +542,7 @@ const EvaluationFormModalFields = ({
                         p: 2,
                         verticalAlign: "top",
                         textAlign: "center",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <TextField
                         size="small"
@@ -558,7 +558,7 @@ const EvaluationFormModalFields = ({
                         p: 2,
                         verticalAlign: "top",
                         textAlign: "center",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <TextField
                         size="small"
@@ -580,14 +580,14 @@ const EvaluationFormModalFields = ({
                         sx={{
                           width: "100px",
                           "& .MuiOutlinedInput-root": {
-                            backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+                            backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
                             "& fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : "rgba(0, 0, 0, 0.4)",
                             },
                             "&:hover fieldset": {
-                              borderColor: isReadOnly ? "#e0e0e0" : "#1976d2",
+                              borderColor: isReadOnly ? "var(--border-color)" : "#1976d2",
                             },
                             "&.Mui-focused fieldset": {
                               borderColor: "#1976d2",
@@ -595,7 +595,7 @@ const EvaluationFormModalFields = ({
                             },
                           },
                           "& .MuiOutlinedInput-input": {
-                            color: isReadOnly ? "#999" : "#1a1a1a",
+                            color: isReadOnly ? "var(--text-muted)" : "var(--text-primary)",
                             fontWeight: isReadOnly ? 400 : 600,
                           },
                         }}
@@ -616,11 +616,11 @@ const EvaluationFormModalFields = ({
                         sx={{
                           width: "100%",
                           "& .MuiOutlinedInput-root": {
-                            backgroundColor: "white",
-                            "& fieldset": { borderColor: "#e0e0e0" },
-                            "&:hover fieldset": { borderColor: "#e0e0e0" },
+                            backgroundColor: "var(--bg-paper)",
+                            "& fieldset": { borderColor: "var(--border-color)" },
+                            "&:hover fieldset": { borderColor: "var(--border-color)" },
                             "&.Mui-focused fieldset": {
-                              borderColor: "#e0e0e0",
+                              borderColor: "var(--border-color)",
                             },
                           },
                         }}

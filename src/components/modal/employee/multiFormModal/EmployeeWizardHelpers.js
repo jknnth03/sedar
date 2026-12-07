@@ -1,3 +1,4 @@
+import { cleanRemarks } from "./EmployeeUtils";
 import moment from "moment";
 
 export const STEPS = [
@@ -147,6 +148,7 @@ export const initializeFormData = (initialData) => {
       first_name: "",
       last_name: "",
       image: null,
+      e_signature: null,
       image_filename: "",
       image_data_url: "",
       image_url: "",
@@ -170,6 +172,8 @@ export const initializeFormData = (initialData) => {
     id: initialData?.id,
     submission_title: initialData?.general_info?.linked_mrf_title || "",
     image: null,
+    e_signature: null,
+    e_signature_required: !!initialData?.e_signature?.required,
     image_filename: initialData?.general_info?.image_url_filename || "",
     image_data_url: "",
     image_url: initialData?.general_info?.image_url || "",
@@ -186,7 +190,7 @@ export const initializeFormData = (initialData) => {
     civil_status: initialData?.general_info?.civil_status || "",
     religion: initialData?.general_info?.religion || null,
     referred_by: initialData?.general_info?.referred_by || "",
-    remarks: initialData?.general_info?.remarks || "",
+    remarks: cleanRemarks(initialData?.general_info?.remarks),
 
     region_id: initialData?.address?.region || null,
     province_id: initialData?.address?.province || null,
@@ -201,8 +205,15 @@ export const initializeFormData = (initialData) => {
     position_title: initialData?.position_details?.position?.name || null,
     schedule_id: initialData?.position_details?.schedule || null,
     job_level_id: initialData?.position_details?.job_level || null,
-    job_rate: initialData?.position_details?.job_rate || 0,
-    allowance: initialData?.position_details?.allowance || null,
+    job_rate:
+      initialData?.position_details?.job_rate ??
+      initialData?.position_details?.job_level?.job_rate ??
+      0,
+    salary_rate: initialData?.position_details?.salary_rate ?? "",
+    allowance: initialData?.position_details?.allowance ?? 0,
+    da_allowance: initialData?.position_details?.da_allowance ?? "",
+    da_allowance_remarks:
+      initialData?.position_details?.da_allowance_remarks ?? "",
     additional_rate: initialData?.position_details?.additional_rate || null,
     additional_rate_remarks:
       initialData?.position_details?.additional_rate_remarks || "",
@@ -368,11 +379,11 @@ export const getDialogTitle = (currentMode) => {
 };
 
 export const getDialogTitleStyles = () => ({
-  color: "rgb(33, 61, 112) !important",
+  color: "var(--accent-on-bg) !important",
 });
 
 export const getDialogTitleSx = () => ({
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
 });
 
 export const createDialogConfig = (

@@ -337,9 +337,9 @@ const DaRecommendationApprovalDialog = ({
                               sx={{
                                 p: 1.5,
                                 mb: 1,
-                                border: "1px solid #e0e0e0",
+                                border: "1px solid var(--border-color)",
                                 borderRadius: 1,
-                                backgroundColor: "#fafafa",
+                                backgroundColor: "var(--bg-subtle)",
                               }}>
                               <Typography
                                 variant="body2"
@@ -350,8 +350,8 @@ const DaRecommendationApprovalDialog = ({
                               <Typography
                                 variant="body2"
                                 sx={{
-                                  fontSize: "13px",
-                                  color: "#666",
+                                  fontSize: "0.8125rem",
+                                  color: "var(--text-muted)",
                                   mb: 0.5,
                                 }}>
                                 {objective.deliverable}
@@ -359,19 +359,19 @@ const DaRecommendationApprovalDialog = ({
                               <Box sx={{ display: "flex", gap: 2, mt: 1 }}>
                                 <Typography
                                   variant="caption"
-                                  sx={{ color: "#666" }}>
+                                  sx={{ color: "var(--text-muted)" }}>
                                   Target: {objective.target_percentage}%
                                 </Typography>
                                 <Typography
                                   variant="caption"
-                                  sx={{ color: "#666" }}>
+                                  sx={{ color: "var(--text-muted)" }}>
                                   Actual:{" "}
                                   {objective.actual_performance || "N/A"}
                                 </Typography>
                                 {objective.remarks && (
                                   <Typography
                                     variant="caption"
-                                    sx={{ color: "#666" }}>
+                                    sx={{ color: "var(--text-muted)" }}>
                                     Remarks: {objective.remarks}
                                   </Typography>
                                 )}

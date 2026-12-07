@@ -46,6 +46,8 @@ import {
 } from "./DataChangeModalStyles";
 import { useGetAllShowSchedulesQuery } from "../../../../features/api/extras/schedulesApi";
 
+const JUSTIFICATION_MAX_LENGTH = 5000;
+
 const EXCLUDED_MOVEMENT_TYPES = [
   "position alignment",
   "merit increase",
@@ -113,6 +115,7 @@ const DataChangeModalFields = ({
 
   const watchedEmployee = watch("employee_id");
   const watchedMovementType = watch("movement_type_id");
+  const watchedJustification = watch("justification");
 
   const shouldLoadDropdowns = mode === "create" || mode === "edit";
 
@@ -404,6 +407,7 @@ const DataChangeModalFields = ({
       }
 
       if (submittable.employee_id) {
+        // No job_rate here: the requestor never sees a salary.
         const singleEmployee = {
           id: submittable.employee_id,
           employee_name:
@@ -422,7 +426,6 @@ const DataChangeModalFields = ({
             submittable.from_schedule?.label ||
             submittable.from_schedule?.name ||
             "N/A",
-          job_rate: submittable.from_position?.job_rate || 0,
         };
 
         setValue("employee_id", singleEmployee, { shouldValidate: false });
@@ -461,6 +464,12 @@ const DataChangeModalFields = ({
           },
         );
       }
+
+      if (submittable.justification !== undefined) {
+        setValue("justification", submittable.justification ?? "", {
+          shouldValidate: false,
+        });
+      }
     }
   }, [mode, selectedEntry, setValue, triggerGetEmployees]);
 
@@ -494,6 +503,14 @@ const DataChangeModalFields = ({
     if (values.approved_mrf_id?.id && showMrfField) {
       formData.append("approved_mrf_id", values.approved_mrf_id.id);
     }
+
+    // Optional, max 5000. Always sent (even empty) so it can be cleared on edit.
+    formData.append(
+      "justification",
+      String(values.justification ?? "")
+        .trim()
+        .slice(0, JUSTIFICATION_MAX_LENGTH),
+    );
 
     if (values.attachments && Array.isArray(values.attachments)) {
       values.attachments.forEach((attachment, index) => {
@@ -564,18 +581,18 @@ const DataChangeModalFields = ({
 
   const labelStyle = {
     fontWeight: "bold",
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     marginBottom: 1.5,
-    fontSize: "11px",
+    fontSize: "0.6875rem",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
   };
 
   const valueStyle = {
-    fontSize: "14px",
+    fontSize: "0.875rem",
     fontWeight: 600,
     lineHeight: 1.3,
-    color: "#1a1a1a",
+    color: "var(--text-primary)",
     marginBottom: 2.5,
   };
 
@@ -584,6 +601,9 @@ const DataChangeModalFields = ({
       watchedEmployee.employee_name &&
       !watchedEmployee.from_mrf) ||
     isLoadingEmployeeData;
+
+  const showJustificationField =
+    !isReadOnly || String(watchedJustification ?? "").trim() !== "";
 
   return (
     <Box>
@@ -1084,7 +1104,7 @@ const DataChangeModalFields = ({
                                 <span
                                   style={{
                                     fontSize: "0.75rem",
-                                    color: "#888",
+                                    color: "var(--text-muted)",
                                   }}>
                                   {option.code}
                                   {option?.charging?.name
@@ -1251,18 +1271,54 @@ const DataChangeModalFields = ({
             )}
           </Box>
 
+          {showJustificationField && (
+            <Box sx={{ gridColumn: "1 / -1" }}>
+              {isLoadingEmployeeData ? (
+                <Skeleton variant="rounded" width="100%" height={90} />
+              ) : (
+                <Controller
+                  name="justification"
+                  control={control}
+                  defaultValue=""
+                  rules={{
+                    maxLength: {
+                      value: JUSTIFICATION_MAX_LENGTH,
+                      message: `Justification must not exceed ${JUSTIFICATION_MAX_LENGTH} characters.`,
+                    },
+                  }}
+                  render={({ field, fieldState: { error } }) => (
+                    <TextField
+                      {...field}
+                      value={field.value ?? ""}
+                      label="Justification"
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      disabled={isLoading}
+                      error={!!error}
+                      helperText={error?.message || ""}
+                      inputProps={{ maxLength: JUSTIFICATION_MAX_LENGTH }}
+                      InputProps={{ readOnly: isReadOnly }}
+                      sx={textFieldStyles.outlinedInput}
+                    />
+                  )}
+                />
+              )}
+            </Box>
+          )}
+
           {attachmentInstructions && (
             <Box sx={{ gridColumn: "1 / -1", mb: 1 }}>
               <Alert
                 severity="info"
                 sx={{
-                  backgroundColor: "rgba(33, 61, 112, 0.08)",
-                  border: "1px solid rgba(33, 61, 112, 0.2)",
+                  backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--palette-primary) 20%, transparent)",
                   "& .MuiAlert-icon": {
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                   },
                   "& .MuiAlert-message": {
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                   },
                 }}>
                 <Typography
@@ -1274,7 +1330,7 @@ const DataChangeModalFields = ({
                   <Typography
                     key={index}
                     variant="body2"
-                    sx={{ fontSize: "13px" }}>
+                    sx={{ fontSize: "0.8125rem" }}>
                     {instruction}
                   </Typography>
                 ))}

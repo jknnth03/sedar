@@ -25,6 +25,9 @@ import EditOffIcon from "@mui/icons-material/EditOff";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
 import { useSnackbar } from "notistack";
+import JobRateToggle, {
+  HIDDEN_JOB_RATE,
+} from "../../../pages/masterlist/positions/JobRateToggle";
 import {
   usePostPositionMutation,
   useUpdatePositionMutation,
@@ -37,8 +40,8 @@ import { useLazyGetAllShowSchedulesQuery } from "../../../features/api/extras/sc
 import { CONSTANT } from "../../../config/router";
 import { useLazyGetAllShowToolsQuery } from "../../../features/api/extras/toolsApi";
 import { useLazyGetAllOneRdfQuery } from "../../../features/api/masterlist/realonerdfApi";
-// NOTE: adjust path to where your job levels API (useGetAllJobLevelsQuery) lives
 import { useGetAllJobLevelsQuery } from "../../../features/api/masterlist/jobLevelsApi";
+import { useGetAllJobbandsQuery } from "../../../features/api/masterlist/jobbandsApi";
 import { styles, getEditIconStyle } from "./PositionModalStyles";
 import {
   mergeDropdownOptions,
@@ -58,7 +61,6 @@ import {
 import PositionDialog from "../../../pages/masterlist/positions/PositionDialog";
 import PositionViewContent from "./PositionViewContent";
 
-// ---- form layout helpers (card sections, same look as the view mode) ----
 const FORM_GRID = {
   display: "grid",
   gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
@@ -66,20 +68,30 @@ const FORM_GRID = {
 };
 const FORM_FULL = { gridColumn: "1 / -1" };
 
+const formatJobRate = (value) => {
+  if (value === null || value === undefined || value === "") return "";
+  const num = Number(value);
+  if (Number.isNaN(num)) return "";
+  return num.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
 const FormCard = ({ title, children }) => (
   <Box
     sx={{
-      border: "1px solid #e0e0e0",
+      border: "1px solid var(--border-color)",
       borderRadius: "8px",
       p: 2,
       mb: 2,
     }}>
     <Typography
       sx={{
-        fontSize: "13px",
+        fontSize: "0.8125rem",
         fontWeight: 700,
         mb: 1.5,
-        color: "rgb(33, 61, 112)",
+        color: "var(--accent-on-bg)",
       }}>
       {title}
     </Typography>
@@ -105,6 +117,10 @@ function PositionsModal({
   const [fullPositionData, setFullPositionData] = useState(null);
   const [attachmentDialogOpen, setAttachmentDialogOpen] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [showPay, setShowPay] = useState(false);
+  useEffect(() => {
+    if (!open) setShowPay(false);
+  }, [open]);
   const { enqueueSnackbar } = useSnackbar();
 
   const [initialOptions, setInitialOptions] = useState({
@@ -127,7 +143,6 @@ function PositionsModal({
   const [fetchTeams, { data: teamsData, isFetching: teamsFetching }] =
     useLazyGetAllShowTeamsQuery();
 
-  // Superior dropdown: GET positions/superior-options?search=
   const [superiorOpened, setSuperiorOpened] = useState(false);
   const [superiorSearch, setSuperiorSearch] = useState("");
   const [debouncedSuperiorSearch, setDebouncedSuperiorSearch] = useState("");
@@ -148,6 +163,8 @@ function PositionsModal({
     );
   const { data: jobLevelsData, isFetching: jobLevelsFetching } =
     useGetAllJobLevelsQuery(undefined, { skip: !open });
+  const { data: jobBandsData, isFetching: jobBandsFetching } =
+    useGetAllJobbandsQuery(undefined, { skip: !open });
   const [fetchCharging, { data: chargingData, isFetching: chargingFetching }] =
     useLazyGetAllOneRdfQuery();
   const [getPositionById, { isFetching: isFetchingPosition }] =
@@ -220,6 +237,25 @@ function PositionsModal({
   const usersList = usersFetching ? [] : usersListMerged;
   const chargingList = chargingFetching ? [] : chargingListMerged;
   const jobLevelsList = jobLevelsFetching ? [] : jobLevelsListMerged;
+
+  const selectedJobLevel = useMemo(
+    () => jobLevelsListMerged.find((j) => j.id === formData.job_level) || null,
+    [jobLevelsListMerged, formData.job_level],
+  );
+
+  const jobRateDisplay = useMemo(() => {
+    const fromOption = selectedJobLevel?.job_rate;
+    if (fromOption !== null && fromOption !== undefined) {
+      return formatJobRate(fromOption);
+    }
+    if (
+      fullPositionData?.job_level &&
+      fullPositionData.job_level.id === formData.job_level
+    ) {
+      return formatJobRate(fullPositionData.job_level.job_rate);
+    }
+    return "";
+  }, [selectedJobLevel, fullPositionData, formData.job_level]);
 
   const isProcessing = isSwitchingMode || isInitialLoad;
 
@@ -373,7 +409,11 @@ function PositionsModal({
     clearFieldError(name);
   };
 
-  // Headcount: digits only (strips letters, e, -, +, ., spaces, etc.)
+  // Digits and one decimal point.
+  const handleExpectedSalaryChange = (e) => {
+    if (/^\d*\.?\d*$/.test(e.target.value)) handleChange(e);
+  };
+
   const handleHeadcountChange = (e) => {
     const digitsOnly = e.target.value.replace(/\D/g, "");
     setFormData((prev) => ({
@@ -474,6 +514,8 @@ function PositionsModal({
   const isReadOnly = currentMode === "view";
   const isViewMode = currentMode === "view";
   const isEditMode = currentMode === true || currentMode === "edit";
+  // Hidden until the eye is clicked, and it cannot be changed while hidden. In Create you see what you type.
+  const isSalaryHidden = isEditMode && !showPay;
   const dataToDisplay = fullPositionData || position;
   const displayValues = setDisplayValuesFromResponse(dataToDisplay);
   const {
@@ -485,7 +527,6 @@ function PositionsModal({
     displayTools,
   } = displayValues;
 
-  // Attachment field helpers
   const attachmentName = getAttachmentDisplayName(formData.position_attachment);
   const attachmentRequired =
     currentMode !== true && currentMode !== "edit" && currentMode !== "view";
@@ -709,6 +750,35 @@ function PositionsModal({
                   />
 
                   <Autocomplete
+                    options={normalizeData(jobBandsData)}
+                    getOptionLabel={(option) => option?.name || ""}
+                    value={formData.job_band}
+                    onChange={(e, value) => {
+                      setFormData((prev) => ({ ...prev, job_band: value }));
+                      clearFieldError("job_band");
+                    }}
+                    disabled={isReadOnly}
+                    loading={jobBandsFetching}
+                    loadingText="Loading job bands..."
+                    isOptionEqualToValue={(option, value) =>
+                      option?.id === value?.id
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Job Band"
+                        name="job_band"
+                        fullWidth
+                        error={errors.job_band}
+                        helperText={
+                          errors.job_band && "Please select a job band"
+                        }
+                        required
+                      />
+                    )}
+                  />
+
+                  <Autocomplete
                     options={jobLevelsList}
                     getOptionLabel={(option) =>
                       option?.label ||
@@ -722,11 +792,7 @@ function PositionsModal({
                       option?.code ||
                       ""
                     }
-                    value={
-                      jobLevelsListMerged.find(
-                        (j) => j.id === formData.job_level,
-                      ) || null
-                    }
+                    value={selectedJobLevel}
                     onChange={(e, value) => {
                       setFormData((prev) => ({
                         ...prev,
@@ -755,95 +821,59 @@ function PositionsModal({
                     )}
                   />
 
-                  {isReadOnly ? (
-                    <TextField
-                      label="Superior Name"
-                      value={displaySuperior || ""}
-                      disabled
-                      fullWidth
-                    />
-                  ) : (
-                    <Autocomplete
-                      options={usersList}
-                      getOptionLabel={(option) =>
-                        option?.full_name ||
-                        option?.name ||
-                        option?.username ||
-                        ""
-                      }
-                      value={
-                        usersListMerged.find(
-                          (u) => u.id === formData.superior_name,
-                        ) || null
-                      }
-                      onChange={(e, value) => {
-                        setPickedSuperior(value || null);
-                        setFormData((prev) => ({
-                          ...prev,
-                          superior_name: value?.id || null,
-                        }));
-                        clearFieldError("superior_name");
-                      }}
-                      onOpen={() => setSuperiorOpened(true)}
-                      onInputChange={(e, value, reason) => {
-                        if (reason === "input" || reason === "clear") {
-                          setSuperiorSearch(value);
-                        }
-                      }}
-                      filterOptions={(options) => options}
-                      getOptionDisabled={(option) =>
-                        option?.has_user_account === false
-                      }
-                      disabled={isReadOnly}
-                      loading={usersFetching}
-                      loadingText="Loading users..."
-                      isOptionEqualToValue={(option, value) =>
-                        option?.id === value?.id
-                      }
-                      renderOption={(props, option) => (
-                        <li {...props} key={option.id}>
-                          <Box>
-                            <Typography
-                              sx={{
-                                fontSize: "13px",
-                                fontWeight: 700,
-                                textTransform: "uppercase",
-                              }}>
-                              {option.full_name ||
-                                option.name ||
-                                option.username}
-                            </Typography>
-                            <Typography
-                              sx={{
-                                fontSize: "11px",
-                                color: "text.secondary",
-                              }}>
-                              {[option.employee_code, option.position_title]
-                                .filter(Boolean)
-                                .join(" · ")}
-                              {option.has_user_account === false
-                                ? " · No user account"
-                                : ""}
-                            </Typography>
-                          </Box>
-                        </li>
-                      )}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          label="Superior Name"
-                          name="superior_name"
-                          fullWidth
-                          error={errors.superior_name}
-                          helperText={
-                            errors.superior_name && "Please select a superior"
+                  <TextField
+                    label="Job Rate"
+                    value={
+                      jobRateDisplay && !showPay
+                        ? HIDDEN_JOB_RATE
+                        : jobRateDisplay
+                    }
+                    disabled
+                    fullWidth
+                    InputLabelProps={{ shrink: true }}
+                    InputProps={{
+                      endAdornment: jobRateDisplay || isEditMode ? (
+                        <JobRateToggle
+                          visible={showPay}
+                          onToggle={() => setShowPay((prev) => !prev)}
+                          what={
+                            isEditMode
+                              ? "job rate and expected salary"
+                              : "job rate"
                           }
                         />
-                      )}
-                    />
-                  )}
+                      ) : null,
+                    }}
+                  />
 
-                  {/* Headcount (sent as headcount in the payload), numbers only */}
+                  <TextField
+                    label="Expected Salary"
+                    name="expected_salary"
+                    value={
+                      isSalaryHidden
+                        ? HIDDEN_JOB_RATE
+                        : (formData.expected_salary ?? "")
+                    }
+                    onChange={handleExpectedSalaryChange}
+                    error={errors.expected_salary}
+                    helperText={
+                      errors.expected_salary && "Expected salary is required"
+                    }
+                    disabled={isReadOnly}
+                    fullWidth
+                    inputProps={{ inputMode: "decimal" }}
+                    InputProps={{
+                      readOnly: isSalaryHidden,
+                      endAdornment: isEditMode ? (
+                        <JobRateToggle
+                          visible={showPay}
+                          onToggle={() => setShowPay((prev) => !prev)}
+                          what="job rate and expected salary"
+                        />
+                      ) : null,
+                    }}
+                  />
+
                   <TextField
                     label="Headcount"
                     name="headcount"
@@ -860,45 +890,95 @@ function PositionsModal({
                     }}
                   />
 
-                  <Autocomplete
-                    options={["MONTHLY PAID", "DAILY PAID", "HOURLY PAID"]}
-                    getOptionLabel={(option) => option}
-                    value={formData.pay_frequency || null}
-                    onChange={(e, value) => {
-                      handleChange({
-                        target: { name: "pay_frequency", value: value || "" },
-                      });
-                    }}
-                    disabled={isReadOnly}
-                    renderInput={(params) => (
+                  <Box sx={FORM_FULL}>
+                    {isReadOnly ? (
                       <TextField
-                        {...params}
-                        label="Pay Frequency"
-                        error={errors.pay_frequency}
-                        helperText={
-                          errors.pay_frequency && "Please select pay frequency"
-                        }
-                        required
+                        label="Superior Name"
+                        value={displaySuperior || ""}
+                        disabled
                         fullWidth
                       />
+                    ) : (
+                      <Autocomplete
+                        options={usersList}
+                        getOptionLabel={(option) =>
+                          option?.full_name ||
+                          option?.name ||
+                          option?.username ||
+                          ""
+                        }
+                        value={
+                          usersListMerged.find(
+                            (u) => u.id === formData.superior_name,
+                          ) || null
+                        }
+                        onChange={(e, value) => {
+                          setPickedSuperior(value || null);
+                          setFormData((prev) => ({
+                            ...prev,
+                            superior_name: value?.id || null,
+                          }));
+                          clearFieldError("superior_name");
+                        }}
+                        onOpen={() => setSuperiorOpened(true)}
+                        onInputChange={(e, value, reason) => {
+                          if (reason === "input" || reason === "clear") {
+                            setSuperiorSearch(value);
+                          }
+                        }}
+                        filterOptions={(options) => options}
+                        getOptionDisabled={(option) =>
+                          option?.has_user_account === false
+                        }
+                        disabled={isReadOnly}
+                        loading={usersFetching}
+                        loadingText="Loading users..."
+                        isOptionEqualToValue={(option, value) =>
+                          option?.id === value?.id
+                        }
+                        renderOption={(props, option) => (
+                          <li {...props} key={option.id}>
+                            <Box>
+                              <Typography
+                                sx={{
+                                  fontSize: "0.8125rem",
+                                  fontWeight: 700,
+                                  textTransform: "uppercase",
+                                }}>
+                                {option.full_name ||
+                                  option.name ||
+                                  option.username}
+                              </Typography>
+                              <Typography
+                                sx={{
+                                  fontSize: "0.6875rem",
+                                  color: "text.secondary",
+                                }}>
+                                {[option.employee_code, option.position_title]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                                {option.has_user_account === false
+                                  ? " · No user account"
+                                  : ""}
+                              </Typography>
+                            </Box>
+                          </li>
+                        )}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Superior Name"
+                            name="superior_name"
+                            fullWidth
+                            error={errors.superior_name}
+                            helperText={
+                              errors.superior_name && "Please select a superior"
+                            }
+                          />
+                        )}
+                      />
                     )}
-                  />
-
-                  {/* Expected Salary (sent as expected_salary in the payload) */}
-                  <TextField
-                    label="Expected Salary"
-                    name="expected_salary"
-                    type="number"
-                    value={formData.expected_salary ?? ""}
-                    onChange={handleChange}
-                    error={errors.expected_salary}
-                    helperText={
-                      errors.expected_salary && "Expected salary is required"
-                    }
-                    disabled={isReadOnly}
-                    fullWidth
-                    inputProps={{ min: 0, step: "any" }}
-                  />
+                  </Box>
 
                   <Box sx={FORM_FULL}>
                     {isReadOnly ? (
@@ -1124,29 +1204,27 @@ function PositionsModal({
                     borderColor: errors.position_attachment
                       ? "#d32f2f"
                       : isDraggingFile || attachmentName
-                        ? "rgb(33, 61, 112)"
-                        : "#bdbdbd",
+                        ? "var(--accent-on-bg)"
+                        : "var(--border-color)",
                     backgroundColor: isDraggingFile
-                      ? "rgba(33, 61, 112, 0.08)"
+                      ? "color-mix(in srgb, var(--palette-primary) 8%, transparent)"
                       : attachmentName
-                        ? "rgba(33, 61, 112, 0.03)"
-                        : "#fafafa",
+                        ? "color-mix(in srgb, var(--palette-primary) 3%, transparent)"
+                        : "var(--bg-subtle)",
                     cursor: isReadOnly ? "default" : "pointer",
                     pointerEvents: isReadOnly ? "none" : "auto",
                     opacity: isReadOnly ? 0.6 : 1,
                     transition: "all 0.2s ease-in-out",
                     "&:hover": {
-                      borderColor: "rgb(33, 61, 112)",
-                      backgroundColor: "rgba(33, 61, 112, 0.05)",
+                      borderColor: "var(--accent-on-bg)",
+                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 5%, transparent)",
                     },
                   }}>
-                  {/* input must come first: the label activates its first labelable child */}
                   <input
                     hidden
                     type="file"
                     onChange={(e) => {
                       handleFileChange(e);
-                      // reset so the same file can be picked again
                       e.target.value = "";
                     }}
                   />
@@ -1159,8 +1237,8 @@ function PositionsModal({
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      backgroundColor: "rgba(33, 61, 112, 0.08)",
-                      color: "rgb(33, 61, 112)",
+                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
+                      color: "var(--accent-on-bg)",
                     }}>
                     {attachmentName ? (
                       <InsertDriveFileOutlinedIcon />
@@ -1172,7 +1250,7 @@ function PositionsModal({
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography
                       sx={{
-                        fontSize: "10px",
+                        fontSize: "0.625rem",
                         fontWeight: 700,
                         letterSpacing: "0.5px",
                         textTransform: "uppercase",
@@ -1183,7 +1261,7 @@ function PositionsModal({
                     <Typography
                       noWrap
                       sx={{
-                        fontSize: "13px",
+                        fontSize: "0.8125rem",
                         fontWeight: attachmentName ? 700 : 400,
                         color: attachmentName
                           ? "text.primary"
@@ -1193,7 +1271,7 @@ function PositionsModal({
                     </Typography>
                     {attachmentName && (
                       <Typography
-                        sx={{ fontSize: "11px", color: "text.secondary" }}>
+                        sx={{ fontSize: "0.6875rem", color: "text.secondary" }}>
                         Click or drop a file to replace
                       </Typography>
                     )}
@@ -1208,7 +1286,7 @@ function PositionsModal({
                           handleViewAttachment();
                         }}
                         size="small"
-                        sx={{ color: "rgb(33, 61, 112)" }}>
+                        sx={{ color: "var(--accent-on-bg)" }}>
                         <VisibilityIcon />
                       </IconButton>
                     </Tooltip>
@@ -1217,7 +1295,7 @@ function PositionsModal({
                 {errors.position_attachment && (
                   <Typography
                     sx={{
-                      fontSize: "12px",
+                      fontSize: "0.75rem",
                       color: "#d32f2f",
                       mt: 0.75,
                       ml: 0.5,
@@ -1235,7 +1313,7 @@ function PositionsModal({
             <Button
               onClick={handleClose}
               variant="outlined"
-              sx={{ color: "rgb(33, 61, 112)", borderColor: "#ccc" }}>
+              sx={{ color: "var(--accent-on-bg)", borderColor: "var(--border-color)" }}>
               CLOSE
             </Button>
           )}

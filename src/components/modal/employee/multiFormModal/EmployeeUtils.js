@@ -17,7 +17,7 @@ export const getDefaultValues = ({ mode, initialData }) => {
           date = new Date(
             parseInt(parts[0]),
             parseInt(parts[1]) - 1,
-            parseInt(parts[2])
+            parseInt(parts[2]),
           );
         } else {
           date = new Date(dateValue);
@@ -53,7 +53,7 @@ export const getDefaultValues = ({ mode, initialData }) => {
         .sort(
           (a, b) =>
             new Date(b.employment_start_date) -
-            new Date(a.employment_start_date)
+            new Date(a.employment_start_date),
         );
 
       return sortedTypes.length > 0 ? sortedTypes[0] : employmentTypes[0];
@@ -109,7 +109,7 @@ export const getDefaultValues = ({ mode, initialData }) => {
             index: emp.index !== undefined ? emp.index : arrayIndex,
             employment_type_label: emp.employment_type_label || "",
             employment_start_date: formatDateForInput(
-              emp.employment_start_date
+              emp.employment_start_date,
             ),
             employment_end_date: formatDateForInput(emp.employment_end_date),
             regularization_date: formatDateForInput(emp.regularization_date),
@@ -247,11 +247,12 @@ export const getDefaultValues = ({ mode, initialData }) => {
       civil_status: generalInfo.civil_status || "",
       religion: extractObject(generalInfo.religion) || null,
       referred_by: extractObject(generalInfo.referred_by) || null,
-      remarks: generalInfo.remarks || "",
+      remarks: cleanRemarks(generalInfo.remarks),
       image_url: getImageUrl(),
       image_filename: getImageFilename(),
       image_data_url: "",
       image: null,
+      e_signature: null,
 
       region_id: extractId(addressInfo.region) || addressInfo.region_id || "",
       province_id:
@@ -271,8 +272,14 @@ export const getDefaultValues = ({ mode, initialData }) => {
       position: positionObject,
       position_id: positionId,
       position_title: positionTitle,
-      job_rate: positionInfo.job_rate || 0,
-      allowance: positionInfo.allowance || 0,
+      job_rate: positionInfo.job_rate ?? generalInfo.job_rate ?? 0,
+      salary_rate: positionInfo.salary_rate ?? generalInfo.salary_rate ?? "",
+      allowance: positionInfo.allowance ?? generalInfo.allowance ?? 0,
+      da_allowance: positionInfo.da_allowance ?? generalInfo.da_allowance ?? "",
+      da_allowance_remarks:
+        positionInfo.da_allowance_remarks ??
+        generalInfo.da_allowance_remarks ??
+        "",
       additional_rate: positionInfo.additional_rate || null,
       additional_tools: positionInfo.additional_tools || "",
       additional_rate_remarks: positionInfo.additional_rate_remarks || "",
@@ -394,6 +401,7 @@ export const getDefaultValues = ({ mode, initialData }) => {
     image_filename: "",
     image_data_url: "",
     image: null,
+    e_signature: null,
 
     region_id: "",
     province_id: "",
@@ -409,7 +417,10 @@ export const getDefaultValues = ({ mode, initialData }) => {
     position_id: "",
     position_title: "",
     job_rate: 0,
+    salary_rate: "",
     allowance: 0,
+    da_allowance: "",
+    da_allowance_remarks: "",
     additional_rate: null,
     additional_tools: "",
     additional_rate_remarks: "",
@@ -489,4 +500,32 @@ export const manuallySetSubmissionTitle = (setValue, initialData) => {
   }
 
   return false;
+};
+
+// The API returns "N/A" when the general remarks are blank. Treated as empty, so it is never saved as real text.
+export const cleanRemarks = (value) =>
+  !value || value === "N/A" ? "" : value;
+
+export const formatPeso = (value) => {
+  if (value === null || value === undefined || value === "") return "";
+  const num = Number(value);
+  if (Number.isNaN(num)) return "";
+  return num.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
+// "TM4 | MINIMUM | MONTHLY PAID" - used by the Position step and the Final Summary.
+// No job rate here: it has its own Job Rate field in both.
+export const getJobLevelLabel = (item) => {
+  if (!item) return "";
+  return (
+    item.label ||
+    item.title ||
+    item.name ||
+    item.job_level_name ||
+    item.level_name ||
+    ""
+  );
 };

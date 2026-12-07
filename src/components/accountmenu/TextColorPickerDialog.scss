@@ -1,0 +1,212 @@
+@use "../../styles/colors" as *;
+
+// Text Colors dialog. The shell (header, close, content) comes from
+// AppModal / styles/_modal.scss.
+
+.tcd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: "Poppins", sans-serif;
+}
+
+.tcd-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  background: alpha($primary-main, 8%);
+  font-size: 0.75rem;
+  color: $text-primary;
+
+  strong {
+    color: $accent-on-bg;
+  }
+
+  [data-theme="dark"] & {
+    background: alpha($secondary-main, 10%);
+
+    strong {
+      color: $secondary-main;
+    }
+  }
+}
+
+.tcd-reset-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1.5px solid $border-color;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: $text-muted;
+  cursor: pointer;
+
+  svg {
+    font-size: calc(0.95rem * var(--icon-scale, 1)) !important;
+  }
+
+  &:hover {
+    border-color: $accent-on-bg;
+    color: $accent-on-bg;
+  }
+}
+
+.tcd-group {
+  border: 1.5px solid $border-color;
+  border-radius: 10px;
+  overflow: hidden;
+
+  &--open {
+    border-color: $accent-on-bg;
+  }
+}
+
+.tcd-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    background: alpha($primary-main, 4%);
+  }
+}
+
+.tcd-group-title {
+  flex: 1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.tcd-group-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: alpha($primary-main, 12%);
+  color: $accent-on-bg;
+}
+
+.tcd-group-arrow {
+  color: $text-muted;
+  transition: transform 0.2s;
+
+  .tcd-group--open & {
+    transform: rotate(180deg);
+  }
+}
+
+.tcd-group-body {
+  padding: 2px 14px 10px;
+}
+
+.tcd-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid $border-color;
+
+  &:first-of-type {
+    border-top: none;
+  }
+
+  @media (max-width: 520px) {
+    flex-wrap: wrap;
+  }
+}
+
+// Framed so light colors (e.g. white) are still visible.
+.tcd-sample {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 1px solid $border-color;
+  border-radius: 6px;
+  background: $bg-main;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tcd-label {
+  flex: 1;
+  min-width: 120px;
+  font-size: 0.78rem;
+  color: $text-primary;
+}
+
+.tcd-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tcd-swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.12s;
+
+  &:hover {
+    transform: scale(1.12);
+  }
+
+  &--selected {
+    box-shadow:
+      0 0 0 2px $bg-paper,
+      0 0 0 4px $accent-on-bg;
+  }
+
+  &--more {
+    background: transparent;
+    border-style: dashed;
+    color: $text-muted;
+  }
+
+  [data-theme="dark"] & {
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+}
+
+// Check mark readable on both light and dark swatches.
+.tcd-swatch-check {
+  font-size: 0.8rem !important;
+  color: #fff;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.9));
+}
+
+.tcd-swatch-plus {
+  font-size: 0.9rem !important;
+}
+
+.tcd-hint {
+  margin: 4px 2px 0;
+  font-size: 0.7rem;
+  color: $text-muted;
+}

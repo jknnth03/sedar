@@ -39,7 +39,7 @@ $black: #000000;
     transform: translate(-50%, -50%) !important;
 
     // Styling
-    background-color: $white;
+    background-color: var(--bg-paper);
     border-radius: 8px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
     overflow: hidden !important;
@@ -102,7 +102,7 @@ $black: #000000;
 .employee-wizard-dialog
   .employee-wizard-title__header
   .MuiTypography-root.MuiTypography-h5 {
-  color: rgb(33, 61, 112) !important;
+  color: var(--accent-on-bg) !important;
 }
 
 // FIXED Progress Bar
@@ -122,7 +122,7 @@ $black: #000000;
   flex: 1 !important;
   display: flex !important;
   flex-direction: column !important;
-  background-color: $white;
+  background-color: var(--bg-paper);
   overflow: hidden !important;
   min-height: 0 !important; // Allow content to shrink properly
 
@@ -256,7 +256,7 @@ $black: #000000;
   &__section {
     padding: 24px !important;
     margin-bottom: 24px !important;
-    background-color: $white !important;
+    background-color: var(--bg-paper) !important;
     border: 1px solid $border-color !important;
     border-radius: 8px !important;
 
@@ -289,7 +289,7 @@ $black: #000000;
       .field-value {
         font-size: 0.875rem !important;
         margin-top: 4px !important;
-        color: #333 !important;
+        color: var(--text-primary) !important;
 
         em {
           color: $text-muted !important;
@@ -313,17 +313,17 @@ $black: #000000;
     &-container {
       max-height: 300px !important;
       overflow: auto !important;
-      background-color: $white !important;
+      background-color: var(--bg-paper) !important;
       padding: 16px !important;
       border-radius: 4px !important;
       border: 1px solid $border-color !important;
 
       pre {
-        font-size: 11px !important;
+        font-size: 0.6875rem !important;
         margin: 0 !important;
         font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace !important;
         line-height: 1.4 !important;
-        color: #333 !important;
+        color: var(--text-primary) !important;
       }
     }
   }
@@ -436,7 +436,7 @@ $black: #000000;
 
     &:hover {
       border-color: $text-secondary !important;
-      background-color: #f5f5f5 !important;
+      background-color: var(--bg-subtle) !important;
     }
   }
 }
@@ -627,8 +627,8 @@ $black: #000000;
 // Force White Background Theme
 .employee-wizard-dialog {
   .MuiDialog-paper {
-    background-color: $white !important;
-    color: #333333 !important;
+    background-color: var(--bg-paper) !important;
+    color: var(--text-primary) !important;
   }
 
   .MuiDialog-container {
@@ -639,12 +639,12 @@ $black: #000000;
   .employee-wizard-actions {
     background-color: $background-light !important;
     border-color: $border-color !important;
-    color: #333333 !important;
+    color: var(--text-primary) !important;
   }
 
   .employee-wizard-content {
-    background-color: $white !important;
-    color: #333333 !important;
+    background-color: var(--bg-paper) !important;
+    color: var(--text-primary) !important;
   }
 
   .placeholder-form {
@@ -654,18 +654,18 @@ $black: #000000;
   }
 
   .review-step__section {
-    background-color: $white !important;
+    background-color: var(--bg-paper) !important;
     border-color: $border-color !important;
-    color: #333333 !important;
+    color: var(--text-primary) !important;
   }
 
   .review-step__json-section {
     background-color: $background-light !important;
 
     &-container {
-      background-color: $white !important;
+      background-color: var(--bg-paper) !important;
       border-color: $border-color !important;
-      color: #333333 !important;
+      color: var(--text-primary) !important;
     }
   }
 
@@ -682,15 +682,15 @@ $black: #000000;
   }
 
   .MuiInputBase-root {
-    background-color: $white !important;
-    color: #333333 !important;
+    background-color: var(--bg-paper) !important;
+    color: var(--text-primary) !important;
   }
 
   .MuiOutlinedInput-root {
-    background-color: $white !important;
+    background-color: var(--bg-paper) !important;
 
     .MuiOutlinedInput-input {
-      color: #333333 !important;
+      color: var(--text-primary) !important;
     }
   }
 }
@@ -699,8 +699,8 @@ $black: #000000;
 @media (prefers-color-scheme: dark) {
   .employee-wizard-dialog {
     .MuiDialog-paper {
-      background-color: $white !important;
-      color: #333333 !important;
+      background-color: var(--bg-paper) !important;
+      color: var(--text-primary) !important;
     }
 
     .employee-wizard-title,
@@ -710,7 +710,7 @@ $black: #000000;
     }
 
     .employee-wizard-content {
-      background-color: $white !important;
+      background-color: var(--bg-paper) !important;
     }
   }
 }
@@ -729,12 +729,12 @@ $black: #000000;
     margin-bottom: 12px !important;
 
     .MuiInputBase-root {
-      background-color: $white !important;
+      background-color: var(--bg-paper) !important;
     }
   }
 
   .MuiSelect-root {
-    background-color: $white !important;
+    background-color: var(--bg-paper) !important;
   }
 
   .MuiDatePicker-root {

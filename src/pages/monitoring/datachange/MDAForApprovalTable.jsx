@@ -20,6 +20,7 @@ import { CONSTANT } from "../../../config/router";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
 import ActivityHistoryDialog from "../../zzzreusable/ActivityHistoryDialog";
 
+import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
 const MDAForApprovalTable = ({
   submissionsList,
   isLoadingState,
@@ -35,13 +36,13 @@ const MDAForApprovalTable = ({
     if (!submission?.employee_name) return "-";
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
           {submission.employee_name}
         </Typography>
         <Typography
           variant="caption"
           color="text.secondary"
-          sx={{ fontSize: "14px" }}>
+          sx={{ fontSize: "0.875rem" }}>
           {submission.employee_number || ""}
         </Typography>
       </Box>
@@ -62,7 +63,7 @@ const MDAForApprovalTable = ({
     if (requestorName === "-") return "-";
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
           {requestorName}
         </Typography>
       </Box>
@@ -92,7 +93,7 @@ const MDAForApprovalTable = ({
         label: "REJECTED",
       },
       cancelled: {
-        color: "#757575",
+        color: "var(--text-muted)",
         bgColor: "#f5f5f5",
         label: "CANCELLED",
       },
@@ -110,7 +111,7 @@ const MDAForApprovalTable = ({
 
     const status = submission.status?.toLowerCase();
     const config = statusConfig[status] || {
-      color: "#757575",
+      color: "var(--text-muted)",
       bgColor: "#f5f5f5",
       label: status?.toUpperCase() || "UNKNOWN",
     };
@@ -138,7 +139,7 @@ const MDAForApprovalTable = ({
           onClick={(e) => handleViewActivityClick(e, submission)}
           size="small"
           sx={styles.historyIconButton(theme)}>
-          <RestoreIcon sx={{ fontSize: "20px" }} />
+          <RestoreIcon sx={{ fontSize: "1.25rem" }} />
         </IconButton>
       </Tooltip>
     );
@@ -178,11 +179,7 @@ const MDAForApprovalTable = ({
           </TableHead>
           <TableBody>
             {isLoadingState ? (
-              <TableRow>
-                <TableCell colSpan={8} align="center" sx={styles.loadingCell}>
-                  <CircularProgress size={32} sx={styles.loadingSpinner} />
-                </TableCell>
-              </TableRow>
+              <TableSkeletonRows columns={8} />
             ) : error ? (
               <TableRow>
                 <TableCell colSpan={8} align="center" sx={styles.errorCell}>

@@ -11,12 +11,14 @@ import {
   Box,
   CircularProgress,
   Skeleton,
-  Chip,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
+import { useGetCatTwoScoreQuery } from "../../../features/api/da-task/catTwoApi";
+import CatRatingsTable from "./CatRatingsTable";
+import CatScoreTable from "./CatScoreTable";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 
 const CatTwoApprovalDialog = ({
@@ -99,16 +101,12 @@ const CatTwoApprovalDialog = ({
     });
   };
 
-  const getRatingColor = (ratingId, ratingScale) => {
-    if (!ratingId || !ratingScale) return "#9e9e9e";
-    const rating = ratingScale.find((r) => r.id === ratingId);
-    if (!rating) return "#9e9e9e";
-    const label = rating.label.toLowerCase();
-    if (label.includes("exceeds")) return "#28a745";
-    if (label.includes("meets")) return "#ffc107";
-    if (label.includes("needs")) return "#dc3545";
-    return "#9e9e9e";
-  };
+  // Calculated from the saved answers each time, so it is never an old score.
+  const { currentData: scoreData } = useGetCatTwoScoreQuery(approval?.id, {
+    skip: !open || !approval?.id,
+    refetchOnMountOrArgChange: true,
+  });
+  const score = scoreData?.result;
 
   const status = approval?.status || "";
   const isProcessed = status === "FINAL_COMPLETE";
@@ -128,7 +126,7 @@ const CatTwoApprovalDialog = ({
   );
 
   const renderSkeletonRow = (fields = 3) => (
-    <Box sx={{ display: "flex", gap: 6, mb: 1.5 }}>
+    <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
       {Array.from({ length: fields }).map((_, index) => (
         <React.Fragment key={index}>{renderSkeletonField()}</React.Fragment>
       ))}
@@ -136,74 +134,13 @@ const CatTwoApprovalDialog = ({
   );
 
   const renderSkeletonSection = (title, rows = 2) => (
-    <Box sx={{ backgroundColor: "#ffffff", p: 3, mb: 0 }}>
+    <Box sx={{ backgroundColor: "var(--bg-paper)", p: 3, mb: 0 }}>
       <Skeleton variant="text" width="30%" height={24} sx={{ mb: 2 }} />
       {Array.from({ length: rows }).map((_, index) => (
         <React.Fragment key={index}>{renderSkeletonRow()}</React.Fragment>
       ))}
     </Box>
   );
-
-  const renderItem = (item, depth = 0) => {
-    const rating = ratingScale.find((r) => r.id === item.rating_id);
-
-    return (
-      <Box key={item.id} sx={{ mb: 0.5, ml: depth * 3 }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 2,
-          }}>
-          <Typography
-            variant="body2"
-            sx={{
-              color: "#000000",
-              fontSize: "13px",
-              fontWeight: item.is_rateable ? 400 : 600,
-              lineHeight: 1.8,
-              flex: 1,
-            }}>
-            {item.text}
-          </Typography>
-          {item.is_rateable && rating && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.75,
-                flexShrink: 0,
-              }}>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "#000000",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                }}>
-                {rating.label}
-              </Typography>
-              <Box
-                sx={{
-                  width: 10,
-                  height: 10,
-                  backgroundColor: getRatingColor(item.rating_id, ratingScale),
-                  borderRadius: "2px",
-                }}
-              />
-            </Box>
-          )}
-        </Box>
-        {item.children && item.children.length > 0 && (
-          <Box sx={{ mt: 0.5 }}>
-            {item.children.map((child) => renderItem(child, depth + 1))}
-          </Box>
-        )}
-      </Box>
-    );
-  };
 
   return (
     <>
@@ -231,14 +168,14 @@ const CatTwoApprovalDialog = ({
                 variant="h6"
                 sx={{
                   fontWeight: 600,
-                  color: "rgb(33, 61, 112)",
-                  fontSize: "16px",
+                  color: "var(--accent-on-bg)",
+                  fontSize: "1rem",
                 }}>
                 VIEW CATEGORY 2 REQUEST
               </Typography>
             </Box>
             <IconButton onClick={handleClose} size="small">
-              <CloseIcon sx={{ color: "rgb(33, 61, 112)" }} />
+              <CloseIcon sx={{ color: "var(--accent-on-bg)" }} />
             </IconButton>
           </Box>
         </DialogTitle>
@@ -253,7 +190,7 @@ const CatTwoApprovalDialog = ({
             <>
               <Box
                 sx={{
-                  backgroundColor: "#ffffff",
+                  backgroundColor: "var(--bg-paper)",
                   px: 4,
                   pt: 2,
                   pb: 2,
@@ -263,9 +200,9 @@ const CatTwoApprovalDialog = ({
                   variant="subtitle2"
                   sx={{
                     fontWeight: 600,
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     mb: 1.5,
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                   }}>
                   Employee Information
                 </Typography>
@@ -276,8 +213,8 @@ const CatTwoApprovalDialog = ({
                       <Typography
                         variant="caption"
                         sx={{
-                          color: "rgb(33, 61, 112)",
-                          fontSize: "11px",
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
                           fontWeight: 600,
                           display: "block",
                           mb: 0.5,
@@ -288,7 +225,7 @@ const CatTwoApprovalDialog = ({
                         variant="body2"
                         sx={{
                           color: "#000000ff",
-                          fontSize: "13px",
+                          fontSize: "0.8125rem",
                           fontWeight: 700,
                         }}>
                         {approval?.employee?.employee_name ||
@@ -300,8 +237,8 @@ const CatTwoApprovalDialog = ({
                       <Typography
                         variant="caption"
                         sx={{
-                          color: "rgb(33, 61, 112)",
-                          fontSize: "11px",
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
                           fontWeight: 600,
                           display: "block",
                           mb: 0.5,
@@ -312,7 +249,7 @@ const CatTwoApprovalDialog = ({
                         variant="body2"
                         sx={{
                           color: "#000000ff",
-                          fontSize: "13px",
+                          fontSize: "0.8125rem",
                           fontWeight: 700,
                         }}>
                         {approval?.superior?.name ||
@@ -324,8 +261,8 @@ const CatTwoApprovalDialog = ({
                       <Typography
                         variant="caption"
                         sx={{
-                          color: "rgb(33, 61, 112)",
-                          fontSize: "11px",
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
                           fontWeight: 600,
                           display: "block",
                           mb: 0.5,
@@ -336,7 +273,7 @@ const CatTwoApprovalDialog = ({
                         variant="body2"
                         sx={{
                           color: "#000000ff",
-                          fontSize: "13px",
+                          fontSize: "0.8125rem",
                           fontWeight: 700,
                         }}>
                         {approval?.employee?.department ||
@@ -350,8 +287,52 @@ const CatTwoApprovalDialog = ({
                       <Typography
                         variant="caption"
                         sx={{
-                          color: "rgb(33, 61, 112)",
-                          fontSize: "11px",
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
+                          fontWeight: 600,
+                          display: "block",
+                          mb: 0.5,
+                        }}>
+                        FROM POSITION
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "#000000ff",
+                          fontSize: "0.8125rem",
+                          fontWeight: 700,
+                        }}>
+                        {approval?.from_position_title || "N/A"}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ flex: 1 }}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
+                          fontWeight: 600,
+                          display: "block",
+                          mb: 0.5,
+                        }}>
+                        TO POSITION
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "#000000ff",
+                          fontSize: "0.8125rem",
+                          fontWeight: 700,
+                        }}>
+                        {approval?.to_position_title || "N/A"}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ flex: 1 }}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
                           fontWeight: 600,
                           display: "block",
                           mb: 0.5,
@@ -362,32 +343,10 @@ const CatTwoApprovalDialog = ({
                         variant="body2"
                         sx={{
                           color: "#000000ff",
-                          fontSize: "13px",
+                          fontSize: "0.8125rem",
                           fontWeight: 700,
                         }}>
                         {formatDate(approval?.date_assessed)}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 2 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          color: "rgb(33, 61, 112)",
-                          fontSize: "11px",
-                          fontWeight: 600,
-                          display: "block",
-                          mb: 0.5,
-                        }}>
-                        TEMPLATE NAME
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#000000ff",
-                          fontSize: "13px",
-                          fontWeight: 700,
-                        }}>
-                        {template.name || approval?.name || "N/A"}
                       </Typography>
                     </Box>
                   </Box>
@@ -395,58 +354,25 @@ const CatTwoApprovalDialog = ({
               </Box>
 
               <Box
-                sx={{ backgroundColor: "#ffffff", px: 4, pt: 2, pb: 3, mb: 0 }}>
+                sx={{ backgroundColor: "var(--bg-paper)", px: 4, pt: 2, pb: 3, mb: 0 }}>
                 <Typography
                   variant="subtitle2"
                   sx={{
                     fontWeight: 600,
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     mb: 1.5,
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                   }}>
                   Assessment Details
                 </Typography>
 
-                {ratingScale.length > 0 && (
-                  <Box sx={{ mb: 3 }}>
-                    <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-                      {ratingScale.map((rating) => (
-                        <Chip
-                          key={rating.id}
-                          label={rating.label.toUpperCase()}
-                          size="small"
-                          sx={{
-                            backgroundColor: getRatingColor(
-                              rating.id,
-                              ratingScale,
-                            ),
-                            color: "white",
-                            fontWeight: 600,
-                            fontSize: "10px",
-                            padding: "2px",
-                          }}
-                        />
-                      ))}
-                    </Box>
-                  </Box>
-                )}
+                {score?.sections?.length > 0 && <CatScoreTable score={score} />}
 
                 {sections.length > 0 ? (
-                  sections.map((section) => (
-                    <Box key={section.id} sx={{ mb: 3 }}>
-                      <Typography
-                        variant="subtitle2"
-                        sx={{
-                          fontWeight: 600,
-                          color: "rgb(33, 61, 112)",
-                          mb: 2,
-                          fontSize: "13px",
-                        }}>
-                        {section.title}
-                      </Typography>
-                      {section.items.map((item) => renderItem(item))}
-                    </Box>
-                  ))
+                  <CatRatingsTable
+                    sections={sections}
+                    ratingScale={ratingScale}
+                  />
                 ) : (
                   <Typography
                     variant="body2"
@@ -462,13 +388,13 @@ const CatTwoApprovalDialog = ({
                   sx={{
                     textAlign: "center",
                     py: 2,
-                    backgroundColor: "#ffffff",
+                    backgroundColor: "var(--bg-paper)",
                     px: 4,
                   }}>
                   <Typography
                     variant="h6"
                     color="text.secondary"
-                    sx={{ fontSize: "16px" }}>
+                    sx={{ fontSize: "1rem" }}>
                     {pdpTwoAlreadyCreated
                       ? "PDP II has been created."
                       : "This Category 2 request has already been approved."}
@@ -491,7 +417,7 @@ const CatTwoApprovalDialog = ({
                   color: "white",
                   minWidth: "100px",
                   height: "40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   borderRadius: 1,
@@ -517,7 +443,7 @@ const CatTwoApprovalDialog = ({
                   color: "white",
                   minWidth: "100px",
                   height: "40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   borderRadius: 1,
@@ -543,11 +469,11 @@ const CatTwoApprovalDialog = ({
               onClick={handleCreatePdpTwo}
               variant="contained"
               sx={{
-                backgroundColor: "rgb(33, 61, 112)",
+                backgroundColor: "var(--palette-primary)",
                 color: "white",
                 minWidth: "140px",
                 height: "40px",
-                fontSize: "14px",
+                fontSize: "0.875rem",
                 fontWeight: 600,
                 textTransform: "uppercase",
                 borderRadius: 1,
@@ -584,13 +510,13 @@ const CatTwoApprovalDialog = ({
             justifyContent="center"
             alignItems="center"
             mb={2}>
-            <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
           </Box>
           <Typography
             variant="h6"
             fontWeight="bold"
             textAlign="center"
-            sx={{ color: "#213d70", fontSize: "18px" }}>
+            sx={{ color: "var(--accent-on-bg)", fontSize: "1.125rem" }}>
             {confirmAction === "approve"
               ? "Confirm Approval"
               : "Confirm Return"}
@@ -601,7 +527,7 @@ const CatTwoApprovalDialog = ({
           <Typography
             variant="body1"
             gutterBottom
-            sx={{ fontSize: "14px", mb: 2 }}>
+            sx={{ fontSize: "0.875rem", mb: 2 }}>
             {confirmAction === "approve"
               ? "Are you sure you want to Approve this Category 2 request?"
               : "Are you sure you want to Return this Category 2 request?"}
@@ -609,8 +535,9 @@ const CatTwoApprovalDialog = ({
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ fontSize: "13px", mb: 3 }}>
-            Category 2 Request ID: {approval?.id || "N/A"}
+            sx={{ fontSize: "0.8125rem", mb: 3 }}>
+            {approval?.developmental_assignment?.reference_number || "N/A"} ·{" "}
+            {approval?.employee_name || "N/A"}
           </Typography>
 
           {confirmAction === "return" && (
@@ -699,13 +626,13 @@ const CatTwoApprovalDialog = ({
             justifyContent="center"
             alignItems="center"
             mb={2}>
-            <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
           </Box>
           <Typography
             variant="h6"
             fontWeight="bold"
             textAlign="center"
-            sx={{ color: "#213d70", fontSize: "18px" }}>
+            sx={{ color: "var(--accent-on-bg)", fontSize: "1.125rem" }}>
             Confirm Create PDP II
           </Typography>
         </DialogTitle>
@@ -714,14 +641,15 @@ const CatTwoApprovalDialog = ({
           <Typography
             variant="body1"
             gutterBottom
-            sx={{ fontSize: "14px", mb: 2 }}>
+            sx={{ fontSize: "0.875rem", mb: 2 }}>
             Are you sure you want to create PDP II for this Category 2 request?
           </Typography>
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ fontSize: "13px", mb: 1 }}>
-            Category 2 Request ID: {approval?.id || "N/A"}
+            sx={{ fontSize: "0.8125rem", mb: 1 }}>
+            {approval?.developmental_assignment?.reference_number || "N/A"} ·{" "}
+            {approval?.employee_name || "N/A"}
           </Typography>
         </DialogContent>
 
@@ -751,7 +679,7 @@ const CatTwoApprovalDialog = ({
                 borderRadius: 2,
                 minWidth: 80,
                 height: "40px",
-                backgroundColor: "rgb(33, 61, 112)",
+                backgroundColor: "var(--palette-primary)",
                 "&:hover": { backgroundColor: "rgb(25, 48, 90)" },
               }}
               disabled={isCreatingPdpTwo}>

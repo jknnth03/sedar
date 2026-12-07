@@ -60,17 +60,17 @@ const CustomSearchBar = ({
             height: "36px",
             border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
             borderRadius: "8px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             color: iconColor,
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
           }}>
-          <ArchiveIcon sx={{ fontSize: "18px" }} />
+          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
         </IconButton>
       ) : (
         <FormControlLabel
@@ -92,16 +92,16 @@ const CustomSearchBar = ({
             paddingLeft: "8px",
             paddingRight: "12px",
             height: "36px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
             "& .MuiFormControlLabel-label": {
-              fontSize: "12px",
+              fontSize: "0.75rem",
               fontWeight: 600,
               color: labelColor,
               letterSpacing: "0.5px",
@@ -114,7 +114,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search positions..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -391,7 +390,7 @@ const Positions = () => {
           color: isActive ? "#2e7d32" : "#d32f2f",
           border: `1px solid ${isActive ? "#4caf50" : "#d32f2f"}`,
           fontWeight: 600,
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           height: "24px",
           borderRadius: "12px",
           "& .MuiChip-label": { padding: "0 8px" },
@@ -443,13 +442,13 @@ const Positions = () => {
                   sx={{
                     width: "36px",
                     height: "36px",
-                    backgroundColor: "rgb(33, 61, 112)",
+                    backgroundColor: "var(--palette-primary)",
                     color: "white",
                     borderRadius: "8px",
-                    "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
-                    "&:disabled": { backgroundColor: "#ccc" },
+                    "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
+                    "&:disabled": { backgroundColor: "var(--bg-subtle)" },
                   }}>
-                  <AddIcon sx={{ fontSize: "18px" }} />
+                  <AddIcon sx={{ fontSize: "1.125rem" }} />
                 </IconButton>
               ) : (
                 <Button
@@ -458,8 +457,8 @@ const Positions = () => {
                   startIcon={<AddIcon />}
                   sx={{
                     ...styles.createButton,
-                    backgroundColor: "rgb(33, 61, 112)",
-                    "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+                    backgroundColor: "var(--palette-primary)",
+                    "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
                   }}>
                   CREATE
                 </Button>
@@ -483,7 +482,7 @@ const Positions = () => {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              backgroundColor: "#e8edf5",
+              backgroundColor: "var(--bg-subtle)",
               borderRadius: "4px",
               px: 2,
               py: 1,
@@ -491,9 +490,9 @@ const Positions = () => {
             }}>
             <Typography
               sx={{
-                fontSize: "13px",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
-                color: "rgb(33, 61, 112)",
+                color: "var(--accent-on-bg)",
               }}>
               {selectedList.length} selected
             </Typography>
@@ -501,7 +500,7 @@ const Positions = () => {
               <Button
                 onClick={handleClearSelection}
                 size="small"
-                sx={{ color: "rgb(33, 61, 112)", fontWeight: 600 }}>
+                sx={{ color: "var(--accent-on-bg)", fontWeight: 600 }}>
                 CLEAR
               </Button>
               <Button
@@ -509,8 +508,8 @@ const Positions = () => {
                 size="small"
                 onClick={handleOpenChangeSuperior}
                 sx={{
-                  backgroundColor: "rgb(33, 61, 112)",
-                  "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+                  backgroundColor: "var(--palette-primary)",
+                  "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
                 }}>
                 CHANGE SUPERIOR
               </Button>

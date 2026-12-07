@@ -36,12 +36,12 @@ const SearchIconWrapper = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  color: "rgb(33, 61, 112)", // Icon color
+  color: "var(--accent-on-bg)", // Icon color
 }));
 
 // Input inside the Search
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  color: "black",
+  color: "var(--text-primary)",
   width: "100%",
   fontFamily: "'Helvetica Neue', Arial, sans-serif",
   "& .MuiInputBase-input": {
@@ -50,7 +50,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     height: "52px",
     boxSizing: "border-box",
     "&::placeholder": {
-      color: "rgb(33, 61, 112)", // ✅ Placeholder text color
+      color: "var(--accent-on-bg)", // ✅ Placeholder text color
       opacity: 1, // Make sure it's not faded
     },
   },
@@ -63,11 +63,11 @@ const ArchiveContainer = styled("div")(({ theme }) => ({
   marginLeft: "-14px",
   border: "2px solid transparent",
   borderRadius: "6px",
-  backgroundColor: "white",
+  backgroundColor: "var(--bg-paper)",
   cursor: "pointer",
   transition: "background-color 0.2s ease-in-out",
   "&:hover": {
-    backgroundColor: "#E0E0E0",
+    backgroundColor: "var(--bg-subtle)",
   },
   marginBottom: "-7px",
   fontFamily: "'Helvetica Neue', Arial, sans-serif",
@@ -95,7 +95,7 @@ export const SearchBar = ({
           onChange={(e) => setShowArchived(e.target.checked)}
           sx={{
             padding: "0px",
-            color: "rgb(33, 61, 112)",
+            color: "var(--accent-on-bg)",
             "&.Mui-checked": {
               color: "#FF4500",
             },
@@ -104,7 +104,7 @@ export const SearchBar = ({
         <span
           style={{
             marginLeft: "8px",
-            color: "rgb(33, 61, 112)",
+            color: "var(--accent-on-bg)",
             fontWeight: 450,
             fontFamily: "'Helvetica Neue', Arial, sans-serif",
           }}>

@@ -148,8 +148,8 @@ const CatOneModalFields = ({
             elevation={0}
             sx={{
               p: 3,
-              border: "1px solid #e0e0e0",
-              backgroundColor: isViewMode ? "#fafafa" : "white",
+              border: "1px solid var(--border-color)",
+              backgroundColor: isViewMode ? "var(--bg-subtle)" : "var(--bg-paper)",
             }}>
             <FormControl
               component="fieldset"
@@ -186,9 +186,9 @@ const CatOneModalFields = ({
                     control={
                       <Radio
                         sx={{
-                          color: isViewMode ? "#9e9e9e" : "rgb(33, 61, 112)",
+                          color: isViewMode ? "var(--text-muted)" : "var(--accent-on-bg)",
                           "&.Mui-checked": {
-                            color: isViewMode ? "#757575" : "rgb(33, 61, 112)",
+                            color: isViewMode ? "var(--text-muted)" : "var(--accent-on-bg)",
                           },
                         }}
                       />
@@ -201,24 +201,23 @@ const CatOneModalFields = ({
                       </Box>
                     }
                     sx={{
-                      border: "1px solid #e0e0e0",
+                      border: "1px solid var(--border-color)",
                       borderRadius: "8px",
                       px: 4,
                       py: 2,
                       m: 0,
                       minWidth: "180px",
-                      flex: "1 1 auto",
-                      maxWidth: "240px",
+                      flex: "1 1 0",
                       backgroundColor:
                         getRatingForItem(item.id) === scale.id
                           ? isViewMode
-                            ? "#e0e0e0"
-                            : "rgba(33, 61, 112, 0.08)"
-                          : "white",
+                            ? "var(--bg-subtle)"
+                            : "color-mix(in srgb, var(--palette-primary) 8%, transparent)"
+                          : "var(--bg-paper)",
                       "&:hover": {
                         backgroundColor:
                           !isViewMode && !isLoading
-                            ? "rgba(33, 61, 112, 0.04)"
+                            ? "color-mix(in srgb, var(--palette-primary) 4%, transparent)"
                             : undefined,
                       },
                     }}
@@ -257,8 +256,8 @@ const CatOneModalFields = ({
           sx={{
             p: 3,
             mb: 3,
-            backgroundColor: "#f8f9fa",
-            border: "1px solid #e0e0e0",
+            backgroundColor: "var(--bg-subtle)",
+            border: "1px solid var(--border-color)",
           }}>
           <Skeleton variant="text" width="40%" height={32} sx={{ mb: 2 }} />
           <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
@@ -289,7 +288,7 @@ const CatOneModalFields = ({
                 sx={{
                   p: 3,
                   mb: 2,
-                  border: "1px solid #e0e0e0",
+                  border: "1px solid var(--border-color)",
                 }}>
                 <Skeleton
                   variant="text"
@@ -331,12 +330,12 @@ const CatOneModalFields = ({
         sx={{
           p: 3,
           mb: 3,
-          backgroundColor: "#f8f9fa",
-          border: "1px solid #e0e0e0",
+          backgroundColor: "var(--bg-subtle)",
+          border: "1px solid var(--border-color)",
         }}>
         <Typography
           variant="h6"
-          sx={{ mb: 2, fontWeight: 600, color: "rgb(33, 61, 112)" }}>
+          sx={{ mb: 2, fontWeight: 600, color: "var(--accent-on-bg)" }}>
           Employee Information
         </Typography>
         <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
@@ -419,7 +418,7 @@ const CatOneModalFields = ({
                   helperText: errors.date_assessed?.message,
                   sx: {
                     "& .MuiOutlinedInput-root": {
-                      backgroundColor: isViewMode ? "#f5f5f5" : "white",
+                      backgroundColor: isViewMode ? "var(--bg-subtle)" : "var(--bg-paper)",
                     },
                   },
                 },
@@ -437,12 +436,12 @@ const CatOneModalFields = ({
             sx={{
               p: 3,
               mb: 3,
-              backgroundColor: "#f0f7ff",
-              border: "2px solid rgb(33, 61, 112)",
+              backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+              border: "2px solid var(--accent-on-bg)",
             }}>
             <Typography
               variant="h6"
-              sx={{ mb: 2, fontWeight: 600, color: "rgb(33, 61, 112)" }}>
+              sx={{ mb: 2, fontWeight: 600, color: "var(--accent-on-bg)" }}>
               Assessment Results
             </Typography>
             {Object.entries(scores.sections).map(
@@ -467,9 +466,9 @@ const CatOneModalFields = ({
                     sx={{
                       height: 8,
                       borderRadius: 4,
-                      backgroundColor: "#e0e0e0",
+                      backgroundColor: "var(--bg-subtle)",
                       "& .MuiLinearProgress-bar": {
-                        backgroundColor: "rgb(33, 61, 112)",
+                        backgroundColor: "var(--palette-primary)",
                       },
                     }}
                   />
@@ -493,7 +492,7 @@ const CatOneModalFields = ({
               </Typography>
               <Typography
                 variant="h5"
-                sx={{ fontWeight: 700, color: "rgb(33, 61, 112)" }}>
+                sx={{ fontWeight: 700, color: "var(--accent-on-bg)" }}>
                 {scores.total_score_percentage.toFixed(2)}%
               </Typography>
             </Box>
@@ -505,7 +504,7 @@ const CatOneModalFields = ({
 
       <Typography
         variant="h6"
-        sx={{ mb: 3, fontWeight: 600, color: "rgb(33, 61, 112)" }}>
+        sx={{ mb: 3, fontWeight: 600, color: "var(--accent-on-bg)" }}>
         Assessment Items
       </Typography>
 
@@ -522,8 +521,8 @@ const CatOneModalFields = ({
               variant="subtitle1"
               sx={{
                 fontWeight: 600,
-                color: "rgb(33, 61, 112)",
-                backgroundColor: "#f0f4f8",
+                color: "var(--accent-on-bg)",
+                backgroundColor: "var(--bg-subtle)",
                 padding: "8px 16px",
                 borderRadius: "4px",
                 flex: 1,
@@ -542,7 +541,7 @@ const CatOneModalFields = ({
                   sx={{
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: "#e0e0e0",
+                    backgroundColor: "var(--bg-subtle)",
                     "& .MuiLinearProgress-bar": {
                       backgroundColor: "#4CAF50",
                     },

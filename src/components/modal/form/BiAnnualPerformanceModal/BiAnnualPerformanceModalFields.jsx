@@ -70,8 +70,15 @@ const BiAnnualPerformanceModalFields = ({
 
   const selectedYear = watch("year");
 
-  const [fetchPrefill, { data: prefillData, isLoading: isLoadingPrefill }] =
-    useLazyGetPerformanceEvaluationPrefillQuery();
+  // currentData: `data` would still hold the previously picked position.
+  const [
+    fetchPrefill,
+    {
+      currentData: prefillData,
+      isLoading: isLoadingPrefill,
+      error: prefillError,
+    },
+  ] = useLazyGetPerformanceEvaluationPrefillQuery();
 
   const [
     fetchPositions,
@@ -332,6 +339,9 @@ const BiAnnualPerformanceModalFields = ({
     setValue("kpi_attachment_url", null);
     setValue("kpi_attachment_filename", null);
     setFetchAttachment(false);
+    setKpisList([]);
+    setCompetencyItems([]);
+    setValue("kpis", []);
     prefillAppliedForRef.current = null;
 
     if (newValue) {
@@ -437,6 +447,11 @@ const BiAnnualPerformanceModalFields = ({
       ? employeesData.result
       : [];
 
+  const prefillErrorMessage =
+    isCreate && selectedPosition && prefillError
+      ? prefillError.data?.message || "Failed to load. Please try again."
+      : null;
+
   const getKpiErrorMessage = () => {
     if (
       errors?.kpis &&
@@ -518,7 +533,7 @@ const BiAnnualPerformanceModalFields = ({
                           error={!!errors.employee_id}
                           helperText={errors.employee_id?.message}
                           fullWidth
-                          sx={{ bgcolor: "white" }}
+                          sx={{ bgcolor: "var(--bg-paper)" }}
                           InputProps={{
                             ...params.InputProps,
                             endAdornment: (
@@ -546,7 +561,7 @@ const BiAnnualPerformanceModalFields = ({
                   }
                   disabled
                   fullWidth
-                  sx={{ bgcolor: "white" }}
+                  sx={{ bgcolor: "var(--bg-paper)" }}
                 />
               )}
             </Box>
@@ -600,7 +615,7 @@ const BiAnnualPerformanceModalFields = ({
                           fullWidth: true,
                           error: !!errors.year,
                           helperText: errors.year?.message,
-                          sx: { bgcolor: "white" },
+                          sx: { bgcolor: "var(--bg-paper)" },
                         },
                       }}
                     />
@@ -618,7 +633,7 @@ const BiAnnualPerformanceModalFields = ({
                   }
                   disabled
                   fullWidth
-                  sx={{ bgcolor: "white" }}
+                  sx={{ bgcolor: "var(--bg-paper)" }}
                 />
               )}
             </Box>
@@ -667,7 +682,7 @@ const BiAnnualPerformanceModalFields = ({
                           errors.employee_position_history_id?.message
                         }
                         fullWidth
-                        sx={{ bgcolor: "white" }}
+                        sx={{ bgcolor: "var(--bg-paper)" }}
                         InputProps={{
                           ...params.InputProps,
                           endAdornment: (
@@ -690,7 +705,7 @@ const BiAnnualPerformanceModalFields = ({
                 value={formValues.position_title || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             )}
           </Box>
@@ -700,17 +715,17 @@ const BiAnnualPerformanceModalFields = ({
       <FormSection title="KPI ATTACHMENT">
         <Box
           sx={{
-            border: attachmentUrl ? "2px solid #ddd" : "2px dashed #ddd",
+            border: attachmentUrl ? "2px solid var(--border-color)" : "2px dashed var(--border-color)",
             borderRadius: 2,
             p: 2,
-            backgroundColor: attachmentUrl ? "#fff" : "#fafafa",
+            backgroundColor: attachmentUrl ? "var(--bg-paper)" : "var(--bg-subtle)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
           }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             <AttachFileIcon
-              sx={{ color: attachmentUrl ? "#1976d2" : "#bbb", fontSize: 24 }}
+              sx={{ color: attachmentUrl ? "#1976d2" : "#bbb", fontSize: "1.5rem" }}
             />
             <Box>
               {attachmentUrl ? (
@@ -718,7 +733,7 @@ const BiAnnualPerformanceModalFields = ({
                   <Typography
                     sx={{
                       fontWeight: 600,
-                      color: "rgb(33, 61, 112)",
+                      color: "var(--accent-on-bg)",
                       fontSize: "0.9rem",
                     }}>
                     File name:{" "}
@@ -728,12 +743,12 @@ const BiAnnualPerformanceModalFields = ({
                   </Typography>
                   <Typography
                     variant="caption"
-                    sx={{ color: "#666", fontSize: "11px" }}>
+                    sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
                     Click VIEW to preview the file
                   </Typography>
                 </>
               ) : isLoadingData || isLoadingPrefill ? (
-                <Typography sx={{ color: "#666", fontSize: "0.9rem" }}>
+                <Typography sx={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
                   Loading attachment...
                 </Typography>
               ) : (
@@ -761,7 +776,7 @@ const BiAnnualPerformanceModalFields = ({
                 borderRadius: 1,
                 px: 1.5,
                 gap: 0.5,
-                "&:hover": { backgroundColor: "#e3f2fd" },
+                "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)" },
               }}>
               <VisibilityIcon fontSize="small" />
               <Typography variant="caption" sx={{ fontWeight: 600 }}>
@@ -780,7 +795,7 @@ const BiAnnualPerformanceModalFields = ({
         emptyMessage={
           isCreate && !selectedEmployee
             ? "Please select an employee to load KPIs"
-            : "No Key Performance Indicators available"
+            : prefillErrorMessage || "No Key Performance Indicators available"
         }
         error={getKpiErrorMessage()}>
         <KpiTable
@@ -814,7 +829,7 @@ const BiAnnualPerformanceModalFields = ({
                     fullWidth
                     error={!!errors.strengths_discussion}
                     helperText={errors.strengths_discussion?.message}
-                    sx={{ bgcolor: "white" }}
+                    sx={{ bgcolor: "var(--bg-paper)" }}
                   />
                 )}
               />
@@ -839,7 +854,7 @@ const BiAnnualPerformanceModalFields = ({
                     fullWidth
                     error={!!errors.development_discussion}
                     helperText={errors.development_discussion?.message}
-                    sx={{ bgcolor: "white" }}
+                    sx={{ bgcolor: "var(--bg-paper)" }}
                   />
                 )}
               />
@@ -863,7 +878,7 @@ const BiAnnualPerformanceModalFields = ({
                     fullWidth
                     error={!!errors.learning_needs_discussion}
                     helperText={errors.learning_needs_discussion?.message}
-                    sx={{ bgcolor: "white" }}
+                    sx={{ bgcolor: "var(--bg-paper)" }}
                   />
                 )}
               />
@@ -880,7 +895,7 @@ const BiAnnualPerformanceModalFields = ({
         emptyMessage={
           isCreate && !selectedEmployee
             ? "Please select an employee and evaluation period"
-            : "No Competency Assessment available"
+            : prefillErrorMessage || "No Competency Assessment available"
         }
         error={getCompetencyErrorMessage()}>
         <CompetencyTable
@@ -898,9 +913,10 @@ const BiAnnualPerformanceModalFields = ({
         maxWidth={false}
         PaperProps={{
           sx: {
-            width: "77vw",
+            width: { xs: "96vw", md: "77vw" },
             height: "92vh",
-            maxWidth: "80vw",
+            maxWidth: { xs: "96vw", md: "80vw" },
+            m: { xs: 1, md: 4 },
             maxHeight: "92vh",
             borderRadius: 2,
           },
@@ -913,7 +929,7 @@ const BiAnnualPerformanceModalFields = ({
             borderBottom: "1px solid",
             borderColor: "divider",
             py: 1.5,
-            backgroundColor: "#f8f9fa",
+            backgroundColor: "var(--bg-subtle)",
           }}>
           <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
             {attachmentFilename}
@@ -967,7 +983,7 @@ const BiAnnualPerformanceModalFields = ({
               height="100%"
               flexDirection="column"
               gap={1}>
-              <AttachFileIcon sx={{ fontSize: 64, color: "text.secondary" }} />
+              <AttachFileIcon sx={{ fontSize: "4rem", color: "text.secondary" }} />
               <Typography variant="h6" color="text.secondary">
                 {attachmentFilename}
               </Typography>

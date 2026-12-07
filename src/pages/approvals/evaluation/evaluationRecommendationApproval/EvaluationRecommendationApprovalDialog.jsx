@@ -276,9 +276,9 @@ const EvaluationRecommendationApprovalDialog = ({
                         sx={{
                           mb: 3,
                           p: 2,
-                          border: "1px solid #e0e0e0",
+                          border: "1px solid var(--border-color)",
                           borderRadius: "8px",
-                          backgroundColor: "#fafafa",
+                          backgroundColor: "var(--bg-subtle)",
                         }}>
                         <Box
                           sx={{
@@ -291,8 +291,8 @@ const EvaluationRecommendationApprovalDialog = ({
                             variant="subtitle2"
                             sx={{
                               fontWeight: 700,
-                              color: "rgb(33, 61, 112)",
-                              fontSize: "14px",
+                              color: "var(--accent-on-bg)",
+                              fontSize: "0.875rem",
                             }}>
                             Objective {index + 1}: {objective.objective_name}
                           </Typography>
@@ -300,7 +300,7 @@ const EvaluationRecommendationApprovalDialog = ({
                             label={`${objective.distribution_percentage}%`}
                             size="small"
                             sx={{
-                              backgroundColor: "rgb(33, 61, 112)",
+                              backgroundColor: "var(--palette-primary)",
                               color: "white",
                               fontWeight: 600,
                             }}
@@ -311,9 +311,9 @@ const EvaluationRecommendationApprovalDialog = ({
                           <Typography
                             variant="caption"
                             sx={{
-                              color: "#666",
+                              color: "var(--text-muted)",
                               fontWeight: 600,
-                              fontSize: "11px",
+                              fontSize: "0.6875rem",
                               textTransform: "uppercase",
                               letterSpacing: "0.5px",
                             }}>
@@ -323,8 +323,8 @@ const EvaluationRecommendationApprovalDialog = ({
                             variant="body2"
                             sx={{
                               mt: 0.5,
-                              color: "#333",
-                              fontSize: "13px",
+                              color: "var(--text-primary)",
+                              fontSize: "0.8125rem",
                               lineHeight: 1.6,
                             }}>
                             {objective.deliverable || "N/A"}
@@ -342,9 +342,9 @@ const EvaluationRecommendationApprovalDialog = ({
                             <Typography
                               variant="caption"
                               sx={{
-                                color: "#666",
+                                color: "var(--text-muted)",
                                 fontWeight: 600,
-                                fontSize: "11px",
+                                fontSize: "0.6875rem",
                                 textTransform: "uppercase",
                                 letterSpacing: "0.5px",
                               }}>
@@ -354,8 +354,8 @@ const EvaluationRecommendationApprovalDialog = ({
                               variant="body2"
                               sx={{
                                 mt: 0.5,
-                                color: "#333",
-                                fontSize: "14px",
+                                color: "var(--text-primary)",
+                                fontSize: "0.875rem",
                                 fontWeight: 600,
                               }}>
                               {objective.target_percentage}%
@@ -365,9 +365,9 @@ const EvaluationRecommendationApprovalDialog = ({
                             <Typography
                               variant="caption"
                               sx={{
-                                color: "#666",
+                                color: "var(--text-muted)",
                                 fontWeight: 600,
-                                fontSize: "11px",
+                                fontSize: "0.6875rem",
                                 textTransform: "uppercase",
                                 letterSpacing: "0.5px",
                               }}>
@@ -377,8 +377,8 @@ const EvaluationRecommendationApprovalDialog = ({
                               variant="body2"
                               sx={{
                                 mt: 0.5,
-                                color: "#333",
-                                fontSize: "14px",
+                                color: "var(--text-primary)",
+                                fontSize: "0.875rem",
                                 fontWeight: 600,
                               }}>
                               {objective.actual_performance || "N/A"}
@@ -388,9 +388,9 @@ const EvaluationRecommendationApprovalDialog = ({
                             <Typography
                               variant="caption"
                               sx={{
-                                color: "#666",
+                                color: "var(--text-muted)",
                                 fontWeight: 600,
-                                fontSize: "11px",
+                                fontSize: "0.6875rem",
                                 textTransform: "uppercase",
                                 letterSpacing: "0.5px",
                               }}>
@@ -400,8 +400,8 @@ const EvaluationRecommendationApprovalDialog = ({
                               variant="body2"
                               sx={{
                                 mt: 0.5,
-                                color: "#333",
-                                fontSize: "13px",
+                                color: "var(--text-primary)",
+                                fontSize: "0.8125rem",
                               }}>
                               {objective.remarks || "N/A"}
                             </Typography>
@@ -413,7 +413,7 @@ const EvaluationRecommendationApprovalDialog = ({
                 ) : (
                   <Typography
                     variant="body2"
-                    sx={{ color: "#666", fontStyle: "italic", mt: 2 }}>
+                    sx={{ color: "var(--text-muted)", fontStyle: "italic", mt: 2 }}>
                     No objectives available
                   </Typography>
                 )}

@@ -238,7 +238,7 @@ const PdpTwoApproved = ({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <PdpTwoTable
           submissionsList={submissionsData}

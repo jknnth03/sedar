@@ -151,7 +151,7 @@ const RequestorSequence = ({
               onChange={(e) => setSelectedRequestor(e.target.value)}
               disabled={availableRequestors.length === 0 || isUsersLoading}
               sx={{
-                backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+                backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
                 height: "75px",
                 "& .MuiSelect-select": {
                   paddingTop: "14px",
@@ -167,7 +167,7 @@ const RequestorSequence = ({
                 </MenuItem>
               ) : availableRequestors.length === 0 ? (
                 <MenuItem disabled>
-                  <em style={{ color: "#999" }}>No available requestors</em>
+                  <em style={{ color: "var(--text-muted)" }}>No available requestors</em>
                 </MenuItem>
               ) : (
                 availableRequestors.map((requestor) => (
@@ -203,10 +203,10 @@ const RequestorSequence = ({
               height: "75px",
               minWidth: "126px",
               textTransform: "none",
-              borderColor: "rgb(33, 61, 112)",
-              color: "rgb(33, 61, 112)",
+              borderColor: "var(--accent-on-bg)",
+              color: "var(--accent-on-bg)",
               "&:hover": {
-                backgroundColor: "rgba(33, 61, 112, 0.04)",
+                backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
               },
             }}>
             ADD
@@ -221,8 +221,8 @@ const RequestorSequence = ({
               sx={{
                 p: 3,
                 textAlign: "center",
-                backgroundColor: "#f8f9fa",
-                border: "2px dashed #ddd",
+                backgroundColor: "var(--bg-subtle)",
+                border: "2px dashed var(--border-color)",
                 minHeight: "150px",
                 display: "flex",
                 alignItems: "center",
@@ -243,11 +243,11 @@ const RequestorSequence = ({
                   mb: 1,
                   display: "flex",
                   alignItems: "center",
-                  backgroundColor: "white",
-                  border: "1px solid #e0e0e0",
+                  backgroundColor: "var(--bg-paper)",
+                  border: "1px solid var(--border-color)",
                   width: "100%",
                 }}>
-                <Avatar sx={{ mr: 2, bgcolor: "rgb(33, 61, 112)" }}>
+                <Avatar sx={{ mr: 2, bgcolor: "var(--palette-primary)" }}>
                   <PersonIcon />
                 </Avatar>
 

@@ -482,7 +482,7 @@ const StatusModal = ({
       return (
         <Box sx={{ textAlign: "center", py: 4 }}>
           <HistoryIcon
-            sx={{ fontSize: 48, color: theme.palette.grey[400], mb: 2 }}
+            sx={{ fontSize: "3rem", color: theme.palette.grey[400], mb: 2 }}
           />
           <Typography variant="h6" color="text.secondary">
             No Status History
@@ -523,7 +523,7 @@ const StatusModal = ({
                   <Typography
                     variant="body2"
                     sx={{
-                      color: "#213D70",
+                      color: "var(--accent-on-bg)",
                       fontWeight: 500,
                       textAlign: "left",
                       lineHeight: 1.2,
@@ -557,7 +557,7 @@ const StatusModal = ({
                       variant="h6"
                       sx={{
                         fontWeight: 600,
-                        color: "#213D70",
+                        color: "var(--accent-on-bg)",
                         mb: 1.5,
                         fontSize: "1rem",
                       }}>
@@ -589,7 +589,7 @@ const StatusModal = ({
                           variant="body2"
                           sx={{
                             fontWeight: 500,
-                            color: "#213D70",
+                            color: "var(--accent-on-bg)",
                             fontSize: "0.875rem",
                           }}>
                           {status.separation_reason?.name || "-"}
@@ -612,7 +612,7 @@ const StatusModal = ({
                           variant="body2"
                           sx={{
                             fontWeight: 500,
-                            color: "#213D70",
+                            color: "var(--accent-on-bg)",
                             fontSize: "0.875rem",
                           }}>
                           {status.employee_status_effectivity_date
@@ -646,7 +646,7 @@ const StatusModal = ({
                               variant="body2"
                               sx={{
                                 fontWeight: 500,
-                                color: "#213D70",
+                                color: "var(--accent-on-bg)",
                                 fontSize: "0.875rem",
                               }}>
                               {status.employee_status_attachment_filename ||
@@ -660,13 +660,13 @@ const StatusModal = ({
                               size="small"
                               onClick={() => handleAttachmentClick(status)}
                               sx={{
-                                color: theme.palette.primary.main,
+                                color: "var(--accent-on-bg)",
                                 padding: "2px",
                                 "&:hover": {
                                   backgroundColor: "rgba(33, 150, 243, 0.08)",
                                 },
                               }}>
-                              <VisibilityIcon sx={{ fontSize: 16 }} />
+                              <VisibilityIcon sx={{ fontSize: "1rem" }} />
                             </IconButton>
                           </Box>
                         ) : (
@@ -674,7 +674,7 @@ const StatusModal = ({
                             variant="body2"
                             sx={{
                               fontWeight: 500,
-                              color: "#213D70",
+                              color: "var(--accent-on-bg)",
                               fontSize: "0.875rem",
                             }}>
                             -
@@ -697,10 +697,10 @@ const StatusModal = ({
 
   const getTitle = () => {
     if (isViewMode)
-      return <span style={{ color: "#213D70" }}>EMPLOYEE STATUS HISTORY</span>;
+      return <span style={{ color: "var(--accent-on-bg)" }}>EMPLOYEE STATUS HISTORY</span>;
     if (isEditMode)
-      return <span style={{ color: "#213D70" }}>CREATE EMPLOYEE STATUS</span>;
-    return <span style={{ color: "#213D70" }}>EMPLOYEE STATUS</span>;
+      return <span style={{ color: "var(--accent-on-bg)" }}>CREATE EMPLOYEE STATUS</span>;
+    return <span style={{ color: "var(--accent-on-bg)" }}>EMPLOYEE STATUS</span>;
   };
 
   const getIcon = () => {
@@ -751,9 +751,9 @@ const StatusModal = ({
           sx: {
             borderRadius: 2,
             width: "900px",
-            height: "600px",
-            maxWidth: "90vw",
+            maxWidth: { xs: "calc(100% - 32px)", sm: "90vw" },
             maxHeight: "80vh",
+            m: { xs: 2, sm: 4 },
           },
         }}>
         <DialogTitle
@@ -781,7 +781,7 @@ const StatusModal = ({
           {currentEmployee && (
             <Box sx={{ mb: 2, pl: 2 }}>
               <Typography
-                sx={{ fontWeight: 800, color: "#213D70", fontSize: "0.95rem" }}>
+                sx={{ fontWeight: 800, color: "var(--accent-on-bg)", fontSize: "0.95rem" }}>
                 {formatEmployeeName(currentEmployee)}
               </Typography>
               {currentEmployee?.employee_code && (

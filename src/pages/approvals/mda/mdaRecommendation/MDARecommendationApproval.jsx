@@ -46,6 +46,7 @@ import {
   styles,
 } from "../../../forms/manpowerform/formSubmissionStyles.jsx";
 
+import { TableSkeletonRows } from "../../../../components/skeletons/LoadingSkeletons";
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
     <div
@@ -108,9 +109,9 @@ const CustomSearchBar = ({
           startAdornment: (
             <SearchIcon
               sx={{
-                color: isLoading ? "#ccc" : "#666",
+                color: isLoading ? "#ccc" : "var(--text-muted)",
                 marginRight: 1,
-                fontSize: isVerySmall ? "18px" : "20px",
+                fontSize: isVerySmall ? "1.125rem" : "1.25rem",
               }}
             />
           ),
@@ -121,23 +122,23 @@ const CustomSearchBar = ({
             height: "36px",
             width: isVerySmall ? "100%" : "380px",
             minWidth: isVerySmall ? "180px" : "280px",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "& .MuiOutlinedInput-root": {
               height: "36px",
               "& fieldset": {
-                borderColor: "#ccc",
+                borderColor: "var(--border-color)",
                 transition: "border-color 0.2s ease-in-out",
               },
               "&:hover fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
                 borderWidth: "2px",
               },
               "&.Mui-disabled": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
             },
           },
@@ -145,7 +146,7 @@ const CustomSearchBar = ({
         sx={{
           flex: isVerySmall ? 1 : "0 0 auto",
           "& .MuiInputBase-input": {
-            fontSize: isVerySmall ? "13px" : "14px",
+            fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
             "&::placeholder": {
               opacity: 0.7,
             },
@@ -219,17 +220,17 @@ const MdaRecommendationApprovalTable = ({
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
-        backgroundColor: "white",
+        backgroundColor: "var(--bg-paper)",
       }}>
       <TableContainer
         sx={{
           flex: 1,
           overflow: "auto",
           "& .MuiTableCell-head": {
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             fontWeight: 700,
-            fontSize: isVerySmall ? "14px" : isMobile ? "16px" : "18px",
-            color: "rgb(33, 61, 112)",
+            fontSize: isVerySmall ? "0.875rem" : isMobile ? "1rem" : "1.125rem",
+            color: "var(--accent-on-bg)",
             textTransform: "uppercase",
             letterSpacing: "0.5px",
             borderBottom: "none",
@@ -240,16 +241,16 @@ const MdaRecommendationApprovalTable = ({
             padding: isMobile ? "6px 12px" : "8px 16px",
           },
           "& .MuiTableCell-body": {
-            fontSize: isVerySmall ? "12px" : isMobile ? "14px" : "16px",
-            color: "#333",
-            borderBottom: "1px solid #f0f0f0",
+            fontSize: isVerySmall ? "0.75rem" : isMobile ? "0.875rem" : "1rem",
+            color: "var(--text-primary)",
+            borderBottom: "1px solid var(--border-color)",
             padding: isMobile ? "6px 12px" : "8px 16px",
             height: isMobile ? "48px" : "52px",
           },
           "& .MuiTableRow-root": {
             transition: "background-color 0.2s ease-in-out",
             "&:hover": {
-              backgroundColor: "#f8f9fa",
+              backgroundColor: "var(--bg-subtle)",
             },
           },
         }}>
@@ -324,17 +325,7 @@ const MdaRecommendationApprovalTable = ({
                 mdaRecommendationApprovalsList.length === 0 ? "100%" : "auto",
             }}>
             {isLoadingState ? (
-              <TableRow sx={{ height: "100%" }}>
-                <TableCell
-                  colSpan={6}
-                  align="center"
-                  sx={{ py: 4, height: "100%", verticalAlign: "middle" }}>
-                  <CircularProgress
-                    size={32}
-                    sx={{ color: "rgb(33, 61, 112)" }}
-                  />
-                </TableCell>
-              </TableRow>
+              <TableSkeletonRows columns={6} />
             ) : error ? (
               <TableRow sx={{ height: "100%" }}>
                 <TableCell
@@ -343,7 +334,7 @@ const MdaRecommendationApprovalTable = ({
                   sx={{ py: 4, height: "100%", verticalAlign: "middle" }}>
                   <Typography
                     color="error"
-                    sx={{ fontSize: isVerySmall ? "12px" : "14px" }}>
+                    sx={{ fontSize: isVerySmall ? "0.75rem" : "0.875rem" }}>
                     Error loading data: {error.message || "Unknown error"}
                   </Typography>
                 </TableCell>
@@ -357,7 +348,7 @@ const MdaRecommendationApprovalTable = ({
                     sx={{
                       cursor: "pointer",
                       "&:hover": {
-                        backgroundColor: "#f8f9fa",
+                        backgroundColor: "var(--bg-subtle)",
                       },
                     }}>
                     <TableCell
@@ -448,23 +439,23 @@ const MdaRecommendationApprovalTable = ({
 
       <Box
         sx={{
-          borderTop: "1px solid #e0e0e0",
-          backgroundColor: "#f8f9fa",
+          borderTop: "1px solid var(--border-color)",
+          backgroundColor: "var(--bg-subtle)",
           flexShrink: 0,
           "& .MuiTablePagination-root": {
-            color: "#666",
+            color: "var(--text-muted)",
             "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
               {
-                fontSize: isMobile ? "12px" : "14px",
+                fontSize: isMobile ? "0.75rem" : "0.875rem",
                 fontWeight: 500,
               },
             "& .MuiTablePagination-select": {
-              fontSize: isMobile ? "12px" : "14px",
+              fontSize: isMobile ? "0.75rem" : "0.875rem",
             },
             "& .MuiIconButton-root": {
-              color: "rgb(33, 61, 112)",
+              color: "var(--accent-on-bg)",
               "&:hover": {
-                backgroundColor: "rgba(33, 61, 112, 0.04)",
+                backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
               },
               "&.Mui-disabled": {
                 color: "#ccc",

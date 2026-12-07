@@ -69,6 +69,7 @@ import { calculateCounts } from "../NotificationBadge";
 import PublicIcon from "@mui/icons-material/Public";
 import DynamicFormIcon from "@mui/icons-material/DynamicForm";
 import DownloadingIcon from "@mui/icons-material/Downloading";
+import EventNoteIcon from "@mui/icons-material/EventNote";
 
 export const createEnhancedModules = (dashboardData = {}) => {
   const counts = calculateCounts(dashboardData);
@@ -508,7 +509,8 @@ export const createEnhancedModules = (dashboardData = {}) => {
           displayName: "Registration",
           path: "pendingregistration",
           icon: <PersonIcon sx={iconStyles.child} />,
-          notificationCount: counts.pendingRegistrations,
+          // registrations needing action + open MRFs waiting for someone to be registered
+          notificationCount: counts.pendingRegistrations + counts.openMrfs,
         },
         EVALUATIONFORM: {
           name: "Evaluation",
@@ -604,6 +606,13 @@ export const createEnhancedModules = (dashboardData = {}) => {
           displayName: "Position",
           path: "positions",
           icon: <BadgeIcon sx={iconStyles.child} />,
+        },
+        POSITIONSETUP: {
+          name: "Position Setup",
+          permissionId: "MASTERLIST.POSITIONSETUP",
+          displayName: "Position Setup",
+          path: "position-setup",
+          icon: <EventNoteIcon sx={iconStyles.child} />,
         },
         KPI: {
           name: "KPI",

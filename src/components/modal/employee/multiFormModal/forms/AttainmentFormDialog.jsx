@@ -24,14 +24,14 @@ const AttainmentFormDialog = ({
       fullWidth={false}
       PaperProps={{
         sx: {
-          width: "77vw",
+          width: { xs: "96vw", md: "77vw" },
           height: "96vh",
-          maxWidth: "80vw",
+          maxWidth: { xs: "96vw", md: "80vw" },
           maxHeight: "96vh",
           margin: "0",
           position: "fixed",
           top: "2vh",
-          left: "320px",
+          left: { xs: "2vw", md: "320px" },
           transform: "none",
           borderRadius: 2,
           boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
@@ -50,7 +50,7 @@ const AttainmentFormDialog = ({
           borderBottom: 1,
           borderColor: "divider",
           padding: "12px 24px",
-          backgroundColor: "#f8f9fa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           Attachment - {displayFilename}
@@ -82,7 +82,7 @@ const AttainmentFormDialog = ({
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            backgroundColor: "#f5f5f5",
+            backgroundColor: "var(--bg-subtle)",
           }}>
           {attachmentUrl ? (
             <iframe
@@ -95,7 +95,7 @@ const AttainmentFormDialog = ({
           ) : (
             <Box textAlign="center">
               <AttachFile
-                sx={{ fontSize: 64, color: "text.secondary", mb: 2 }}
+                sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }}
               />
               <Typography variant="h6" color="text.secondary">
                 {displayFilename}

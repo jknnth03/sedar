@@ -1,8 +1,7 @@
 export const dialogPaperStyles = {
   width: "90vw",
   maxWidth: "1200px",
-  height: "90vh",
-  maxHeight: "900px",
+  maxHeight: "min(900px, 90vh)",
   m: 2,
   borderRadius: 1,
 };
@@ -13,7 +12,7 @@ export const dialogTitleStyles = {
   alignItems: "center",
   py: 1.5,
   px: 3,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flexShrink: 0,
 };
 
@@ -25,14 +24,14 @@ export const titleBoxStyles = {
 
 export const descriptionIconStyles = {
   fontSize: "1.5rem",
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
 };
 
 export const titleTypographyStyles = {
   fontWeight: 600,
   fontSize: "1.25rem",
   letterSpacing: "0.5px",
-  color: "#333",
+  color: "var(--text-primary)",
   textTransform: "uppercase",
 };
 
@@ -74,7 +73,7 @@ export const closeIconButtonStyles = {
   width: 32,
   height: 32,
   borderRadius: "50%",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   "&:hover": {
     backgroundColor: "#ffffffff",
     transition: "all 0.2s ease-in-out",
@@ -83,7 +82,7 @@ export const closeIconButtonStyles = {
 
 export const closeIconStyles = {
   fontSize: "1.125rem",
-  color: "#333",
+  color: "var(--text-primary)",
 };
 
 export const dialogContentStyles = {
@@ -91,13 +90,13 @@ export const dialogContentStyles = {
   px: 3,
   pb: 2,
   overflowY: "auto",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flex: 1,
   "&::-webkit-scrollbar": {
     width: "8px",
   },
   "&::-webkit-scrollbar-track": {
-    backgroundColor: "#f1f1f1",
+    backgroundColor: "var(--bg-subtle)",
     borderRadius: "4px",
   },
   "&::-webkit-scrollbar-thumb": {
@@ -112,7 +111,7 @@ export const dialogContentStyles = {
 export const dialogActionsStyles = {
   px: 3,
   py: 2,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   gap: 1.5,
   justifyContent: "flex-end",
   flexShrink: 0,
@@ -133,8 +132,8 @@ export const saveButtonStyles = {
     backgroundColor: "#3d8b41",
   },
   "&:disabled": {
-    backgroundColor: "#cccccc",
-    color: "#666666",
+    backgroundColor: "var(--bg-subtle)",
+    color: "var(--text-muted)",
   },
 };
 
@@ -144,7 +143,7 @@ export const resubmitButtonStyles = (enabled, isProcessing) => ({
   textTransform: "uppercase",
   letterSpacing: "0.5px",
   backgroundColor:
-    enabled && !isProcessing ? "rgb(33, 61, 112)" : "rgba(33, 61, 112, 0.3)",
+    enabled && !isProcessing ? "var(--palette-primary)" : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
   color: "white",
   borderRadius: "8px",
   padding: "12px 20px",
@@ -152,17 +151,17 @@ export const resubmitButtonStyles = (enabled, isProcessing) => ({
   boxShadow: enabled && !isProcessing ? "0 2px 4px rgba(0,0,0,0.1)" : "none",
   "&:hover": {
     backgroundColor:
-      enabled && !isProcessing ? "rgb(25, 45, 84)" : "rgba(33, 61, 112, 0.3)",
+      enabled && !isProcessing ? "var(--palette-primary-dark)" : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
   },
   "&:disabled": {
-    backgroundColor: "rgba(33, 61, 112, 0.3)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
     color: "rgba(255, 255, 255, 0.5)",
   },
 });
 
 export const sectionTitleStyles = {
   fontWeight: 700,
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   mb: 1.5,
   fontSize: "1rem",
   letterSpacing: "0.5px",
@@ -202,7 +201,7 @@ export const infoFieldLabelStyles = {
 
 export const infoFieldValueStyles = {
   fontSize: "0.875rem",
-  color: "#1a1a1a",
+  color: "var(--text-primary)",
   fontWeight: 600,
   lineHeight: 1.3,
 };
@@ -211,7 +210,7 @@ const baseInfoBox = {
   p: 2,
   border: "none",
   borderRadius: "4px",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   height: "100%",
 };
 
@@ -228,17 +227,17 @@ export const infoBoxStyles = {
   employeeInfo3: baseInfoBox,
   positionInfo1: {
     ...basePositionBox,
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
   },
   positionInfo2: {
     ...basePositionBox,
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
   },
   kpiBox: {
     p: 2,
     border: "none",
     borderRadius: "4px",
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
   },
 };
 

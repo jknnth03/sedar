@@ -2,13 +2,13 @@ import { styled } from "@mui/material/styles";
 import { Box } from "@mui/material";
 
 export const AttachmentBox = styled(Box)(({ theme, hasFile, isReadOnly }) => ({
-  border: hasFile ? "2px solid #ddd" : "2px dashed #ddd",
+  border: hasFile ? "2px solid var(--border-color)" : "2px dashed var(--border-color)",
   borderRadius: 8,
   padding: "16px",
   textAlign: "center",
   cursor: isReadOnly ? "default" : "pointer",
   transition: "all 0.3s ease",
-  backgroundColor: hasFile ? "#fff" : "#fafafa",
+  backgroundColor: hasFile ? "var(--bg-paper)" : "var(--bg-subtle)",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -19,21 +19,21 @@ export const AttachmentBox = styled(Box)(({ theme, hasFile, isReadOnly }) => ({
   "&:hover": !isReadOnly
     ? {
         borderColor: "#1976d2",
-        backgroundColor: hasFile ? "#f9f9f9" : "#f0f7ff",
+        backgroundColor: hasFile ? "var(--bg-subtle)" : "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
       }
     : {},
 }));
 
 export const fileNameStyles = {
   fontWeight: 600,
-  color: "#333",
+  color: "var(--text-primary)",
   fontSize: "0.9rem",
   wordBreak: "break-word",
 };
 
 export const uploadAttachmentSubtextStyles = {
   fontSize: "0.75rem",
-  color: "#666",
+  color: "var(--text-muted)",
   mt: 0.5,
 };
 
@@ -52,7 +52,7 @@ export const attachmentBoxMainStyles = {
 
 const uploadIconStyles = {
   mr: 2,
-  fontSize: 24,
+  fontSize: "1.5rem",
 };
 
 export const uploadIconWithFileStyles = {
@@ -103,7 +103,7 @@ export const modalStyles = {
     justifyContent: "space-between",
     alignItems: "center",
     pb: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
     flexShrink: 0,
     flexWrap: "wrap",
     gap: 1,
@@ -117,7 +117,7 @@ export const modalStyles = {
   },
 
   titleIcon: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   titleText: {
@@ -136,7 +136,7 @@ export const modalStyles = {
   }),
 
   editIcon: (isLoading) => ({
-    fontSize: "20px",
+    fontSize: "1.25rem",
     "& path": {
       fill: isLoading ? "rgba(0, 0, 0, 0.26)" : "rgba(0, 136, 32, 1)",
     },
@@ -153,7 +153,7 @@ export const modalStyles = {
   }),
 
   cancelEditIcon: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
     "& path": {
       fill: "rgba(235, 0, 0, 1)",
     },
@@ -169,20 +169,20 @@ export const modalStyles = {
     width: 32,
     height: 32,
     borderRadius: "50%",
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
     "&:hover": {
-      backgroundColor: "#f5f5f5",
+      backgroundColor: "var(--bg-subtle)",
     },
     transition: "all 0.2s ease-in-out",
   },
 
   closeIcon: {
-    fontSize: "18px",
-    color: "#333",
+    fontSize: "1.125rem",
+    color: "var(--text-primary)",
   },
 
   dialogContent: {
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
     flex: 1,
     overflowX: "hidden",
     overflowY: "auto",
@@ -192,7 +192,7 @@ export const modalStyles = {
       width: "8px",
     },
     "&::-webkit-scrollbar-track": {
-      backgroundColor: "#f1f1f1",
+      backgroundColor: "var(--bg-subtle)",
       borderRadius: "4px",
     },
     "&::-webkit-scrollbar-thumb": {
@@ -225,7 +225,7 @@ export const modalStyles = {
   dialogActions: {
     px: { xs: 2, sm: 3 },
     py: 2,
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
     justifyContent: "flex-end",
     flexShrink: 0,
     flexWrap: "wrap",
@@ -233,12 +233,12 @@ export const modalStyles = {
   },
 
   resubmitButton: (enabled) => ({
-    backgroundColor: enabled ? "rgb(33, 61, 112)" : "rgba(33, 61, 112, 0.3)",
+    backgroundColor: enabled ? "var(--palette-primary)" : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
     "&:hover": {
-      backgroundColor: enabled ? "rgb(25, 45, 84)" : "rgba(33, 61, 112, 0.3)",
+      backgroundColor: enabled ? "var(--palette-primary-dark)" : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
     },
     "&:disabled": {
-      backgroundColor: "rgba(33, 61, 112, 0.3)",
+      backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
       color: "rgba(255, 255, 255, 0.5)",
     },
   }),
@@ -258,16 +258,16 @@ export const modalStyles = {
       border: "none !important",
     },
     "&:disabled": {
-      backgroundColor: "#cccccc !important",
-      color: "#666666 !important",
+      backgroundColor: "var(--bg-subtle) !important",
+      color: "var(--text-muted) !important",
       border: "none !important",
     },
   },
 
   dialogPaper: {
-    height: { xs: "100%", sm: "85vh" },
+    height: { xs: "100%", sm: "auto" },
     maxHeight: { xs: "100%", sm: "85vh" },
-    minHeight: { xs: "100%", sm: "85vh" },
+    minHeight: { xs: "100%", sm: 0 },
     width: { xs: "100%", sm: "calc(100% - 64px)" },
     maxWidth: { xs: "100%", sm: "900px" },
     margin: { xs: 0, sm: "auto" },
@@ -289,14 +289,14 @@ export const formStyles = {
   textField: (isReadOnly) => ({
     width: "100%",
     "& .MuiOutlinedInput-root": {
-      backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+      backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
     },
   }),
 
   autocompleteTextField: (isReadOnly, isEditMode) => ({
     width: "100%",
     "& .MuiOutlinedInput-root": {
-      backgroundColor: isReadOnly || isEditMode ? "#f5f5f5" : "white",
+      backgroundColor: isReadOnly || isEditMode ? "var(--bg-subtle)" : "var(--bg-paper)",
     },
   }),
 
@@ -306,7 +306,7 @@ export const formStyles = {
   },
 
   checkboxLabel: (isReadOnly) => ({
-    color: isReadOnly ? "#666" : "inherit",
+    color: isReadOnly ? "var(--text-muted)" : "inherit",
     "& .MuiFormControlLabel-label": {
       fontSize: "0.875rem",
       fontWeight: 500,
@@ -319,6 +319,6 @@ export const formStyles = {
   },
 
   requiredAsterisk: (isViewMode) => ({
-    color: isViewMode ? "gray" : "red",
+    color: isViewMode ? "var(--text-muted)" : "red",
   }),
 };

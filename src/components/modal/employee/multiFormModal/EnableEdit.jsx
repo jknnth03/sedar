@@ -22,8 +22,8 @@ const EnableEdit = () => {
         }}>
         <BorderColorIcon
           sx={{
-            fontSize: 80,
-            color: "rgb(33, 61, 112)",
+            fontSize: "5rem",
+            color: "var(--accent-on-bg)",
             mb: 2,
           }}
         />

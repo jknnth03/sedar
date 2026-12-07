@@ -4,7 +4,7 @@ export const daFormStyles = {
     height: "100vh",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "#fafafa",
+    backgroundColor: "var(--bg-subtle)",
     minWidth: 0,
   },
 
@@ -23,8 +23,8 @@ export const daFormStyles = {
     flexShrink: 0,
     minHeight: isMobile || isTablet ? "auto" : "72px",
     padding: isMobile ? "12px 14px" : isTablet ? "16px" : "16px 14px",
-    backgroundColor: "white",
-    borderBottom: "1px solid #e0e0e0",
+    backgroundColor: "var(--bg-paper)",
+    borderBottom: "1px solid var(--border-color)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: isMobile || isTablet ? "16px" : "0",
   }),
@@ -38,20 +38,20 @@ export const daFormStyles = {
   }),
 
   headerTitle: (isVerySmall, isMobile) => ({
-    fontSize: isVerySmall ? "18px" : isMobile ? "20px" : "24px",
+    fontSize: isVerySmall ? "1.125rem" : isMobile ? "1.25rem" : "1.5rem",
     fontWeight: 500,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
   }),
 
   createButton: (isVerySmall, isLoadingState) => ({
     height: "36px",
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     color: "white",
     textTransform: "uppercase",
     fontWeight: 600,
-    fontSize: isVerySmall ? "11px" : "12px",
+    fontSize: isVerySmall ? "0.6875rem" : "0.75rem",
     padding: isVerySmall ? "0 12px" : "0 16px",
     borderRadius: "8px",
     whiteSpace: "nowrap",
@@ -62,8 +62,8 @@ export const daFormStyles = {
       boxShadow: "0 4px 8px rgba(33, 61, 112, 0.3)",
     },
     "&:disabled": {
-      backgroundColor: "#ccc",
-      color: "#999",
+      backgroundColor: "var(--bg-subtle)",
+      color: "var(--text-muted)",
     },
     "& .MuiButton-startIcon": {
       marginRight: isVerySmall ? "4px" : "8px",
@@ -82,20 +82,20 @@ export const daFormStyles = {
     height: "36px",
     border: `1px solid ${hasActiveFilters ? "rgba(0, 133, 49, 1)" : "#ccc"}`,
     borderRadius: "8px",
-    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "white",
+    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "var(--bg-paper)",
     color: iconColor,
     position: "relative",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "#f5f5f5",
+      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "var(--bg-subtle)",
       borderColor: hasActiveFilters
         ? "rgba(0, 133, 49, 1)"
-        : "rgb(33, 61, 112)",
+        : "var(--accent-on-bg)",
     },
   }),
 
   filterIcon: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   filterBadge: {
@@ -110,7 +110,7 @@ export const daFormStyles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: "10px",
+    fontSize: "0.625rem",
     fontWeight: 600,
   },
 
@@ -121,18 +121,18 @@ export const daFormStyles = {
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "white",
+    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "#f5f5f5",
+      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "var(--bg-subtle)",
       borderColor: hasActiveFilters
         ? "rgba(0, 133, 49, 1)"
-        : "rgb(33, 61, 112)",
+        : "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: hasActiveFilters ? "rgba(0, 133, 49, 1)" : "rgb(33, 61, 112)",
+      color: hasActiveFilters ? "rgba(0, 133, 49, 1)" : "var(--accent-on-bg)",
       letterSpacing: "0.5px",
     },
   }),
@@ -146,7 +146,7 @@ export const daFormStyles = {
   searchField: (isVerySmall) => ({
     flex: isVerySmall ? 1 : "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: isVerySmall ? "13px" : "14px",
+      fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -157,36 +157,36 @@ export const daFormStyles = {
     height: "36px",
     width: isVerySmall ? "100%" : "320px",
     minWidth: isVerySmall ? "160px" : "200px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "& .MuiOutlinedInput-root": {
       height: "36px",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   }),
 
   searchIcon: (isLoadingState, isVerySmall) => ({
-    color: isLoadingState ? "#ccc" : "#666",
+    color: isLoadingState ? "#ccc" : "var(--text-muted)",
     marginRight: 1,
-    fontSize: isVerySmall ? "18px" : "20px",
+    fontSize: isVerySmall ? "1.125rem" : "1.25rem",
   }),
 
   searchLoader: {
     marginLeft: 1,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   tabPanelContainer: (value, index) => ({

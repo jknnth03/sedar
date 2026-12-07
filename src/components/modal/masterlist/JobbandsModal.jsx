@@ -112,7 +112,7 @@ export default function JobbandsModal({
     <Dialog open={open} onClose={handleClose}>
       <DialogTitle
         sx={{
-          backgroundColor: "#E3F2FD",
+          backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
           fontWeight: "bold",
           fontSize: "1.2rem",
           padding: "12px 16px",

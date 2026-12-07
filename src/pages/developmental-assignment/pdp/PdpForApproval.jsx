@@ -280,7 +280,7 @@ const PdpForApproval = ({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <PdpTable
           submissionsList={submissionsData}

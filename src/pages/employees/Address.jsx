@@ -24,6 +24,7 @@ import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainA
 import CustomTablePagination from "../zzzreusable/CustomTablePagination";
 import NoDataFound from "../NoDataFound";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const Address = ({
   searchQuery: parentSearchQuery,
   debounceValue: parentDebounceValue,
@@ -291,7 +292,7 @@ const Address = ({
             maxWidth: "100%",
             minHeight: 0,
           }}>
-          <Table stickyHeader sx={{ minWidth: 1400, width: "max-content" }}>
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell className="table-header">EMPLOYEE</TableCell>
@@ -314,16 +315,7 @@ const Address = ({
             </TableHead>
             <TableBody>
               {isLoadingState ? (
-                <TableRow>
-                  <TableCell colSpan={8} align="center">
-                    <Box sx={{ py: 4 }}>
-                      <CircularProgress size={32} />
-                      <Typography variant="body2" sx={{ mt: 2 }}>
-                        Loading addresses...
-                      </Typography>
-                    </Box>
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={8} />
               ) : addressList.length > 0 ? (
                 addressList.map((address) => (
                   <TableRow

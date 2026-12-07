@@ -24,6 +24,7 @@ import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainA
 import CustomTablePagination from "../zzzreusable/CustomTablePagination";
 import NoDataFound from "../NoDataFound";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const EmployeeTypes = ({
   searchQuery: parentSearchQuery,
   debounceValue: parentDebounceValue,
@@ -347,16 +348,7 @@ const EmployeeTypes = ({
             </TableHead>
             <TableBody>
               {isLoadingState ? (
-                <TableRow>
-                  <TableCell colSpan={6} align="center">
-                    <Box sx={{ py: 4 }}>
-                      <CircularProgress size={32} />
-                      <Typography variant="body2" sx={{ mt: 2 }}>
-                        Loading employment types...
-                      </Typography>
-                    </Box>
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={6} />
               ) : employmentTypeList.length > 0 ? (
                 employmentTypeList.map((employmentType) => (
                   <TableRow

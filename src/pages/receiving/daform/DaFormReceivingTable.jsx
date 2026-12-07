@@ -30,14 +30,14 @@ const DaFormReceivingTable = ({
     if (!submission?.employee_name) return "-";
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
           {submission.employee_name}
         </Typography>
         {submission.employee_code && (
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ fontSize: "14px" }}>
+            sx={{ fontSize: "0.875rem" }}>
             {submission.employee_code}
           </Typography>
         )}
@@ -68,7 +68,7 @@ const DaFormReceivingTable = ({
     };
 
     const config = statusConfig[assessmentStatus] || {
-      color: "#757575",
+      color: "var(--text-muted)",
       bgColor: "#f5f5f5",
       label: assessmentStatus || "UNKNOWN",
     };

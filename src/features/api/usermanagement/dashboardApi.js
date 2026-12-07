@@ -13,10 +13,19 @@ export const dashboardApi = sedarApi
         }),
         providesTags: ["Dashboard", "Notifications"], // ← UPDATED: Added both tags
       }),
+
+      // Company numbers: HR roles and Admin only (403 for everyone else).
+      getHomeCounts: build.query({
+        query: () => ({
+          url: "dashboard/home-counts",
+          method: "GET",
+        }),
+        providesTags: ["Dashboard"],
+      }),
     }),
   });
 
-export const { useShowDashboardQuery } = dashboardApi;
+export const { useShowDashboardQuery, useGetHomeCountsQuery } = dashboardApi;
 
 // ← ALSO export as default for backward compatibility
 export default dashboardApi;

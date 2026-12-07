@@ -27,6 +27,14 @@ const movementTypesApi = sedarApi
         providesTags: ["movement-types"],
       }),
 
+      // Only the types that move a person (no Merit Increase, no Re-evaluation).
+      getPersonMovementTypes: build.query({
+        query: () => ({
+          url: `movement-types?pagination=none&status=active&moves_person=1`,
+        }),
+        providesTags: ["movement-types"],
+      }),
+
       updateMovementTypes: build.mutation({
         query: ({ id, ...body }) => ({
           url: `movement-types/${id}`,
@@ -50,6 +58,7 @@ export const {
   usePostMovementTypesMutation,
   useGetMovementTypesQuery,
   useGetAllMovementTypesQuery,
+  useGetPersonMovementTypesQuery,
   useUpdateMovementTypesMutation,
   useDeleteMovementTypesMutation,
 } = movementTypesApi;

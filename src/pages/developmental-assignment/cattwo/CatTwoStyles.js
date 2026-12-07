@@ -4,7 +4,7 @@ export const catTwoStyles = {
     height: "100vh",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "#fafafa",
+    backgroundColor: "var(--bg-subtle)",
     minWidth: 0,
   },
   innerContainer: {
@@ -21,15 +21,15 @@ export const catTwoStyles = {
     flexShrink: 0,
     minHeight: isMobile || isTablet ? "auto" : "72px",
     padding: isMobile ? "12px 14px" : isTablet ? "16px" : "16px 14px",
-    backgroundColor: "white",
-    borderBottom: "1px solid #e0e0e0",
+    backgroundColor: "var(--bg-paper)",
+    borderBottom: "1px solid var(--border-color)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: isMobile || isTablet ? "16px" : "0",
   }),
   headerTitle: (isVerySmall, isMobile) => ({
-    fontSize: isVerySmall ? "18px" : isMobile ? "20px" : "24px",
+    fontSize: isVerySmall ? "1.125rem" : isMobile ? "1.25rem" : "1.5rem",
     fontWeight: 500,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
   }),
@@ -61,16 +61,16 @@ export const catTwoStyles = {
     gap: 1,
   },
   filterIcon: {
-    fontSize: "20px",
-    color: "rgb(33, 61, 112)",
+    fontSize: "1.25rem",
+    color: "var(--accent-on-bg)",
   },
   filterDialogTitleText: {
     fontWeight: 600,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
   selectAllButton: {
     textTransform: "uppercase",
-    fontSize: "11px",
+    fontSize: "0.6875rem",
     fontWeight: 600,
   },
   datePickerContainer: {
@@ -93,12 +93,12 @@ export const catTwoStyles = {
   },
   cancelButton: {
     textTransform: "uppercase",
-    fontSize: "12px",
+    fontSize: "0.75rem",
     fontWeight: 600,
   },
   applyFiltersButton: {
     textTransform: "uppercase",
-    fontSize: "12px",
+    fontSize: "0.75rem",
     fontWeight: 600,
   },
   searchBarContainer: (isVerySmall) => ({
@@ -111,19 +111,19 @@ export const catTwoStyles = {
     height: "36px",
     border: `1px solid ${hasActiveFilters ? "rgba(0, 133, 49, 1)" : "#ccc"}`,
     borderRadius: "8px",
-    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "white",
+    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "var(--bg-paper)",
     color: iconColor,
     position: "relative",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "#f5f5f5",
+      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "var(--bg-subtle)",
       borderColor: hasActiveFilters
         ? "rgba(0, 133, 49, 1)"
-        : "rgb(33, 61, 112)",
+        : "var(--accent-on-bg)",
     },
   }),
   filterCalendarIcon: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
   filterBadge: {
     position: "absolute",
@@ -137,7 +137,7 @@ export const catTwoStyles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: "10px",
+    fontSize: "0.625rem",
     fontWeight: 600,
   },
   filterCheckboxLabel: (hasActiveFilters) => ({
@@ -147,18 +147,18 @@ export const catTwoStyles = {
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "white",
+    backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.04)" : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "#f5f5f5",
+      backgroundColor: hasActiveFilters ? "rgba(0, 133, 49, 0.08)" : "var(--bg-subtle)",
       borderColor: hasActiveFilters
         ? "rgba(0, 133, 49, 1)"
-        : "rgb(33, 61, 112)",
+        : "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: hasActiveFilters ? "rgba(0, 133, 49, 1)" : "rgb(33, 61, 112)",
+      color: hasActiveFilters ? "rgba(0, 133, 49, 1)" : "var(--accent-on-bg)",
       letterSpacing: "0.5px",
     },
   }),
@@ -168,42 +168,42 @@ export const catTwoStyles = {
     gap: 0.5,
   },
   searchIcon: (isLoading, isVerySmall) => ({
-    color: isLoading ? "#ccc" : "#666",
+    color: isLoading ? "#ccc" : "var(--text-muted)",
     marginRight: 1,
-    fontSize: isVerySmall ? "18px" : "20px",
+    fontSize: isVerySmall ? "1.125rem" : "1.25rem",
   }),
   searchProgress: {
     marginLeft: 1,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
   searchInputProps: (isVerySmall) => ({
     height: "36px",
     width: isVerySmall ? "100%" : "320px",
     minWidth: isVerySmall ? "160px" : "200px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "& .MuiOutlinedInput-root": {
       height: "36px",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   }),
   searchTextField: (isVerySmall) => ({
     flex: isVerySmall ? 1 : "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: isVerySmall ? "13px" : "14px",
+      fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -221,15 +221,15 @@ export const catTwoStyles = {
   },
   confirmDialogContent: {
     mt: 1,
-    fontSize: "14px",
-    color: "#666",
+    fontSize: "0.875rem",
+    color: "var(--text-muted)",
     fontWeight: 500,
     textTransform: "uppercase",
   },
 };
 
 export const styledTabsConfig = (theme) => ({
-  backgroundColor: "#ffffff",
+  backgroundColor: "var(--bg-paper)",
   borderRadius: "0",
   minHeight: 48,
   "& .MuiTabs-indicator": {
@@ -253,11 +253,11 @@ export const styledTabConfig = (theme) => ({
   paddingRight: 20,
   color: theme.palette.text.secondary,
   "&.Mui-selected": {
-    color: theme.palette.primary.main,
+    color: "var(--accent-on-bg)",
   },
   "&:hover": {
-    color: theme.palette.primary.main,
-    backgroundColor: "rgba(33, 61, 112, 0.04)",
+    color: "var(--accent-on-bg)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
   },
   transition: theme.transitions.create(["color", "background-color"], {
     duration: theme.transitions.duration.standard,

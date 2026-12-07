@@ -2,7 +2,7 @@ import { alpha, styled } from "@mui/material";
 import { Tabs, Tab } from "@mui/material";
 
 export const StyledTabs = styled(Tabs)(({ theme }) => ({
-  backgroundColor: "#ffffff",
+  backgroundColor: "var(--bg-paper)",
   borderRadius: "0",
   minHeight: 48,
   "& .MuiTabs-indicator": {
@@ -26,11 +26,11 @@ export const StyledTab = styled(Tab)(({ theme }) => ({
   paddingRight: 20,
   color: theme.palette.text.secondary,
   "&.Mui-selected": {
-    color: theme.palette.primary.main,
+    color: "var(--accent-on-bg)",
   },
   "&:hover": {
-    color: theme.palette.primary.main,
-    backgroundColor: "rgba(33, 61, 112, 0.04)",
+    color: "var(--accent-on-bg)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
   },
   transition: theme.transitions.create(["color", "background-color"], {
     duration: theme.transitions.duration.standard,
@@ -43,7 +43,7 @@ export const styles = {
     height: "100vh",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "#fafafa",
+    backgroundColor: "var(--bg-subtle)",
     overflow: "hidden",
     minWidth: 0,
   },
@@ -64,7 +64,7 @@ export const styles = {
     flexShrink: 0,
     minHeight: "72px",
     padding: "12px 14px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: "0",
   },
@@ -99,18 +99,18 @@ export const styles = {
   },
 
   headerTitleText: {
-    fontSize: "24px",
+    fontSize: "1.5rem",
     fontWeight: 500,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     letterSpacing: "0.5px",
   },
 
   headerTitleTextMobile: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
   },
 
   headerTitleTextVerySmall: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   headerLeftSection: {
@@ -120,7 +120,7 @@ export const styles = {
   },
 
   createIconButton: {
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     color: "white",
     width: "36px",
     height: "36px",
@@ -128,25 +128,25 @@ export const styles = {
     boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: "rgb(25, 45, 84)",
+      backgroundColor: "var(--palette-primary-dark)",
       boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
       transform: "translateY(-1px)",
     },
     "&:disabled": {
-      backgroundColor: "#ccc",
+      backgroundColor: "var(--bg-subtle)",
       boxShadow: "none",
     },
   },
 
   createButtonFull: (isMobile) => ({
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     height: isMobile ? "36px" : "38px",
     width: isMobile ? "auto" : "140px",
     minWidth: isMobile ? "100px" : "140px",
     padding: isMobile ? "0 16px" : "0 20px",
     textTransform: "none",
     fontWeight: 600,
-    fontSize: isMobile ? "12px" : "14px",
+    fontSize: isMobile ? "0.75rem" : "0.875rem",
     borderRadius: "8px",
     boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
     transition: "all 0.2s ease-in-out",
@@ -154,33 +154,33 @@ export const styles = {
       marginRight: isMobile ? "4px" : "8px",
     },
     "&:hover": {
-      backgroundColor: "rgb(25, 45, 84)",
+      backgroundColor: "var(--palette-primary-dark)",
       boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
       transform: "translateY(-1px)",
     },
     "&:disabled": {
-      backgroundColor: "#ccc",
+      backgroundColor: "var(--bg-subtle)",
       boxShadow: "none",
     },
   }),
 
   createButton: {
-    backgroundColor: "rgb(33, 61, 112)",
+    backgroundColor: "var(--palette-primary)",
     height: "38px",
     width: "140px",
     textTransform: "none",
     fontWeight: 600,
-    fontSize: "14px",
+    fontSize: "0.875rem",
     borderRadius: "8px",
     boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: "rgb(25, 45, 84)",
+      backgroundColor: "var(--palette-primary-dark)",
       boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
       transform: "translateY(-1px)",
     },
     "&:disabled": {
-      backgroundColor: "#ccc",
+      backgroundColor: "var(--bg-subtle)",
       boxShadow: "none",
     },
   },
@@ -188,7 +188,7 @@ export const styles = {
   tabsSection: {
     flexShrink: 0,
     minHeight: "48px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
   },
 
   tabsContainer: {
@@ -204,29 +204,29 @@ export const styles = {
     "& .MuiTab-root": {
       textTransform: "none",
       fontWeight: 600,
-      fontSize: "13px",
+      fontSize: "0.8125rem",
       minHeight: "56px",
       padding: "12px 16px",
-      color: "#666",
+      color: "var(--text-muted)",
       transition: "all 0.2s ease-in-out",
       "&.Mui-selected": {
-        color: "rgb(33, 61, 112)",
+        color: "var(--accent-on-bg)",
         fontWeight: 700,
       },
       "&:hover": {
-        color: "rgb(33, 61, 112)",
-        backgroundColor: "rgba(33, 61, 112, 0.04)",
+        color: "var(--accent-on-bg)",
+        backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
       },
     },
     "& .MuiTabs-indicator": {
-      backgroundColor: "rgb(33, 61, 112)",
+      backgroundColor: "var(--palette-primary)",
       height: "3px",
     },
   },
 
   tabsStyledVerySmall: {
     "& .MuiTab-root": {
-      fontSize: "11px",
+      fontSize: "0.6875rem",
       padding: "12px 8px",
     },
   },
@@ -241,7 +241,7 @@ export const styles = {
 
   tabBadge: {
     "& .MuiBadge-badge": {
-      fontSize: "11px",
+      fontSize: "0.6875rem",
       minWidth: "18px",
       height: "18px",
       borderRadius: "50%",
@@ -252,36 +252,36 @@ export const styles = {
 
   tabBadgeVerySmall: {
     "& .MuiBadge-badge": {
-      fontSize: "10px",
+      fontSize: "0.625rem",
       minWidth: "16px",
       height: "16px",
     },
   },
 
   paginationContainer: {
-    backgroundColor: "#f8f9fa",
+    backgroundColor: "var(--bg-subtle)",
     flexShrink: 0,
     display: "flex",
     justifyContent: "center",
     "& .MuiTablePagination-root": {
-      color: "rgb(33, 61, 112)",
+      color: "var(--accent-on-bg)",
       "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
         {
-          fontSize: "14px",
+          fontSize: "0.875rem",
           fontWeight: 500,
-          color: "rgb(33, 61, 112)",
+          color: "var(--accent-on-bg)",
         },
       "& .MuiTablePagination-select": {
-        fontSize: "14px",
-        color: "rgb(33, 61, 112)",
+        fontSize: "0.875rem",
+        color: "var(--accent-on-bg)",
       },
       "& .MuiSelect-icon": {
-        color: "rgb(33, 61, 112)",
+        color: "var(--accent-on-bg)",
       },
       "& .MuiIconButton-root": {
-        color: "rgb(33, 61, 112)",
+        color: "var(--accent-on-bg)",
         "&:hover": {
-          backgroundColor: "rgba(33, 61, 112, 0.04)",
+          backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
         },
         "&.Mui-disabled": {
           color: "#ccc",
@@ -318,13 +318,13 @@ export const styles = {
   },
 
   filterIcon: {
-    fontSize: 20,
-    color: "primary.main",
+    fontSize: "1.25rem",
+    color: "var(--accent-on-bg)",
   },
 
   filterDialogTitleText: {
     fontWeight: 600,
-    fontSize: "18px",
+    fontSize: "1.125rem",
     color: "text.primary",
   },
 
@@ -356,12 +356,12 @@ export const styles = {
   selectedCountChip: {
     backgroundColor: "#4caf50",
     color: "white",
-    fontSize: "14px",
+    fontSize: "0.875rem",
     fontWeight: 600,
     height: "28px",
     "& .MuiChip-label": {
       px: 1.5,
-      fontSize: "14px",
+      fontSize: "0.875rem",
     },
   },
 
@@ -373,15 +373,15 @@ export const styles = {
   },
 
   filterCheckbox: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     "&.Mui-checked": {
-      color: "rgb(33, 61, 112)",
+      color: "var(--accent-on-bg)",
     },
   },
 
   filterFormControlLabel: {
     "& .MuiFormControlLabel-label": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
       fontWeight: 500,
     },
     margin: 0,
@@ -460,19 +460,19 @@ export const styles = {
     height: "36px",
     border: `1px solid ${hasActiveFilters ? "#1976d2" : "#ccc"}`,
     borderRadius: "8px",
-    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "white",
-    color: hasActiveFilters ? "#1976d2" : "#666",
+    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "var(--bg-paper)",
+    color: hasActiveFilters ? "#1976d2" : "var(--text-muted)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
       backgroundColor: hasActiveFilters
         ? "rgba(25, 118, 210, 0.08)"
-        : "#f5f5f5",
-      borderColor: hasActiveFilters ? "#1976d2" : "rgb(33, 61, 112)",
+        : "var(--bg-subtle)",
+      borderColor: hasActiveFilters ? "#1976d2" : "var(--accent-on-bg)",
     },
   }),
 
   filterIconButtonIcon: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   filterControlLabel: (hasActiveFilters) => ({
@@ -482,18 +482,18 @@ export const styles = {
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "white",
+    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
       backgroundColor: hasActiveFilters
         ? "rgba(25, 118, 210, 0.08)"
-        : "#f5f5f5",
-      borderColor: hasActiveFilters ? "#1976d2" : "rgb(33, 61, 112)",
+        : "var(--bg-subtle)",
+      borderColor: hasActiveFilters ? "#1976d2" : "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: hasActiveFilters ? "#1976d2" : "#666",
+      color: hasActiveFilters ? "#1976d2" : "var(--text-muted)",
       letterSpacing: "0.5px",
     },
   }),
@@ -510,7 +510,7 @@ export const styles = {
   filterCountChip: {
     height: 16,
     width: 16,
-    fontSize: "10px",
+    fontSize: "0.625rem",
     backgroundColor: "#4caf50",
     color: "white",
     "& .MuiChip-label": {
@@ -521,7 +521,7 @@ export const styles = {
   searchTextField: {
     flex: "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -531,7 +531,7 @@ export const styles = {
   searchTextFieldVerySmall: {
     flex: 1,
     "& .MuiInputBase-input": {
-      fontSize: "13px",
+      fontSize: "0.8125rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -542,35 +542,35 @@ export const styles = {
     height: "36px",
     width: isVerySmall ? "100%" : isMobile ? "280px" : "320px",
     minWidth: isVerySmall ? "160px" : "200px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "& .MuiOutlinedInput-root": {
       height: "36px",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   }),
 
   searchIcon: (isLoading, isVerySmall) => ({
     color: isLoading ? "action.disabled" : "action.active",
-    fontSize: isVerySmall ? "18px" : "20px",
+    fontSize: isVerySmall ? "1.125rem" : "1.25rem",
     marginRight: 1,
   }),
 
   searchProgress: {
-    color: "primary.main",
+    color: "var(--accent-on-bg)",
     marginLeft: 1,
   },
 
@@ -586,14 +586,14 @@ export const styles = {
   },
 
   confirmDialogIcon: {
-    fontSize: 60,
+    fontSize: "3.75rem",
     color: "#ff4400",
   },
 
   confirmDialogTitle: {
     fontWeight: "bold",
     textAlign: "center",
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   confirmDialogMessage: {
@@ -634,12 +634,12 @@ export const styles = {
   tableContainerStyles: {
     flex: 1,
     overflow: "auto",
-    backgroundColor: "#white",
+    backgroundColor: "#var(--bg-paper)",
     "& .MuiTableCell-head": {
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
       fontWeight: 700,
-      fontSize: "18px",
-      color: "rgb(33, 61, 112)",
+      fontSize: "1.125rem",
+      color: "var(--accent-on-bg)",
       textTransform: "uppercase",
       letterSpacing: "0.5px",
       borderBottom: "none",
@@ -651,18 +651,18 @@ export const styles = {
       whiteSpace: "nowrap",
     },
     "& .MuiTableCell-body": {
-      fontSize: "16px",
-      color: "#333",
-      borderBottom: "1px solid #f0f0f0",
+      fontSize: "1rem",
+      color: "var(--text-primary)",
+      borderBottom: "1px solid var(--border-color)",
       padding: "8px 16px",
       height: "52px",
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
     },
     "& .MuiTableRow-root": {
       transition: "background-color 0.2s ease-in-out",
     },
     "& .MuiTableBody-root .MuiTableRow-root:hover": {
-      backgroundColor: "#f8f9fa",
+      backgroundColor: "var(--bg-subtle)",
       cursor: "pointer",
       "& .MuiTableCell-root": {
         backgroundColor: "transparent",
@@ -697,7 +697,7 @@ export const styles = {
     color: config.color,
     border: `1px solid ${config.color}`,
     fontWeight: 600,
-    fontSize: "11px",
+    fontSize: "0.6875rem",
     height: "24px",
     borderRadius: "12px",
     "& .MuiChip-label": {
@@ -726,14 +726,14 @@ export const styles = {
   },
 
   historyIconButton: (theme) => ({
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     "&:hover": {
       backgroundColor: alpha(theme.palette.primary.main, 0.1),
     },
   }),
 
   actionIconButton: (theme) => ({
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     "&:hover": {
       backgroundColor: alpha(theme.palette.primary.main, 0.1),
     },
@@ -742,7 +742,7 @@ export const styles = {
   actionMenu: (theme) => ({
     minWidth: 150,
     "& .MuiMenuItem-root": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
       padding: "8px 16px",
       "&:hover": {
         backgroundColor: alpha(theme.palette.primary.main, 0.08),
@@ -767,8 +767,8 @@ export const styles = {
   noDataContainer: {
     py: 8,
     borderBottom: "none",
-    color: "#666",
-    fontSize: "16px",
+    color: "var(--text-muted)",
+    fontSize: "1rem",
   },
 
   noDataBox: {
@@ -789,7 +789,7 @@ export const styles = {
   historyDialogContent: {
     px: 4,
     py: 4,
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     position: "relative",
   },
 
@@ -797,21 +797,21 @@ export const styles = {
     position: "absolute",
     right: 16,
     top: 16,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     "&:hover": {
-      backgroundColor: "#f5f5f5",
+      backgroundColor: "var(--bg-subtle)",
     },
   },
 
   historyTitle: {
     fontWeight: 700,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
     mb: 3,
     display: "flex",
     alignItems: "center",
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   historyTitleAccent: {
@@ -824,7 +824,7 @@ export const styles = {
 
   historyTimelineIcon: {
     color: "#FF4500",
-    fontSize: 24,
+    fontSize: "1.5rem",
     ml: 0.5,
   },
 
@@ -846,17 +846,17 @@ export const styles = {
   },
 
   historyInfoTitle: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     fontWeight: 600,
     textTransform: "uppercase",
     letterSpacing: "0.3px",
     mb: 1,
-    fontSize: "14px",
+    fontSize: "0.875rem",
   },
 
   historyInfoText: {
-    color: "#666",
-    fontSize: "16px",
+    color: "var(--text-muted)",
+    fontSize: "1rem",
   },
 
   timelineContainer: {
@@ -890,7 +890,7 @@ export const styles = {
         ).toLowerCase() === "returned"
         ? "#d32f2f"
         : "#4CAF50"
-      : "#e0e0e0",
+      : "var(--bg-subtle)",
     zIndex: 1,
   }),
 
@@ -913,12 +913,12 @@ export const styles = {
         ).toLowerCase() === "returned"
         ? "#d32f2f"
         : statusColor
-      : "#e0e0e0",
+      : "var(--bg-subtle)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     color: "white",
-    fontSize: "16px",
+    fontSize: "1rem",
     fontWeight: "bold",
     zIndex: 2,
     position: "relative",
@@ -928,9 +928,9 @@ export const styles = {
     ml: 3,
     flex: 1,
     p: 2.5,
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
     borderRadius: 2,
-    border: "1px solid #f0f0f0",
+    border: "1px solid var(--border-color)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
       boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
@@ -959,24 +959,24 @@ export const styles = {
         ""
       ).toLowerCase() === "returned"
         ? "#d32f2f"
-        : "rgb(33, 61, 112)",
-    fontSize: "16px",
+        : "var(--accent-on-bg)",
+    fontSize: "1rem",
     textTransform: "uppercase",
     mb: 1,
   }),
 
   timelineDescription: {
-    color: "#666",
+    color: "var(--text-muted)",
     mb: 1,
   },
 
   timelineTimestamp: {
-    color: "#999",
-    fontSize: "13px",
+    color: "var(--text-muted)",
+    fontSize: "0.8125rem",
   },
 
   timelineVladmirTag: {
-    color: "#666",
+    color: "var(--text-muted)",
     display: "block",
     mt: 0.5,
     fontFamily: "monospace",
@@ -987,15 +987,15 @@ export const styles = {
   },
 
   timelineActorName: {
-    color: "#333",
+    color: "var(--text-primary)",
     fontWeight: 600,
-    fontSize: "14px",
+    fontSize: "0.875rem",
   },
 
   timelineActorPosition: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     display: "block",
-    fontSize: "14px",
+    fontSize: "0.875rem",
     fontWeight: 500,
     mt: 0.5,
   },
@@ -1010,7 +1010,7 @@ export const styles = {
   },
 
   noHistoryIcon: {
-    fontSize: 64,
+    fontSize: "4rem",
     color: "#ccc",
     mb: 2,
   },
@@ -1020,7 +1020,7 @@ export const styles = {
   },
 
   loadingSpinner: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   errorCell: {

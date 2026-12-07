@@ -77,19 +77,19 @@ const DateFilterDialog = ({
       ...styles.filterDialogTitleLeft,
     },
     filterIcon: {
-      color: "rgb(33, 61, 112)",
-      fontSize: "20px",
+      color: "var(--accent-on-bg)",
+      fontSize: "1.25rem",
       ...styles.filterIcon,
     },
     filterDialogTitleText: {
       fontWeight: 600,
-      fontSize: "16px",
-      color: "rgb(33, 61, 112)",
+      fontSize: "1rem",
+      color: "var(--accent-on-bg)",
       ...styles.filterDialogTitleText,
     },
     selectAllButton: {
       textTransform: "none",
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
       ...styles.selectAllButton,
     },
@@ -111,14 +111,14 @@ const DateFilterDialog = ({
     cancelButton: {
       textTransform: "none",
       fontWeight: 600,
-      fontSize: "14px",
+      fontSize: "0.875rem",
       ...styles.cancelButton,
     },
     applyFiltersButton: {
       textTransform: "none",
       fontWeight: 600,
-      fontSize: "14px",
-      backgroundColor: "rgb(33, 61, 112)",
+      fontSize: "0.875rem",
+      backgroundColor: "var(--palette-primary)",
       "&:hover": {
         backgroundColor: "rgb(23, 51, 102)",
       },

@@ -43,6 +43,16 @@ import CustomTablePagination from "../../../pages/zzzreusable/CustomTablePaginat
 import NoDataFound from "../../../pages/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 
+const formatJobRate = (value) => {
+  if (value === null || value === undefined || value === "") return "-";
+  const num = Number(value);
+  if (Number.isNaN(num)) return "-";
+  return num.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
 const CustomSearchBar = ({
   searchQuery,
   setSearchQuery,
@@ -73,17 +83,17 @@ const CustomSearchBar = ({
             height: "36px",
             border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
             borderRadius: "8px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             color: iconColor,
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
           }}>
-          <ArchiveIcon sx={{ fontSize: "18px" }} />
+          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
         </IconButton>
       ) : (
         <FormControlLabel
@@ -105,16 +115,16 @@ const CustomSearchBar = ({
             paddingLeft: "8px",
             paddingRight: "12px",
             height: "36px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
             "& .MuiFormControlLabel-label": {
-              fontSize: "12px",
+              fontSize: "0.75rem",
               fontWeight: 600,
               color: labelColor,
               letterSpacing: "0.5px",
@@ -127,7 +137,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search job levels..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -178,7 +187,7 @@ const JobLevels = () => {
       per_page: rowsPerPage,
       status: showArchived ? "inactive" : "active",
     }),
-    [debouncedSearchQuery, page, rowsPerPage, showArchived]
+    [debouncedSearchQuery, page, rowsPerPage, showArchived],
   );
 
   const {
@@ -194,7 +203,7 @@ const JobLevels = () => {
 
   const joblevels = useMemo(
     () => backendData?.result?.data || [],
-    [backendData]
+    [backendData],
   );
   const totalCount = backendData?.result?.total || 0;
 
@@ -226,7 +235,7 @@ const JobLevels = () => {
       setConfirmOpen(true);
       handleMenuClose(joblevel.id);
     },
-    [handleMenuClose]
+    [handleMenuClose],
   );
 
   const handleArchiveRestoreConfirm = async () => {
@@ -239,7 +248,7 @@ const JobLevels = () => {
         selectedJoblevel.deleted_at
           ? "Job level restored successfully!"
           : "Job level archived successfully!",
-        { variant: "success", autoHideDuration: 2000 }
+        { variant: "success", autoHideDuration: 2000 },
       );
       refetch();
     } catch (error) {
@@ -265,7 +274,7 @@ const JobLevels = () => {
       setModalOpen(true);
       handleMenuClose(joblevel.id);
     },
-    [handleMenuClose]
+    [handleMenuClose],
   );
 
   const handlePageChange = useCallback((event, newPage) => {
@@ -289,7 +298,7 @@ const JobLevels = () => {
           color: isActive ? "#2e7d32" : "#d32f2f",
           border: `1px solid ${isActive ? "#4caf50" : "#d32f2f"}`,
           fontWeight: 600,
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           height: "24px",
           borderRadius: "12px",
           "& .MuiChip-label": {
@@ -332,17 +341,17 @@ const JobLevels = () => {
                   sx={{
                     width: "36px",
                     height: "36px",
-                    backgroundColor: "rgb(33, 61, 112)",
+                    backgroundColor: "var(--palette-primary)",
                     color: "white",
                     borderRadius: "8px",
                     "&:hover": {
-                      backgroundColor: "rgb(25, 45, 84)",
+                      backgroundColor: "var(--palette-primary-dark)",
                     },
                     "&:disabled": {
-                      backgroundColor: "#ccc",
+                      backgroundColor: "var(--bg-subtle)",
                     },
                   }}>
-                  <AddIcon sx={{ fontSize: "18px" }} />
+                  <AddIcon sx={{ fontSize: "1.125rem" }} />
                 </IconButton>
               ) : (
                 <Button
@@ -351,9 +360,9 @@ const JobLevels = () => {
                   startIcon={<AddIcon />}
                   sx={{
                     ...styles.createButton,
-                    backgroundColor: "rgb(33, 61, 112)",
+                    backgroundColor: "var(--palette-primary)",
                     "&:hover": {
-                      backgroundColor: "rgb(25, 45, 84)",
+                      backgroundColor: "var(--palette-primary-dark)",
                     },
                   }}>
                   CREATE
@@ -375,7 +384,7 @@ const JobLevels = () => {
           <TableContainer
             sx={{
               ...styles.tableContainerStyles,
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
             }}>
             <Table stickyHeader>
               <TableHead>
@@ -415,6 +424,13 @@ const JobLevels = () => {
                         }}>
                         PAY FREQUENCY
                       </TableCell>
+                      <TableCell
+                        sx={{
+                          ...styles.columnStyles.formName,
+                          borderBottom: "none",
+                        }}>
+                        JOB RATE
+                      </TableCell>
                     </>
                   )}
                   {!isMobile && (
@@ -453,6 +469,9 @@ const JobLevels = () => {
                         </TableCell>
                         {!isMobile && (
                           <>
+                            <TableCell>
+                              <Skeleton animation="wave" height={30} />
+                            </TableCell>
                             <TableCell>
                               <Skeleton animation="wave" height={30} />
                             </TableCell>
@@ -544,6 +563,15 @@ const JobLevels = () => {
                               placement="top">
                               <span style={styles.cellContentStyles}>
                                 {joblevel.pay_frequency || "-"}
+                              </span>
+                            </Tooltip>
+                          </TableCell>
+                          <TableCell sx={styles.formNameCell}>
+                            <Tooltip
+                              title={formatJobRate(joblevel.job_rate)}
+                              placement="top">
+                              <span style={styles.cellContentStyles}>
+                                {formatJobRate(joblevel.job_rate)}
                               </span>
                             </Tooltip>
                           </TableCell>
@@ -646,7 +674,7 @@ const JobLevels = () => {
             justifyContent="center"
             alignItems="center"
             mb={1}>
-            <HelpIcon sx={{ fontSize: 60, color: "#55b8ff" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#55b8ff" }} />
           </Box>
           <Typography
             variant="h6"

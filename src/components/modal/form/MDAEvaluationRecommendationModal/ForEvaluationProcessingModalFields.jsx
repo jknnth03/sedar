@@ -214,7 +214,7 @@ const ForEvaluationProcessingModalFields = ({
       value={rating_id ?? ""}
       onChange={(e) => onChange(e.target.value)}
       disabled={isReadOnly}
-      sx={{ width: "220px", bgcolor: "white" }}>
+      sx={{ width: "220px", bgcolor: "var(--bg-paper)" }}>
       {ratingScale.map((rs) => (
         <MenuItem key={rs.id} value={rs.id}>
           {rs.label}
@@ -240,7 +240,7 @@ const ForEvaluationProcessingModalFields = ({
                 label="Employee Name"
                 value={submissionData?.submittable?.employee?.full_name || ""}
                 disabled
-                sx={{ bgcolor: "white", width: "348px" }}
+                sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
               />
             </Grid>
 
@@ -249,7 +249,7 @@ const ForEvaluationProcessingModalFields = ({
                 label="ID Number"
                 value={submissionData?.submittable?.employee?.code || ""}
                 disabled
-                sx={{ bgcolor: "white", width: "348px" }}
+                sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
               />
             </Grid>
 
@@ -261,7 +261,7 @@ const ForEvaluationProcessingModalFields = ({
                     ?.title?.name || ""
                 }
                 disabled
-                sx={{ bgcolor: "white", width: "348px" }}
+                sx={{ bgcolor: "var(--bg-paper)", width: "348px" }}
               />
             </Grid>
 
@@ -288,7 +288,7 @@ const ForEvaluationProcessingModalFields = ({
                       textField: {
                         error: !!errors.probation_start_date,
                         helperText: errors.probation_start_date?.message,
-                        sx: { bgcolor: "white", width: "348px" },
+                        sx: { bgcolor: "var(--bg-paper)", width: "348px" },
                       },
                     }}
                   />
@@ -317,7 +317,7 @@ const ForEvaluationProcessingModalFields = ({
                       textField: {
                         error: !!errors.probation_end_date,
                         helperText: errors.probation_end_date?.message,
-                        sx: { bgcolor: "white", width: "348px" },
+                        sx: { bgcolor: "var(--bg-paper)", width: "348px" },
                       },
                     }}
                   />
@@ -365,13 +365,13 @@ const ForEvaluationProcessingModalFields = ({
                 <col style={{ width: "420px" }} />
               </colgroup>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                   <TableCell
                     colSpan={2}
                     sx={{
                       fontWeight: 700,
                       textAlign: "center",
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     PERFORMANCE METRICS
                   </TableCell>
@@ -393,7 +393,7 @@ const ForEvaluationProcessingModalFields = ({
                     sx={{
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Key Performance Indicators
                   </TableCell>
@@ -402,7 +402,7 @@ const ForEvaluationProcessingModalFields = ({
                       textAlign: "center",
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Target
                   </TableCell>
@@ -411,7 +411,7 @@ const ForEvaluationProcessingModalFields = ({
                       textAlign: "center",
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Actual
                     {!isReadOnly && (
@@ -446,7 +446,7 @@ const ForEvaluationProcessingModalFields = ({
                       sx={{
                         p: 2,
                         verticalAlign: "top",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <Typography
                         variant="body2"
@@ -464,7 +464,7 @@ const ForEvaluationProcessingModalFields = ({
                         p: 2,
                         verticalAlign: "top",
                         textAlign: "center",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <TextField
                         size="small"
@@ -484,7 +484,7 @@ const ForEvaluationProcessingModalFields = ({
                         p: 2,
                         verticalAlign: "top",
                         textAlign: "center",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <TextField
                         size="small"
@@ -529,7 +529,7 @@ const ForEvaluationProcessingModalFields = ({
                                 : "#fffef7",
                             "& fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                     kpi.actual_performance !== undefined &&
                                     kpi.actual_performance !== ""
@@ -539,7 +539,7 @@ const ForEvaluationProcessingModalFields = ({
                             },
                             "&:hover fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                     kpi.actual_performance !== undefined &&
                                     kpi.actual_performance !== ""
@@ -548,7 +548,7 @@ const ForEvaluationProcessingModalFields = ({
                             },
                             "&.Mui-focused fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                     kpi.actual_performance !== undefined &&
                                     kpi.actual_performance !== ""
@@ -576,15 +576,15 @@ const ForEvaluationProcessingModalFields = ({
                         sx={{
                           width: "100%",
                           "& .MuiOutlinedInput-root": {
-                            backgroundColor: "white",
+                            backgroundColor: "var(--bg-paper)",
                             "& fieldset": {
-                              borderColor: "#e0e0e0",
+                              borderColor: "var(--border-color)",
                             },
                             "&:hover fieldset": {
-                              borderColor: isReadOnly ? "#e0e0e0" : "#bdbdbd",
+                              borderColor: isReadOnly ? "var(--border-color)" : "var(--border-color)",
                             },
                             "&.Mui-focused fieldset": {
-                              borderColor: isReadOnly ? "#e0e0e0" : "#1976d2",
+                              borderColor: isReadOnly ? "var(--border-color)" : "#1976d2",
                             },
                           },
                         }}
@@ -642,7 +642,7 @@ const ForEvaluationProcessingModalFields = ({
                 <col style={{ width: "300px" }} />
               </colgroup>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                   <TableCell sx={{ fontWeight: 600, p: 2 }}>
                     Competency
                   </TableCell>
@@ -701,7 +701,7 @@ const ForEvaluationProcessingModalFields = ({
                                 placeholder={isReadOnly ? "-" : "Comments"}
                                 multiline
                                 maxRows={2}
-                                sx={{ width: "100%", bgcolor: "white" }}
+                                sx={{ width: "100%", bgcolor: "var(--bg-paper)" }}
                                 disabled={isReadOnly}
                               />
                             )}
@@ -741,7 +741,7 @@ const ForEvaluationProcessingModalFields = ({
                                   placeholder={isReadOnly ? "-" : "Comments"}
                                   multiline
                                   maxRows={2}
-                                  sx={{ width: "100%", bgcolor: "white" }}
+                                  sx={{ width: "100%", bgcolor: "var(--bg-paper)" }}
                                   disabled={isReadOnly}
                                 />
                               )}
@@ -795,7 +795,7 @@ const ForEvaluationProcessingModalFields = ({
                 <col style={{ width: "240px" }} />
               </colgroup>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                   <TableCell sx={{ fontWeight: 600, p: 2 }}>
                     Competency
                   </TableCell>
@@ -831,7 +831,7 @@ const ForEvaluationProcessingModalFields = ({
                         }
                         multiline
                         maxRows={2}
-                        sx={{ width: "100%", bgcolor: "white" }}
+                        sx={{ width: "100%", bgcolor: "var(--bg-paper)" }}
                         disabled={isReadOnly}
                       />
                     </TableCell>
@@ -859,7 +859,7 @@ const ForEvaluationProcessingModalFields = ({
                         slotProps={{
                           textField: {
                             size: "small",
-                            sx: { bgcolor: "white", width: "160px" },
+                            sx: { bgcolor: "var(--bg-paper)", width: "160px" },
                           },
                         }}
                       />
@@ -876,7 +876,7 @@ const ForEvaluationProcessingModalFields = ({
                           )
                         }
                         placeholder={isReadOnly ? "-" : "Person Responsible"}
-                        sx={{ width: "100%", bgcolor: "white" }}
+                        sx={{ width: "100%", bgcolor: "var(--bg-paper)" }}
                         disabled={isReadOnly}
                       />
                     </TableCell>
@@ -899,7 +899,7 @@ const ForEvaluationProcessingModalFields = ({
                         slotProps={{
                           textField: {
                             size: "small",
-                            sx: { bgcolor: "white", width: "160px" },
+                            sx: { bgcolor: "var(--bg-paper)", width: "160px" },
                           },
                         }}
                       />

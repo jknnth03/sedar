@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Table,
   TableBody,
@@ -11,7 +11,6 @@ import {
   MenuItem,
   Skeleton,
   useTheme,
-  Chip,
   Box,
   Checkbox,
   Tooltip,
@@ -24,46 +23,22 @@ import ShareLocationIcon from "@mui/icons-material/ShareLocation";
 import HomeRepairServiceIcon from "@mui/icons-material/HomeRepairService";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import NoDataFound from "../../../pages/NoDataFound";
+import HeadcountPill from "./HeadcountPill";
+import JobRateToggle, { HIDDEN_JOB_RATE } from "./JobRateToggle";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 
-// Color for the COA / Tools icon buttons
 const ICON_BLUE = "rgb(33, 61, 112)";
 
-// Headcount cell width = width ng "HEADCOUNT" header text, para naka-center ang chip sa ilalim niya
 const HEADCOUNT_CELL_WIDTH = 110;
 
-// Headcount chip colors
-const HEADCOUNT_CHIP_COLORS = {
-  ok: { backgroundColor: "#e8f5e8", color: "#2e7d32", border: "none" },
-  full: { backgroundColor: "#fdf3d8", color: "#8a6100", border: "none" },
-  over: { backgroundColor: "#fdecec", color: "#d32f2f", border: "none" },
-  noLimit: {
-    backgroundColor: "transparent",
-    color: "text.secondary",
-    border: "1px solid #cfd4dc",
-  },
-};
-
-// headcount_summary.status (from the API) -> chip color variant
-const HEADCOUNT_OVER_STATUSES = [
-  "OVER",
-  "OVERFILLED",
-  "OVER_BUDGET",
-  "EXCEEDED",
-];
-const HEADCOUNT_NO_LIMIT_STATUSES = ["NO_LIMIT", "UNLIMITED"];
-
-const getHeadcountVariant = (status, hasBudget, filled, budget) => {
-  if (status === "FULL") return "full";
-  if (HEADCOUNT_OVER_STATUSES.includes(status)) return "over";
-  if (HEADCOUNT_NO_LIMIT_STATUSES.includes(status)) return "noLimit";
-  if (status) return "ok";
-
-  // walang status sa response: kwentahin natin
-  if (!hasBudget) return "noLimit";
-  if (filled > Number(budget)) return "over";
-  if (filled === Number(budget)) return "full";
-  return "ok";
+const formatJobRate = (value) => {
+  if (value === null || value === undefined || value === "") return "—";
+  const num = Number(value);
+  if (Number.isNaN(num)) return "—";
+  return num.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 };
 
 const PositionsTable = ({
@@ -89,8 +64,8 @@ const PositionsTable = ({
   showSelection = true,
 }) => {
   const theme = useTheme();
+  const [showJobRate, setShowJobRate] = useState(false);
 
-  // Only these columns stay bold; lahat ng iba normal weight
   const BOLD_COLUMNS = ["name", "superior"];
   const getCellTextStyle = (columnId) =>
     BOLD_COLUMNS.includes(columnId)
@@ -103,6 +78,7 @@ const PositionsTable = ({
     "charging",
     "superior",
     "pay_frequency",
+    "job_rate",
     "schedule",
     "team",
     "attachments",
@@ -127,6 +103,12 @@ const PositionsTable = ({
     { id: "id", label: "ID", align: "left", width: styles.columnStyles.id },
     { id: "code", label: "CODE", width: styles.columnStyles.formName },
     { id: "name", label: "NAME", width: styles.columnStyles.formName },
+    {
+      id: "headcount",
+      label: "HEADCOUNT",
+      width: styles.columnStyles.formName,
+      hideOnMobile: true,
+    },
     { id: "charging", label: "CHARGING", width: styles.columnStyles.formName },
     {
       id: "coa",
@@ -142,14 +124,14 @@ const PositionsTable = ({
     },
     { id: "superior", label: "SUPERIOR", width: styles.columnStyles.formName },
     {
-      id: "headcount",
-      label: "HEADCOUNT",
+      id: "pay_frequency",
+      label: "PAY FREQUENCY",
       width: styles.columnStyles.formName,
       hideOnMobile: true,
     },
     {
-      id: "pay_frequency",
-      label: "PAY FREQUENCY",
+      id: "job_rate",
+      label: "JOB RATE",
       width: styles.columnStyles.formName,
       hideOnMobile: true,
     },
@@ -185,7 +167,6 @@ const PositionsTable = ({
     },
   ];
 
-  // Checkbox column only shows on the active tab
   const columns = showSelection
     ? allColumns
     : allColumns.filter((col) => !col.selectionOnly);
@@ -194,13 +175,11 @@ const PositionsTable = ({
     ? columns.filter((col) => !col.hideOnMobile)
     : columns;
 
-  // Header checkbox state (current page only)
   const selectedOnPage = positionList.filter((p) => selectedRows[p.id]).length;
   const allSelected =
     positionList.length > 0 && selectedOnPage === positionList.length;
   const someSelected = selectedOnPage > 0 && !allSelected;
 
-  // Wrapper para naka-center ang headcount content sa ilalim ng header text
   const wrapHeadcount = (content) => (
     <Box
       sx={{
@@ -211,64 +190,6 @@ const PositionsTable = ({
       {content}
     </Box>
   );
-
-  // Headcount chip: text from headcount_summary.label, color from headcount_summary.status
-  const renderHeadcount = (position, textStyle) => {
-    const summary = position.headcount_summary;
-    const budget = summary?.budget ?? position.headcount;
-    const hasBudget =
-      budget !== null &&
-      budget !== undefined &&
-      budget !== "" &&
-      Number(budget) > 0;
-
-    // walang headcount_summary sa response: budget number lang ang ipapakita
-    if (!summary) {
-      return wrapHeadcount(
-        hasBudget ? <span style={textStyle}>{budget}</span> : "—",
-      );
-    }
-
-    const filled = Number(summary.filled ?? 0);
-    const incoming = Number(summary.incoming ?? 0);
-    const status = String(summary.status || "").toUpperCase();
-
-    // label galing sa API; fallback lang kung wala
-    const label =
-      summary.label ||
-      (hasBudget ? `${filled} / ${budget}` : `${filled} · no limit`);
-
-    const variant = getHeadcountVariant(status, hasBudget, filled, budget);
-    const colors = HEADCOUNT_CHIP_COLORS[variant];
-
-    const tooltipText = [
-      `Budget: ${hasBudget ? budget : "no limit"}`,
-      `Filled: ${filled}`,
-      `Incoming: ${incoming}`,
-      hasBudget && summary.available !== undefined && summary.available !== null
-        ? `Available: ${summary.available}`
-        : null,
-    ]
-      .filter(Boolean)
-      .join(" · ");
-
-    return wrapHeadcount(
-      <Tooltip title={tooltipText} arrow placement="top">
-        <Chip
-          label={label}
-          size="small"
-          sx={{
-            ...colors,
-            fontWeight: 700,
-            fontSize: "11px",
-            height: "22px",
-            borderRadius: "11px",
-            "& .MuiChip-label": { padding: "0 8px" },
-          }}
-        />
-      </Tooltip>,
-    );
-  };
 
   const renderCell = (column, position) => {
     const textStyle = getCellTextStyle(column.id);
@@ -312,7 +233,7 @@ const PositionsTable = ({
                 handleOpenCoaDialog(position);
               }}
               size="small"
-              sx={{ color: ICON_BLUE }}>
+              sx={{ color: "var(--accent-on-bg)" }}>
               <ShareLocationIcon />
             </IconButton>
           </Tooltip>
@@ -336,10 +257,23 @@ const PositionsTable = ({
         return <span style={textStyle}>{superiorValue}</span>;
 
       case "headcount":
-        return renderHeadcount(position, textStyle);
+        return wrapHeadcount(<HeadcountPill position={position} />);
 
       case "pay_frequency":
-        return <span style={textStyle}>{position.pay_frequency || "—"}</span>;
+        return (
+          <span style={textStyle}>
+            {position.job_level?.pay_frequency || "—"}
+          </span>
+        );
+
+      case "job_rate":
+        return (
+          <span style={textStyle}>
+            {showJobRate
+              ? formatJobRate(position.job_level?.job_rate)
+              : HIDDEN_JOB_RATE}
+          </span>
+        );
 
       case "schedule":
         const scheduleValue =
@@ -357,7 +291,7 @@ const PositionsTable = ({
                 handleOpenToolsDialog(position);
               }}
               size="small"
-              sx={{ color: ICON_BLUE }}>
+              sx={{ color: "var(--accent-on-bg)" }}>
               <HomeRepairServiceIcon />
             </IconButton>
           </Tooltip>
@@ -376,12 +310,12 @@ const PositionsTable = ({
               alignItems: "center",
               gap: 0.5,
               cursor: "pointer",
-              color: "rgb(33, 61, 112)",
+              color: "var(--accent-on-bg)",
               "&:hover": {
                 textDecoration: "underline",
               },
             }}>
-            <AttachFileIcon sx={{ fontSize: 18 }} />
+            <AttachFileIcon sx={{ fontSize: "1.125rem" }} />
             <span style={textStyle}>{fileName}</span>
           </Box>
         ) : (
@@ -436,7 +370,7 @@ const PositionsTable = ({
     <TableContainer
       sx={{
         ...styles.tableContainerStyles,
-        backgroundColor: "white",
+        backgroundColor: "var(--bg-paper)",
       }}>
       <Table stickyHeader sx={{ minWidth: isMobile ? 800 : 1500 }}>
         <TableHead>
@@ -457,6 +391,14 @@ const PositionsTable = ({
                     disabled={isLoadingState || positionList.length === 0}
                     onChange={(e) => handleToggleAll(e.target.checked)}
                   />
+                ) : column.id === "job_rate" ? (
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                    {column.label}
+                    <JobRateToggle
+                      visible={showJobRate}
+                      onToggle={() => setShowJobRate((prev) => !prev)}
+                    />
+                  </Box>
                 ) : (
                   column.label
                 )}

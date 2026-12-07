@@ -230,7 +230,7 @@ const ForMDAProcessingModal = ({
                       }
                       disabled
                       fullWidth
-                      sx={{ bgcolor: "white", mb: 2 }}
+                      sx={{ bgcolor: "var(--bg-paper)", mb: 2 }}
                     />
 
                     <Box
@@ -255,7 +255,7 @@ const ForMDAProcessingModal = ({
                           }
                           disabled
                           fullWidth
-                          sx={{ bgcolor: "white" }}
+                          sx={{ bgcolor: "var(--bg-paper)" }}
                         />
 
                         <TextField
@@ -266,7 +266,7 @@ const ForMDAProcessingModal = ({
                           }
                           disabled
                           fullWidth
-                          sx={{ bgcolor: "white", mt: 2 }}
+                          sx={{ bgcolor: "var(--bg-paper)", mt: 2 }}
                         />
 
                         <TextField
@@ -280,7 +280,7 @@ const ForMDAProcessingModal = ({
                           }
                           disabled
                           fullWidth
-                          sx={{ bgcolor: "white", mt: 2 }}
+                          sx={{ bgcolor: "var(--bg-paper)", mt: 2 }}
                         />
                       </Box>
 
@@ -295,7 +295,7 @@ const ForMDAProcessingModal = ({
                           }
                           disabled
                           fullWidth
-                          sx={{ bgcolor: "white" }}
+                          sx={{ bgcolor: "var(--bg-paper)" }}
                         />
 
                         <TextField
@@ -306,7 +306,7 @@ const ForMDAProcessingModal = ({
                           }
                           disabled
                           fullWidth
-                          sx={{ bgcolor: "white", mt: 2 }}
+                          sx={{ bgcolor: "var(--bg-paper)", mt: 2 }}
                         />
 
                         <TextField
@@ -320,7 +320,7 @@ const ForMDAProcessingModal = ({
                           }
                           disabled
                           fullWidth
-                          sx={{ bgcolor: "white", mt: 2 }}
+                          sx={{ bgcolor: "var(--bg-paper)", mt: 2 }}
                         />
                       </Box>
                     </Box>
@@ -342,7 +342,7 @@ const ForMDAProcessingModal = ({
                       }}>
                       <Table>
                         <TableHead>
-                          <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                          <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                             <TableCell
                               sx={{
                                 fontWeight: 700,
@@ -369,7 +369,7 @@ const ForMDAProcessingModal = ({
                           </TableRow>
                           <TableRow>
                             <TableCell
-                              sx={{ borderRight: "1px solid #e0e0e0" }}>
+                              sx={{ borderRight: "1px solid var(--border-color)" }}>
                               <Box sx={{ display: "flex", gap: 1 }}>
                                 <Box sx={{ flex: 1, fontWeight: 600 }}>
                                   Key Performance Indicators
@@ -385,7 +385,7 @@ const ForMDAProcessingModal = ({
                               </Box>
                             </TableCell>
                             <TableCell
-                              sx={{ borderRight: "1px solid #e0e0e0" }}>
+                              sx={{ borderRight: "1px solid var(--border-color)" }}>
                               <Box sx={{ display: "flex", gap: 1 }}>
                                 <Box
                                   sx={{
@@ -413,7 +413,7 @@ const ForMDAProcessingModal = ({
                               <TableRow key={objective.id}>
                                 <TableCell
                                   sx={{
-                                    borderRight: "1px solid #e0e0e0",
+                                    borderRight: "1px solid var(--border-color)",
                                   }}>
                                   <Box sx={{ display: "flex", gap: 1 }}>
                                     <Box sx={{ flex: 1 }}>
@@ -449,7 +449,7 @@ const ForMDAProcessingModal = ({
                                 </TableCell>
                                 <TableCell
                                   sx={{
-                                    borderRight: "1px solid #e0e0e0",
+                                    borderRight: "1px solid var(--border-color)",
                                   }}>
                                   <Box sx={{ display: "flex", gap: 1 }}>
                                     <Box sx={{ flex: 1, textAlign: "center" }}>

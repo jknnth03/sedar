@@ -23,11 +23,11 @@ const navigationButtonStyles = {
     opacity: 0.3,
   },
   "& .MuiSvgIcon-root": {
-    fontSize: 32,
-    color: "rgb(33, 61, 112) !important",
+    fontSize: "2rem",
+    color: "var(--accent-on-bg) !important",
   },
   "&:disabled .MuiSvgIcon-root": {
-    color: "rgb(33, 61, 112) !important",
+    color: "var(--accent-on-bg) !important",
     opacity: 0.3,
   },
 };
@@ -50,42 +50,12 @@ const EmployeeWizardActions = ({
 }) => {
   return (
     <DialogActions className="employee-wizard-actions">
-      {isEditMode && (
-        <Button
-          variant="contained"
-          onClick={handleUpdateAtStep}
-          disabled={isSubmitting}
-          startIcon={<EditIcon />}
-          sx={{
-            backgroundColor: "#2e7d32",
-            color: "#fff !important",
-            fontWeight: "bold",
-            minWidth: 120,
-            "& .MuiButton-startIcon": { color: "#fff !important" },
-            "&:hover": {
-              backgroundColor: "#1b5e20",
-              color: "#fff !important",
-              "& .MuiButton-startIcon": { color: "#fff !important" },
-            },
-            "&:disabled": {
-              backgroundColor: "rgba(0, 0, 0, 0.12) !important",
-              color: "rgba(0, 0, 0, 0.26) !important",
-              opacity: 1,
-              "& .MuiButton-startIcon": {
-                color: "rgba(0, 0, 0, 0.26) !important",
-              },
-            },
-          }}
-          className="employee-wizard-button employee-wizard-button--update">
-          {isSubmitting ? "Updating..." : "UPDATE"}
-        </Button>
-      )}
       <Box
         className="employee-wizard-actions__right-section"
         sx={{
           width: "100%",
           display: "flex",
-          justifyContent: isEditMode ? "flex-end" : "space-between",
+          justifyContent: "space-between",
           alignItems: "center",
           gap: 1,
         }}>
@@ -114,14 +84,44 @@ const EmployeeWizardActions = ({
               sx={navigationButtonStyles}>
               <ArrowCircleLeftIcon />
             </Button>
-            {!isLastStep && (
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              {!isLastStep && (
+                <Button
+                  onClick={handleNext}
+                  disabled={isSubmitting}
+                  sx={navigationButtonStyles}>
+                  <ArrowCircleRightIcon />
+                </Button>
+              )}
               <Button
-                onClick={handleNext}
+                variant="contained"
+                onClick={handleUpdateAtStep}
                 disabled={isSubmitting}
-                sx={navigationButtonStyles}>
-                <ArrowCircleRightIcon />
+                startIcon={<EditIcon />}
+                sx={{
+                  backgroundColor: "#2e7d32",
+                  color: "#fff !important",
+                  fontWeight: "bold",
+                  minWidth: 120,
+                  "& .MuiButton-startIcon": { color: "#fff !important" },
+                  "&:hover": {
+                    backgroundColor: "#1b5e20",
+                    color: "#fff !important",
+                    "& .MuiButton-startIcon": { color: "#fff !important" },
+                  },
+                  "&:disabled": {
+                    backgroundColor: "rgba(0, 0, 0, 0.12) !important",
+                    color: "rgba(0, 0, 0, 0.26) !important",
+                    opacity: 1,
+                    "& .MuiButton-startIcon": {
+                      color: "rgba(0, 0, 0, 0.26) !important",
+                    },
+                  },
+                }}
+                className="employee-wizard-button employee-wizard-button--update">
+                {isSubmitting ? "Updating..." : "UPDATE"}
               </Button>
-            )}
+            </Box>
           </>
         ) : !isLastStep ? (
           <>

@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "../src/App";
+import { ThemeProvider } from "./styles/Themecontext";
+import MuiTheme from "./styles/MuiTheme";
 
 const rootElement = document.getElementById("root");
 
@@ -12,6 +14,10 @@ const root = createRoot(rootElement);
 
 root.render(
   <StrictMode>
-    <App />
+    <ThemeProvider>
+      <MuiTheme>
+        <App />
+      </MuiTheme>
+    </ThemeProvider>
   </StrictMode>,
 );

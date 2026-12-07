@@ -50,6 +50,13 @@ const catTwoTemplateApi = sedarApi
         }),
         invalidatesTags: ["catTwoTemplate"],
       }),
+      archiveCatTwoTemplate: build.mutation({
+        query: (id) => ({
+          url: `assessment-templates/${id}`,
+          method: "DELETE",
+        }),
+        invalidatesTags: ["catTwoTemplate"],
+      }),
     }),
   });
 
@@ -58,6 +65,7 @@ export const {
   useGetCatTwoTemplateByIdQuery,
   useCreateCatTwoTemplateMutation,
   useUpdateCatTwoTemplateMutation,
+  useArchiveCatTwoTemplateMutation,
 } = catTwoTemplateApi;
 
 export default catTwoTemplateApi;

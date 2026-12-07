@@ -243,8 +243,8 @@ const DaFormReceivingModal = ({
     textTransform: "uppercase",
     letterSpacing: "0.5px",
     backgroundColor: isProcessing
-      ? "rgba(33, 61, 112, 0.3)"
-      : "rgb(33, 61, 112)",
+      ? "color-mix(in srgb, var(--palette-primary) 30%, transparent)"
+      : "var(--palette-primary)",
     color: "white",
     borderRadius: "8px",
     padding: "12px 20px",
@@ -252,11 +252,11 @@ const DaFormReceivingModal = ({
     boxShadow: isProcessing ? "none" : "0 2px 4px rgba(0,0,0,0.1)",
     "&:hover": {
       backgroundColor: isProcessing
-        ? "rgba(33, 61, 112, 0.3)"
-        : "rgb(25, 45, 84)",
+        ? "color-mix(in srgb, var(--palette-primary) 30%, transparent)"
+        : "var(--palette-primary-dark)",
     },
     "&:disabled": {
-      backgroundColor: "rgba(33, 61, 112, 0.3)",
+      backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
       color: "rgba(255, 255, 255, 0.5)",
     },
   };

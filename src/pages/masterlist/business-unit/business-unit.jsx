@@ -21,6 +21,7 @@ import "../../GeneralStyle.scss";
 import useDebounce from "../../../hooks/useDebounce";
 import { CONSTANT } from "../../../config";
 
+import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
 const BusinessUnit = () => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -117,14 +118,7 @@ const BusinessUnit = () => {
             </TableHead>
             <TableBody>
               {ymirFetching || backendFetching || isSearching ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={3}
-                    className="table-cell"
-                    style={{ textAlign: "center" }}>
-                    <CircularProgress size={24} />
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={3} />
               ) : businessUnits.length > 0 ? (
                 businessUnits.map((businessUnit) => (
                   <TableRow key={businessUnit.id}>

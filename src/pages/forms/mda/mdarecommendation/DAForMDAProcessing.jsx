@@ -317,7 +317,7 @@ const DAForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <DAForMDAProcessingTable
           submissionsList={filteredSubmissions}

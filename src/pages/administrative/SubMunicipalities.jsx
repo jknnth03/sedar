@@ -14,6 +14,7 @@ import {
   FormControlLabel,
   Fade,
   Tooltip,
+  IconButton,
   useMediaQuery,
   useTheme,
   Skeleton,
@@ -72,16 +73,16 @@ const CustomSearchBar = ({
           paddingLeft: "8px",
           paddingRight: "12px",
           height: "36px",
-          backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+          backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
           transition: "all 0.2s ease-in-out",
           "&:hover": {
             backgroundColor: showArchived
               ? "rgba(211, 47, 47, 0.08)"
-              : "#f5f5f5",
-            borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+              : "var(--bg-subtle)",
+            borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
           },
           "& .MuiFormControlLabel-label": {
-            fontSize: "12px",
+            fontSize: "0.75rem",
             fontWeight: 600,
             color: labelColor,
             letterSpacing: "0.5px",
@@ -93,7 +94,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search sub municipalities..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -235,10 +235,10 @@ const SubMunicipalities = () => {
                       backgroundColor: "#45a049",
                     },
                     "&:disabled": {
-                      backgroundColor: "#ccc",
+                      backgroundColor: "var(--bg-subtle)",
                     },
                   }}>
-                  <SyncIcon sx={{ fontSize: "18px" }} />
+                  <SyncIcon sx={{ fontSize: "1.125rem" }} />
                 </IconButton>
               ) : (
                 <Button
@@ -272,7 +272,7 @@ const SubMunicipalities = () => {
           <TableContainer
             sx={{
               ...styles.tableContainerStyles,
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
               "& .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-root":
                 {
                   borderBottom: "none",

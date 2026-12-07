@@ -350,7 +350,7 @@ const LoginPage = () => {
                 marginBottom: "24px",
                 "& .MuiOutlinedInput-root": {
                   borderRadius: "12px",
-                  backgroundColor: "#f8f9fa",
+                  backgroundColor: "var(--bg-subtle)",
                   boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
                   "& fieldset": {
                     borderColor: "#c6c6c6",
@@ -382,7 +382,7 @@ const LoginPage = () => {
                 marginBottom: "32px",
                 "& .MuiOutlinedInput-root": {
                   borderRadius: "12px",
-                  backgroundColor: "#f8f9fa",
+                  backgroundColor: "var(--bg-subtle)",
                   boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
                   "& fieldset": {
                     borderColor: "#c6c6c6",
@@ -426,10 +426,10 @@ const LoginPage = () => {
                 variant="contained"
                 disabled={isLoggingIn}
                 sx={{
-                  backgroundColor: "#213D70",
+                  backgroundColor: "var(--palette-primary)",
                   borderRadius: "8px",
                   padding: "12px 40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: "600",
                   textTransform: "none",
                   boxShadow: "none",
@@ -441,7 +441,7 @@ const LoginPage = () => {
                     boxShadow: "none",
                   },
                   "&.Mui-disabled": {
-                    backgroundColor: "#213D70",
+                    backgroundColor: "var(--palette-primary)",
                     opacity: 0.7,
                   },
                 }}>
@@ -477,8 +477,8 @@ const LoginPage = () => {
               <Typography
                 variant="body1"
                 sx={{
-                  color: "#213D70",
-                  fontSize: "16px",
+                  color: "var(--accent-on-bg)",
+                  fontSize: "1rem",
                   fontWeight: "600",
                   lineHeight: 1.2,
                 }}>
@@ -488,7 +488,7 @@ const LoginPage = () => {
                 variant="body2"
                 sx={{
                   color: "#6c757d",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   lineHeight: 1.2,
                 }}>
                 All rights reserved Copyrights © 2021

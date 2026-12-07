@@ -190,7 +190,7 @@ const DataChangeForApproval = ({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <DataChangeForapprovalTable
           submissionsList={filteredSubmissions}

@@ -1,6 +1,28 @@
-import React from "react";
-import { Box } from "@mui/material";
+import React, { useEffect, useMemo } from "react";
+import { Avatar, Box, Chip } from "@mui/material";
+import { useWatch } from "react-hook-form";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+
+// One icon + text line; not rendered while it has no value.
+const InfoLine = ({ icon, children, color = "#4b5563" }) =>
+  children ? (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 0.75,
+        mt: 0.5,
+        fontSize: "0.8125rem",
+        lineHeight: 1.4,
+        color: `${color} !important`,
+        "& svg": { fontSize: "1rem", mt: "1px", color: `${color} !important` },
+      }}>
+      {icon}
+      <span style={{ color: "inherit" }}>{children}</span>
+    </Box>
+  ) : null;
 
 const EmployeeHeader = ({
   getValues,
@@ -8,21 +30,35 @@ const EmployeeHeader = ({
   initialData,
   selectedPosition,
 }) => {
+  useWatch(); // keeps the card in step with what is being typed
   const formData = getValues();
 
   const formatAddress = () => {
-    const localAddressSources = [
+    const localAddress = [
       formData?.local_address,
       selectedGeneral?.local_address,
       formData?.address?.local_address,
       selectedGeneral?.address?.local_address,
-    ];
+    ].find((value) => value && value.trim());
 
-    for (const localAddress of localAddressSources) {
-      if (localAddress && localAddress.trim()) {
-        return localAddress;
-      }
+    // What is in the Address step right now.
+    const formParts = [
+      formData?.street,
+      formData?.barangay_id?.name,
+      formData?.city_municipality_id?.name,
+      formData?.province_id?.name,
+      formData?.region_id?.name,
+      formData?.zip_code,
+    ].filter(Boolean);
+
+    // The saved address is used until the form no longer matches it.
+    if (
+      localAddress &&
+      formParts.every((part) => localAddress.includes(String(part)))
+    ) {
+      return localAddress;
     }
+    if (formParts.length > 0) return formParts.join(", ");
 
     const addressSources = [
       formData?.address,
@@ -45,40 +81,30 @@ const EmployeeHeader = ({
       if (parts.length > 0) return parts.join(", ");
     }
 
-    return "N/A";
+    return "";
   };
 
-  const getImageSrc = () => {
-    const imageSources = [
+  // A photo that was just picked comes first, then the saved one.
+  const pickedImage = formData?.image instanceof File ? formData.image : null;
+  const pickedImageUrl = useMemo(
+    () => (pickedImage ? URL.createObjectURL(pickedImage) : null),
+    [pickedImage],
+  );
+  useEffect(
+    () => () => {
+      if (pickedImageUrl) URL.revokeObjectURL(pickedImageUrl);
+    },
+    [pickedImageUrl],
+  );
+  const imageUrl =
+    [
+      pickedImageUrl,
+      formData?.image_data_url,
       formData?.general_info?.image_url,
       selectedGeneral?.general_info?.image_url,
       selectedGeneral?.image_url,
       formData?.image_url,
-      formData?.result?.general_info?.image_url,
-      selectedGeneral?.result?.general_info?.image_url,
-    ];
-
-    for (const imageUrl of imageSources) {
-      if (imageUrl && typeof imageUrl === "string" && imageUrl.trim()) {
-        return imageUrl;
-      }
-    }
-
-    if (formData?.image_data_url && formData.image_data_url.trim()) {
-      return formData.image_data_url;
-    }
-
-    const employeeId = formData?.id || selectedGeneral?.id;
-    if (employeeId) {
-      return `http://10.10.13.9:8001/employees/${employeeId}/image`;
-    }
-
-    if (formData?.image && formData.image instanceof File) {
-      return URL.createObjectURL(formData.image);
-    }
-
-    return null;
-  };
+    ].find((url) => typeof url === "string" && url.trim()) || undefined;
 
   const getFullName = () => {
     if (formData?.full_name) return formData.full_name;
@@ -96,13 +122,15 @@ const EmployeeHeader = ({
           source.last_name,
           source.first_name,
           source.middle_name,
-        ].filter(Boolean);
+        ]
+          .map((part) => part?.trim())
+          .filter(Boolean);
 
         if (parts.length > 0) return parts.join(", ");
       }
     }
 
-    return "N/A";
+    return "";
   };
 
   const getEmployeeCode = () => {
@@ -127,7 +155,7 @@ const EmployeeHeader = ({
       }
     }
 
-    return "N/A";
+    return "";
   };
 
   const getPosition = () => {
@@ -143,10 +171,14 @@ const EmployeeHeader = ({
     ];
 
     for (const position of positionSources) {
-      if (position && position !== "N/A") return position;
+      const name =
+        typeof position === "object"
+          ? position?.title_with_unit || position?.name
+          : position;
+      if (typeof name === "string" && name && name !== "N/A") return name;
     }
 
-    return "N/A";
+    return "";
   };
 
   const getCharging = () => {
@@ -184,10 +216,12 @@ const EmployeeHeader = ({
     ];
 
     for (const charging of chargingSources) {
-      if (charging && charging !== "N/A" && charging !== "") return charging;
+      if (typeof charging === "string" && charging && charging !== "N/A") {
+        return charging;
+      }
     }
 
-    return "N/A";
+    return "";
   };
 
   const getEmploymentType = () => {
@@ -199,7 +233,7 @@ const EmployeeHeader = ({
       if (employment && employment !== "N/A") return employment;
     }
 
-    return "N/A";
+    return "";
   };
 
   const getDevelopmentalAssignment = () => {
@@ -219,249 +253,94 @@ const EmployeeHeader = ({
     return null;
   };
 
-  const imageUrl = getImageSrc();
   const developmentalAssignment = getDevelopmentalAssignment();
+  const fullName = getFullName();
+  const employeeCode = getEmployeeCode();
+  const employmentType = getEmploymentType();
+  const initials = [formData?.first_name, formData?.last_name]
+    .map((name) => name?.trim()?.[0] || "")
+    .join("")
+    .toUpperCase();
+
+  // Nothing typed yet (first step of Create): no card.
+  if (!fullName && !employeeCode) return null;
 
   return (
     <Box
       sx={{
-        bgcolor: "white",
+        display: "flex",
+        alignItems: "center",
+        gap: 2,
+        fontFamily: "Roboto, Helvetica, Arial, sans-serif",
+        bgcolor: "#f8f9fc",
         border: "1px solid #d1d5db",
         borderRadius: "8px",
-        p: 3,
+        px: 2.5,
+        py: 1.5,
         mb: 3,
-        fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
       }}>
-      <Box sx={{ display: "flex", gap: 4 }}>
-        <Box sx={{ flexShrink: 0 }}>
-          {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt="Employee Photo"
-              style={{
-                width: "112px",
-                height: "144px",
-                objectFit: "cover",
-                borderRadius: "4px",
-                border: "1px solid #d1d5db",
-              }}
-              onError={(e) => {
-                e.target.style.display = "none";
-                const placeholder = e.target.nextElementSibling;
-                if (placeholder) {
-                  placeholder.style.display = "flex";
-                }
-              }}
-              onLoad={() => {
-                const placeholder = document.querySelector(
-                  `[data-placeholder-for="${imageUrl}"]`,
-                );
-                if (placeholder) {
-                  placeholder.style.display = "none";
-                }
-              }}
-            />
-          ) : null}
+      <Avatar
+        src={imageUrl}
+        alt={fullName}
+        sx={{
+          width: 64,
+          height: 64,
+          flexShrink: 0,
+          bgcolor: "var(--palette-primary)",
+          color: "#fff !important",
+          fontSize: "1.25rem",
+          fontWeight: 600,
+          "& img": { objectPosition: "top" },
+        }}>
+        {initials || undefined}
+      </Avatar>
+
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "baseline",
+            flexWrap: "wrap",
+            columnGap: 1.5,
+          }}>
           <Box
-            data-placeholder-for={imageUrl}
             sx={{
-              width: "112px",
-              height: "144px",
-              backgroundColor: "#f9fafb",
-              border: "1px solid #d1d5db",
-              borderRadius: "4px",
-              display: imageUrl ? "none" : "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#9ca3af",
-              fontSize: "0.75rem",
-              textAlign: "center",
-              fontWeight: 500,
-              fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+              fontSize: "1rem",
+              fontWeight: 700,
+              color: "var(--accent-on-bg) !important",
             }}>
-            No Photo
-            <br />
-            Available
+            {fullName}
+          </Box>
+          <Box sx={{ fontSize: "0.8125rem", color: "#6b7280 !important" }}>
+            {employeeCode}
           </Box>
         </Box>
-
-        <Box sx={{ flex: 1 }}>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, 1fr)",
-              gap: 3,
-              fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-              mb: 3,
-            }}>
-            <Box>
-              <Box
-                sx={{
-                  fontSize: "0.875rem",
-                  fontWeight: 600,
-                  color: "#111827",
-                  fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  mb: 0.5,
-                }}>
-                {getFullName()}
-              </Box>
-              <Box
-                sx={{
-                  fontSize: "0.75rem",
-                  fontWeight: 400,
-                  color: "#6b7280",
-                  fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                }}>
-                {getEmployeeCode()}
-              </Box>
-            </Box>
-
-            <Box>
-              <Box
-                component="h3"
-                sx={{
-                  fontSize: "0.75rem",
-                  fontWeight: 600,
-                  color: "#6b7280",
-                  textTransform: "uppercase",
-                  mb: 0.5,
-                  m: 0,
-                  fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                }}>
-                CHARGING
-              </Box>
-              <Box
-                sx={{
-                  fontSize: "0.875rem",
-                  fontWeight: 400,
-                  color: "#111827",
-                  fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                }}>
-                {getCharging()}
-              </Box>
-            </Box>
-          </Box>
-
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, 1fr)",
-              gap: 3,
-              fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-              mb: 3,
-            }}>
-            <Box>
-              <Box
-                component="h3"
-                sx={{
-                  fontSize: "0.75rem",
-                  fontWeight: 600,
-                  color: "#6b7280",
-                  textTransform: "uppercase",
-                  mb: 0.5,
-                  m: 0,
-                  fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                }}>
-                POSITION
-              </Box>
-              <Box
-                sx={{
-                  fontSize: "0.875rem",
-                  fontWeight: 400,
-                  color: "#111827",
-                  fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                }}>
-                {getPosition()}
-              </Box>
-            </Box>
-
-            {developmentalAssignment ? (
-              <Box>
-                <Box
-                  sx={{
-                    fontSize: "0.75rem",
-                    fontWeight: 600,
-                    color: "#dc2626!important",
-                    fontFamily:
-                      '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                    textTransform: "uppercase",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 0.5,
-                    mb: 0.5,
-                  }}>
-                  UNDER DA{" "}
-                  <TrendingUpIcon
-                    sx={{ fontSize: "1rem", color: "#dc2626!important" }}
-                  />
-                </Box>
-                <Box
-                  sx={{
-                    fontSize: "0.875rem",
-                    fontWeight: 400,
-                    color: "#dc2626!important",
-                    fontFamily:
-                      '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  }}>
-                  Position: {developmentalAssignment.position_title || "N/A"}
-                </Box>
-              </Box>
-            ) : (
-              <Box>
-                <Box
-                  component="h3"
-                  sx={{
-                    fontSize: "0.75rem",
-                    fontWeight: 600,
-                    color: "#6b7280",
-                    textTransform: "uppercase",
-                    mb: 0.5,
-                    m: 0,
-                    fontFamily:
-                      '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  }}>
-                  EMPLOYMENT TYPE
-                </Box>
-                <Box
-                  sx={{
-                    fontSize: "0.875rem",
-                    fontWeight: 400,
-                    color: "#111827",
-                    fontFamily:
-                      '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  }}>
-                  {getEmploymentType()}
-                </Box>
-              </Box>
-            )}
-          </Box>
-
-          <Box>
-            <Box
-              component="h3"
-              sx={{
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                color: "#6b7280",
-                textTransform: "uppercase",
-                mb: 0.5,
-                m: 0,
-                fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-              }}>
-              FULL ADDRESS
-            </Box>
-            <Box
-              sx={{
-                fontSize: "0.875rem",
-                fontWeight: 400,
-                color: "#111827",
-                fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-              }}>
-              {formatAddress()}
-            </Box>
-          </Box>
-        </Box>
+        <InfoLine icon={<WorkOutlineIcon />}>
+          {[getPosition(), getCharging()].filter(Boolean).join("  ·  ")}
+        </InfoLine>
+        <InfoLine icon={<PlaceOutlinedIcon />}>{formatAddress()}</InfoLine>
+        {developmentalAssignment && (
+          <InfoLine icon={<TrendingUpIcon />} color="#dc2626">
+            {["UNDER DA", developmentalAssignment.position_title]
+              .filter(Boolean)
+              .join("  ·  ")}
+          </InfoLine>
+        )}
       </Box>
+
+      {employmentType && (
+        <Chip
+          label={employmentType}
+          size="small"
+          variant="outlined"
+          sx={{
+            flexShrink: 0,
+            fontWeight: 600,
+            borderColor: "var(--accent-on-bg)",
+            "& .MuiChip-label": { color: "var(--accent-on-bg) !important" },
+          }}
+        />
+      )}
     </Box>
   );
 };

@@ -62,20 +62,20 @@ const CustomSearchBar = ({
             borderRadius: "8px",
             backgroundColor: hasActiveFilters
               ? "rgba(211, 47, 47, 0.04)"
-              : "white",
+              : "var(--bg-paper)",
             color: iconColor,
             position: "relative",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: hasActiveFilters
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
+                : "var(--bg-subtle)",
               borderColor: hasActiveFilters
                 ? "rgba(211, 47, 47, 1)"
-                : "rgb(33, 61, 112)",
+                : "var(--accent-on-bg)",
             },
           }}>
-          <ArchiveIcon sx={{ fontSize: "18px" }} />
+          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
           {hasActiveFilters && (
             <Box
               sx={{
@@ -90,7 +90,7 @@ const CustomSearchBar = ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "10px",
+                fontSize: "0.625rem",
                 fontWeight: 600,
               }}>
               1
@@ -124,18 +124,18 @@ const CustomSearchBar = ({
               height: "36px",
               backgroundColor: hasActiveFilters
                 ? "rgba(211, 47, 47, 0.04)"
-                : "white",
+                : "var(--bg-paper)",
               transition: "all 0.2s ease-in-out",
               "&:hover": {
                 backgroundColor: hasActiveFilters
                   ? "rgba(211, 47, 47, 0.08)"
-                  : "#f5f5f5",
-                borderColor: hasActiveFilters ? "#d32f2f" : "rgb(33, 61, 112)",
+                  : "var(--bg-subtle)",
+                borderColor: hasActiveFilters ? "#d32f2f" : "var(--accent-on-bg)",
               },
               "& .MuiFormControlLabel-label": {
-                fontSize: "12px",
+                fontSize: "0.75rem",
                 fontWeight: 600,
-                color: hasActiveFilters ? "#d32f2f" : "rgb(33, 61, 112)",
+                color: hasActiveFilters ? "#d32f2f" : "var(--accent-on-bg)",
                 letterSpacing: "0.5px",
               },
             }}
@@ -147,15 +147,14 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search Users..."}
         value={searchQuery}
         onChange={handleSearchChange}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
             <SearchIcon
               sx={{
-                color: isLoading ? "#ccc" : "#666",
+                color: isLoading ? "#ccc" : "var(--text-muted)",
                 marginRight: 1,
-                fontSize: "20px",
+                fontSize: "1.25rem",
               }}
             />
           ),
@@ -165,30 +164,30 @@ const CustomSearchBar = ({
           sx: {
             height: "36px",
             width: "320px",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "& .MuiOutlinedInput-root": {
               height: "36px",
               "& fieldset": {
-                borderColor: "#ccc",
+                borderColor: "var(--border-color)",
                 transition: "border-color 0.2s ease-in-out",
               },
               "&:hover fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
                 borderWidth: "2px",
               },
               "&.Mui-disabled": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
             },
           },
         }}
         sx={{
           "& .MuiInputBase-input": {
-            fontSize: "14px",
+            fontSize: "0.875rem",
             "&::placeholder": {
               opacity: 0.7,
             },

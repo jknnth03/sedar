@@ -238,7 +238,7 @@ const MDARecommendationApproved = ({ searchQuery, dateFilters, onCancel }) => {
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <MDARecommendationTable
           submissionsList={filteredSubmissions}

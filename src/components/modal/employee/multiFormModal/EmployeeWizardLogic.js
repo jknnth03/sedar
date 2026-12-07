@@ -5,6 +5,7 @@ import { STEPS } from "./EmployeeWizardHelpers.js";
 export const getFieldStep = (fieldPath) => {
   const stepFieldMap = {
     0: [
+      "e_signature",
       "first_name",
       "last_name",
       "middle_name",
@@ -31,11 +32,12 @@ export const getFieldStep = (fieldPath) => {
     ],
     2: [
       "position_id",
+      "position_title",
       "job_rate",
+      "salary_rate",
       "allowance",
-      "additional_rate",
-      "additional_tools",
-      "additional_rate_remarks",
+      "da_allowance",
+      "da_allowance_remarks",
       "schedule_id",
       "job_level_id",
     ],
@@ -61,12 +63,17 @@ export const getFieldStep = (fieldPath) => {
       "bank_account_number",
     ],
     6: ["email_address", "mobile_number", "contact_remarks"],
+
     7: ["files"],
     8: [],
   };
 
+  const rootField = String(fieldPath || "")
+    .split(".")[0]
+    .split("[")[0];
+
   for (const [step, fields] of Object.entries(stepFieldMap)) {
-    if (fields.some((field) => fieldPath.includes(field))) {
+    if (fields.includes(rootField)) {
       return parseInt(step);
     }
   }
@@ -94,7 +101,7 @@ export const useEmployeeWizardLogic = (
   mode,
   initialStep,
   initialData,
-  open
+  open,
 ) => {
   const [activeStep, setActiveStep] = useState(initialStep);
   const [submissionResult, setSubmissionResult] = useState(null);
@@ -160,7 +167,7 @@ export const useEmploymentTypeHandler = (setValue) => {
             setValue(
               `employment_types.${index}.employment_end_date`,
               endDate.toISOString().split("T")[0],
-              { shouldValidate: false, shouldDirty: true }
+              { shouldValidate: false, shouldDirty: true },
             );
           }
         }
@@ -177,7 +184,7 @@ export const useEmploymentTypeHandler = (setValue) => {
         }
       });
     },
-    [setValue]
+    [setValue],
   );
 };
 
@@ -185,6 +192,7 @@ export const useFormSubmission = ({
   isDisabled,
   isCreateMode,
   currentMode,
+
   initialData,
   onSubmitProp,
   onRefetch,
@@ -277,7 +285,7 @@ export const useFormSubmission = ({
       ([step, fieldErrors]) => {
         const messages = fieldErrors.map(({ message }) => message);
         return `${step}: ${messages.join("; ")}`;
-      }
+      },
     );
 
     return stepErrors.length === 1
@@ -377,8 +385,9 @@ export const useStepNavigation = (
   setActiveStep,
   setSubmissionResult,
   isDisabled,
+
   isViewMode,
-  validateCurrentStep
+  validateCurrentStep,
 ) => {
   const handleNext = async () => {
     if (isViewMode || isDisabled) {
@@ -404,7 +413,7 @@ export const useStepNavigation = (
   };
 
   const handleStepClick = (stepIndex) => {
-    if (isDisabled || !isViewMode || stepIndex === activeStep) return;
+    if (isDisabled || stepIndex === activeStep) return;
     setActiveStep(stepIndex);
     setSubmissionResult(null);
   };

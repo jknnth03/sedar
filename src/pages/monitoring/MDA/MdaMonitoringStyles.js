@@ -12,7 +12,7 @@ export const mdaMonitoringStyles = {
   },
   filterDialogTitleText: {},
   filterIcon: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
   selectAllButton: {},
   filterDialogContent: {
@@ -37,9 +37,9 @@ export const mdaMonitoringStyles = {
   filterButton: {
     width: "36px",
     height: "36px",
-    border: "1px solid #ccc",
+    border: "1px solid var(--border-color)",
     borderRadius: "8px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     position: "relative",
     transition: "all 0.2s ease-in-out",
   },
@@ -53,8 +53,8 @@ export const mdaMonitoringStyles = {
   },
   filterButtonInactive: {
     "&:hover": {
-      backgroundColor: "#f5f5f5",
-      borderColor: "rgb(33, 61, 112)",
+      backgroundColor: "var(--bg-subtle)",
+      borderColor: "var(--accent-on-bg)",
     },
   },
   filterBadge: {
@@ -69,7 +69,7 @@ export const mdaMonitoringStyles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: "10px",
+    fontSize: "0.625rem",
     fontWeight: 600,
   },
   filterCheckboxIcon: {},
@@ -89,23 +89,23 @@ export const mdaMonitoringStyles = {
       borderColor: "rgba(0, 133, 49, 1)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
       color: "rgba(0, 133, 49, 1)",
       letterSpacing: "0.5px",
     },
   },
   filterFormControlLabelInactive: {
-    border: "1px solid #ccc",
-    backgroundColor: "white",
+    border: "1px solid var(--border-color)",
+    backgroundColor: "var(--bg-paper)",
     "&:hover": {
-      backgroundColor: "#f5f5f5",
-      borderColor: "rgb(33, 61, 112)",
+      backgroundColor: "var(--bg-subtle)",
+      borderColor: "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: "rgb(33, 61, 112)",
+      color: "var(--accent-on-bg)",
       letterSpacing: "0.5px",
     },
   },
@@ -117,7 +117,7 @@ export const mdaMonitoringStyles = {
   searchTextField: {
     flex: "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -126,30 +126,30 @@ export const mdaMonitoringStyles = {
   searchTextFieldVerySmall: {
     flex: 1,
     "& .MuiInputBase-input": {
-      fontSize: "13px",
+      fontSize: "0.8125rem",
     },
   },
   searchTextFieldInput: {
     height: "36px",
     width: "320px",
     minWidth: "200px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "& .MuiOutlinedInput-root": {
       height: "36px",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   },
@@ -158,12 +158,12 @@ export const mdaMonitoringStyles = {
     minWidth: "160px",
   },
   searchIcon: {
-    color: "#666",
+    color: "var(--text-muted)",
     marginRight: 1,
-    fontSize: "20px",
+    fontSize: "1.25rem",
   },
   searchIconVerySmall: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
   searchIconDisabled: {
     color: "#ccc",
@@ -171,7 +171,7 @@ export const mdaMonitoringStyles = {
   },
   searchProgress: {
     marginLeft: 1,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
   headerTitleTypography: {
     paddingRight: "14px",

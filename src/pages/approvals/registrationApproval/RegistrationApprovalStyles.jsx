@@ -7,7 +7,7 @@ export const createRegistrationApprovalStyles = (theme) => ({
     display: "flex",
     flexDirection: "column",
     overflow: "hidden",
-    backgroundColor: "#fafafa",
+    backgroundColor: "var(--bg-subtle)",
   },
 
   headerContainer: {
@@ -17,8 +17,8 @@ export const createRegistrationApprovalStyles = (theme) => ({
     flexShrink: 0,
     minHeight: "72px",
     padding: "16px 14px",
-    backgroundColor: "white",
-    borderBottom: "1px solid #e0e0e0",
+    backgroundColor: "var(--bg-paper)",
+    borderBottom: "1px solid var(--border-color)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
   },
 
@@ -41,23 +41,23 @@ export const createRegistrationApprovalStyles = (theme) => ({
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "#f5f5f5",
-      borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "var(--bg-subtle)",
+      borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+      color: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
       letterSpacing: "0.5px",
     },
   }),
 
   searchTextField: (isLoading) => ({
     "& .MuiInputBase-input": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -65,29 +65,29 @@ export const createRegistrationApprovalStyles = (theme) => ({
     "& .MuiOutlinedInput-root": {
       height: "36px",
       width: "320px",
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
       transition: "all 0.2s ease-in-out",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   }),
 
   searchIcon: (isLoading) => ({
-    color: isLoading ? "#ccc" : "#666",
+    color: isLoading ? "#ccc" : "var(--text-muted)",
     marginRight: 1,
-    fontSize: "20px",
+    fontSize: "1.25rem",
   }),
 
   searchProgress: {
@@ -99,21 +99,21 @@ export const createRegistrationApprovalStyles = (theme) => ({
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
   },
 
   tableContainer: {
     flex: 1,
     overflow: "auto",
-    backgroundColor: "#fafafa",
+    backgroundColor: "var(--bg-subtle)",
     "& .MuiTableCell-head": {
-      backgroundColor: "#f8f9fa",
+      backgroundColor: "var(--bg-subtle)",
       fontWeight: 700,
-      fontSize: "18px",
-      color: "rgb(33, 61, 112)",
+      fontSize: "1.125rem",
+      color: "var(--accent-on-bg)",
       textTransform: "uppercase",
       letterSpacing: "0.5px",
-      borderBottom: "2px solid #e0e0e0",
+      borderBottom: "2px solid var(--border-color)",
       position: "sticky",
       top: 0,
       zIndex: 10,
@@ -121,17 +121,17 @@ export const createRegistrationApprovalStyles = (theme) => ({
       padding: "8px 16px",
     },
     "& .MuiTableCell-body": {
-      fontSize: "16px",
-      color: "#333",
-      borderBottom: "1px solid #f0f0f0",
+      fontSize: "1rem",
+      color: "var(--text-primary)",
+      borderBottom: "1px solid var(--border-color)",
       padding: "8px 16px",
       height: "52px",
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
     },
     "& .MuiTableRow-root": {
       transition: "background-color 0.2s ease-in-out",
       "&:hover": {
-        backgroundColor: "#f8f9fa",
+        backgroundColor: "var(--bg-subtle)",
         cursor: "pointer",
         "& .MuiTableCell-root": {
           backgroundColor: "transparent",
@@ -169,12 +169,12 @@ export const createRegistrationApprovalStyles = (theme) => ({
   formTypeCell: {
     width: "150px",
     minWidth: "150px",
-    fontSize: "12px",
-    backgroundColor: "#f8f9fa",
+    fontSize: "0.75rem",
+    backgroundColor: "var(--bg-subtle)",
     borderRadius: "4px",
     padding: "4px 8px",
     margin: "0 4px",
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   statusCell: {
@@ -206,7 +206,7 @@ export const createRegistrationApprovalStyles = (theme) => ({
   },
 
   loadingProgress: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   errorCell: {
@@ -216,8 +216,8 @@ export const createRegistrationApprovalStyles = (theme) => ({
   emptyStateContainer: {
     py: 8,
     borderBottom: "none",
-    color: "#666",
-    fontSize: "16px",
+    color: "var(--text-muted)",
+    fontSize: "1rem",
   },
 
   emptyStateBox: {
@@ -253,7 +253,7 @@ export const createRegistrationApprovalStyles = (theme) => ({
       color: props.color,
       border: `1px solid ${props.borderColor}`,
       fontWeight: 600,
-      fontSize: "11px",
+      fontSize: "0.6875rem",
       height: "24px",
       borderRadius: "12px",
       "& .MuiChip-label": {
@@ -263,23 +263,23 @@ export const createRegistrationApprovalStyles = (theme) => ({
   },
 
   paginationContainer: {
-    borderTop: "1px solid #e0e0e0",
-    backgroundColor: "#f8f9fa",
+    borderTop: "1px solid var(--border-color)",
+    backgroundColor: "var(--bg-subtle)",
     flexShrink: 0,
     "& .MuiTablePagination-root": {
-      color: "#666",
+      color: "var(--text-muted)",
       "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
         {
-          fontSize: "14px",
+          fontSize: "0.875rem",
           fontWeight: 500,
         },
       "& .MuiTablePagination-select": {
-        fontSize: "14px",
+        fontSize: "0.875rem",
       },
       "& .MuiIconButton-root": {
-        color: "rgb(33, 61, 112)",
+        color: "var(--accent-on-bg)",
         "&:hover": {
-          backgroundColor: "rgba(33, 61, 112, 0.04)",
+          backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
         },
         "&.Mui-disabled": {
           color: "#ccc",

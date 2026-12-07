@@ -14,30 +14,30 @@ const CustomTablePagination = ({
   return (
     <Box
       sx={{
-        borderTop: "1px solid #e0e0e0",
-        backgroundColor: "#f8f9fa",
+        borderTop: "1px solid var(--border-color)",
+        backgroundColor: "var(--bg-subtle)",
         flexShrink: 0,
         display: "flex",
         justifyContent: "flex-end",
         "& .MuiTablePagination-root": {
-          color: "rgb(33, 61, 112)",
+          color: "var(--accent-on-bg)",
           "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
             {
-              fontSize: "14px",
+              fontSize: "0.875rem",
               fontWeight: 500,
-              color: "rgb(33, 61, 112)",
+              color: "var(--accent-on-bg)",
             },
           "& .MuiTablePagination-select": {
-            fontSize: "14px",
-            color: "rgb(33, 61, 112)",
+            fontSize: "0.875rem",
+            color: "var(--accent-on-bg)",
           },
           "& .MuiSelect-icon": {
-            color: "#666",
+            color: "var(--text-muted)",
           },
           "& .MuiIconButton-root": {
-            color: "rgb(33, 61, 112)",
+            color: "var(--accent-on-bg)",
             "&:hover": {
-              backgroundColor: "rgba(33, 61, 112, 0.04)",
+              backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
             },
             "&.Mui-disabled": {
               color: "#ccc",

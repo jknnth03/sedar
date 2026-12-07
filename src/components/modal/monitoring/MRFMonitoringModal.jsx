@@ -33,7 +33,7 @@ const StyledDialog = styled(Dialog)(({ theme }) => ({
 }));
 
 const readOnlyTextFieldSx = {
-  backgroundColor: "#f5f5f5",
+  backgroundColor: "var(--bg-subtle)",
   minWidth: "412px",
   maxWidth: "412px",
 };
@@ -82,39 +82,16 @@ const MrfMonitoringModal = ({
     return getRequisitionTypeName() === "REPLACEMENT DUE TO EMPLOYEE MOVEMENT";
   };
 
-  const getEmployeeToBeReplaced = () => {
-    const replacementInfo = getSubmittable()?.replacement_info;
-    if (replacementInfo?.type === "direct_replacement") {
-      return (
-        replacementInfo.name ||
-        replacementInfo.details?.employee?.full_name ||
-        "N/A"
-      );
-    }
-    return "N/A";
-  };
+  const replacement = getSubmittable()?.replacement;
 
-  const getMovementEmployee = () => {
-    const replacementInfo = getSubmittable()?.replacement_info;
-    if (replacementInfo?.type === "employee_movement") {
-      return (
-        replacementInfo.name ||
-        replacementInfo.details?.employee?.full_name ||
-        "N/A"
-      );
-    }
-    return "N/A";
-  };
+  const getReplacedEmployee = () => replacement?.employee?.full_name || "N/A";
 
-  const getMovementNewPosition = () => {
-    const replacementInfo = getSubmittable()?.replacement_info;
-    return replacementInfo?.details?.new_position?.title_with_unit || "N/A";
-  };
+  const getMovementNewPosition = () =>
+    replacement?.to_position?.title_with_unit || "N/A";
 
-  const getReasonForChange = () => {
-    const replacementInfo = getSubmittable()?.replacement_info;
-    return replacementInfo?.details?.reason_for_change || "N/A";
-  };
+  // Old MRFs have a typed reason instead of a movement type.
+  const getReasonForChange = () =>
+    replacement?.movement_type?.name || replacement?.reason_for_change || "N/A";
 
   const getJobLevelLabel = () => {
     return getSubmittable()?.job_level?.label || "N/A";
@@ -133,11 +110,11 @@ const MrfMonitoringModal = ({
             justifyContent: "space-between",
             alignItems: "center",
             pb: 1,
-            backgroundColor: "#fff",
+            backgroundColor: "var(--bg-paper)",
             flexShrink: 0,
           }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <AssignmentIcon sx={{ color: "rgb(33, 61, 112)" }} />
+            <AssignmentIcon sx={{ color: "var(--accent-on-bg)" }} />
             <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
               VIEW MRF SUBMISSION
             </Typography>
@@ -148,23 +125,23 @@ const MrfMonitoringModal = ({
               width: 32,
               height: 32,
               borderRadius: "50%",
-              backgroundColor: "#fff",
-              "&:hover": { backgroundColor: "#f5f5f5" },
+              backgroundColor: "var(--bg-paper)",
+              "&:hover": { backgroundColor: "var(--bg-subtle)" },
               transition: "all 0.2s ease-in-out",
             }}>
-            <CloseIcon sx={{ fontSize: "18px", color: "#333" }} />
+            <CloseIcon sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }} />
           </IconButton>
         </DialogTitle>
 
         <DialogContent
           sx={{
-            backgroundColor: "#fff",
+            backgroundColor: "var(--bg-paper)",
             flex: 1,
             overflow: "auto",
             padding: "16px 24px",
             "&::-webkit-scrollbar": { width: "8px" },
             "&::-webkit-scrollbar-track": {
-              backgroundColor: "#f1f1f1",
+              backgroundColor: "var(--bg-subtle)",
               borderRadius: "4px",
             },
             "&::-webkit-scrollbar-thumb": {
@@ -245,7 +222,7 @@ const MrfMonitoringModal = ({
                     {isEmployeeMovement() ? (
                       <TextField
                         label="Select Employee"
-                        value={getMovementEmployee()}
+                        value={getReplacedEmployee()}
                         fullWidth
                         disabled
                         sx={readOnlyTextFieldSx}
@@ -256,7 +233,7 @@ const MrfMonitoringModal = ({
                         value={
                           isAdditionalManpower()
                             ? "Not required for Additional Manpower"
-                            : getEmployeeToBeReplaced()
+                            : getReplacedEmployee()
                         }
                         fullWidth
                         disabled
@@ -354,14 +331,14 @@ const MrfMonitoringModal = ({
                 </Box>
               </Box>
 
-              <Box sx={{ mb: 3, minWidth: "834px", maxWidth: "834px" }}>
+              <Box sx={{ mb: 3, width: "100%", maxWidth: "834px" }}>
                 <Typography
                   variant="subtitle2"
                   sx={{
                     fontWeight: "bold",
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     marginBottom: 1.5,
-                    fontSize: "11px",
+                    fontSize: "0.6875rem",
                     textTransform: "uppercase",
                     letterSpacing: "0.5px",
                   }}>

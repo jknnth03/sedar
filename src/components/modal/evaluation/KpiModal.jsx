@@ -1153,9 +1153,10 @@ const KpiModal = ({
         maxWidth={false}
         PaperProps={{
           sx: {
-            width: "77vw",
+            width: { xs: "96vw", md: "77vw" },
             height: "92vh",
-            maxWidth: "80vw",
+            maxWidth: { xs: "96vw", md: "80vw" },
+            m: { xs: 1, md: 4 },
             maxHeight: "92vh",
             borderRadius: 2,
           },
@@ -1168,7 +1169,7 @@ const KpiModal = ({
             borderBottom: "1px solid",
             borderColor: "divider",
             py: 1.5,
-            backgroundColor: "#f8f9fa",
+            backgroundColor: "var(--bg-subtle)",
           }}>
           <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
             {getAttachmentFilename()}

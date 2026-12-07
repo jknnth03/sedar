@@ -20,6 +20,7 @@ import "../../GeneralStyle.scss";
 import { CONSTANT } from "../../../config";
 import useDebounce from "../../../hooks/useDebounce";
 
+import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
 const Companies = () => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -74,13 +75,6 @@ const Companies = () => {
     }
   };
 
-  useEffect(() => {
-    const debounceTimer = setTimeout(() => {
-      setDebouncedSearchQuery(searchQuery);
-    }, 500);
-    return () => clearTimeout(debounceTimer);
-  }, [searchQuery]);
-
   return (
     <>
       <div className="header-container">
@@ -109,11 +103,7 @@ const Companies = () => {
             </TableHead>
             <TableBody>
               {ymirFetching || backendFetching || isSearching ? (
-                <TableRow>
-                  <TableCell colSpan={3} align="center" className="table-cell">
-                    <CircularProgress size={24} />
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={3} />
               ) : companies.length > 0 ? (
                 companies.map((company) => (
                   <TableRow key={company.id}>

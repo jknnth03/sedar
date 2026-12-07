@@ -145,7 +145,7 @@ const Changepass = () => {
 
       <Dialog open={true}>
         <DialogTitle
-          sx={{ background: "#E3F2FD", fontWeight: 600, fontSize: 18 }}>
+          sx={{ background: "color-mix(in srgb, var(--palette-primary) 10%, transparent)", fontWeight: 600, fontSize: "1.125rem" }}>
           CHANGE PASSWORD
         </DialogTitle>
         <DialogContent>

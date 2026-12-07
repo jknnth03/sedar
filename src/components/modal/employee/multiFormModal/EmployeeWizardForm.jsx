@@ -178,45 +178,39 @@ const EmployeeWizardForm = ({
   };
 
   const collectAttainmentData = useCallback(() => {
+    // Edit and View read the attainment elsewhere; only the create summary uses this.
+    if (!isCreateMode) return;
+
     const formValues = getValues();
+    const attainmentEntry = {
+      program_id: formValues.program_id,
+      program: formValues.program_id,
+      degree_id: formValues.degree_id,
+      degree: formValues.degree_id,
+      honor_title_id: formValues.honor_title_id,
+      honor_title: formValues.honor_title_id,
+      attainment_id: formValues.attainment_id,
+      attainment: formValues.attainment_id,
+      academic_year_from: formValues.academic_year_from,
+      academic_year_to: formValues.academic_year_to,
+      gpa: formValues.gpa,
+      institution: formValues.institution,
+      attainment_remarks: formValues.attainment_remarks,
+      attainment_attachment: formValues.attainment_attachment,
+      attachment_filename:
+        formValues.attachment_filename ||
+        formValues.existing_attachment_filename,
+      attainment_attachment_filename:
+        formValues.attachment_filename ||
+        formValues.existing_attachment_filename,
+      existing_attachment_filename: formValues.existing_attachment_filename,
+      existing_attachment_url: formValues.existing_attachment_url,
+      attachment_url: formValues.existing_attachment_url,
+      id: formValues.id,
+    };
 
-    const hasAttainmentData =
-      formValues.program_id &&
-      formValues.degree_id &&
-      formValues.honor_title_id &&
-      formValues.attainment_id;
-
-    if (hasAttainmentData) {
-      const attainmentEntry = {
-        program_id: formValues.program_id,
-        program: formValues.program_id,
-        degree_id: formValues.degree_id,
-        degree: formValues.degree_id,
-        honor_title_id: formValues.honor_title_id,
-        honor_title: formValues.honor_title_id,
-        attainment_id: formValues.attainment_id,
-        attainment: formValues.attainment_id,
-        academic_year_from: formValues.academic_year_from,
-        academic_year_to: formValues.academic_year_to,
-        gpa: formValues.gpa,
-        institution: formValues.institution,
-        attainment_remarks: formValues.attainment_remarks,
-        attainment_attachment: formValues.attainment_attachment,
-        attachment_filename:
-          formValues.attachment_filename ||
-          formValues.existing_attachment_filename,
-        attainment_attachment_filename:
-          formValues.attachment_filename ||
-          formValues.existing_attachment_filename,
-        existing_attachment_filename: formValues.existing_attachment_filename,
-        existing_attachment_url: formValues.existing_attachment_url,
-        attachment_url: formValues.existing_attachment_url,
-        id: formValues.id,
-      };
-
-      setValue("attainments", [attainmentEntry], { shouldValidate: false });
-    }
-  }, [getValues, setValue]);
+    setValue("attainments", [attainmentEntry], { shouldValidate: false });
+  }, [isCreateMode, getValues, setValue]);
 
   const validateCurrentStep = useCallback(async () => {
     try {
@@ -269,6 +263,54 @@ const EmployeeWizardForm = ({
     validateCurrentStep,
   );
 
+  // Create mode: the steps that passed validation. They stay green and clickable even after going back,
+  // so you can jump forward again to a step you already completed.
+  const [completedSteps, setCompletedSteps] = React.useState([]);
+
+  const markStepCompleted = useCallback((step, completed) => {
+    // Final Summary has nothing to validate; it is only done once the employee is created.
+    if (step === STEPS.length - 1) return;
+    setCompletedSteps((prev) =>
+      completed
+        ? prev.includes(step)
+          ? prev
+          : [...prev, step]
+        : prev.filter((s) => s !== step),
+    );
+  }, []);
+
+  // Silent check (no error messages) used to decide whether a step stays green when you leave it.
+  const isStepValid = useCallback(
+    async (step) => {
+      try {
+        await getStepValidationSchema(step, currentMode).validate(getValues(), {
+          abortEarly: true,
+          context: { mode: currentMode },
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [currentMode, getValues],
+  );
+
+  useEffect(() => {
+    if (!open) setCompletedSteps([]);
+  }, [open]);
+
+  // Whether a step can be clicked in create mode: any step before the current one, or a step ahead
+  // when every step between it and the current one is already completed (the next step is always
+  // tried; it is validated on click).
+  const canClickCreateStep = (index) => {
+    if (index === activeStep) return false;
+    if (index < activeStep) return true;
+    for (let s = activeStep + 1; s < index; s += 1) {
+      if (!completedSteps.includes(s)) return false;
+    }
+    return true;
+  };
+
   const enhancedHandleNext = useCallback(async () => {
     if (isDisabled) return;
 
@@ -278,19 +320,73 @@ const EmployeeWizardForm = ({
 
     const isValid = await validateCurrentStep();
     if (isValid) {
+      if (isCreateMode) markStepCompleted(activeStep, true);
       handleNext();
     }
   }, [
     isDisabled,
     activeStep,
+    isCreateMode,
     collectAttainmentData,
     validateCurrentStep,
+    markStepCompleted,
     handleNext,
   ]);
 
+  // Back arrow: same, but also re-check the step being left so it keeps (or loses) its green.
+  const enhancedHandleBack = useCallback(async () => {
+    if (isDisabled) return;
+    if (isCreateMode) {
+      if (activeStep === 4) collectAttainmentData();
+      markStepCompleted(activeStep, await isStepValid(activeStep));
+    }
+    handleBack();
+  }, [
+    isDisabled,
+    isCreateMode,
+    activeStep,
+    collectAttainmentData,
+    markStepCompleted,
+    isStepValid,
+    handleBack,
+  ]);
+
+  const handleCreateStepClick = useCallback(
+    async (stepIndex) => {
+      if (isDisabled || !canClickCreateStep(stepIndex)) return;
+
+      if (activeStep === 4) collectAttainmentData();
+      const currentIsValid = await isStepValid(activeStep);
+      markStepCompleted(activeStep, currentIsValid);
+
+      if (stepIndex > activeStep && !currentIsValid) {
+        // Going forward needs the current step to be valid: show what is missing and stay.
+        await validateCurrentStep();
+        return;
+      }
+      handleStepClick(stepIndex);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      isDisabled,
+      activeStep,
+      completedSteps,
+      collectAttainmentData,
+      isStepValid,
+      markStepCompleted,
+      validateCurrentStep,
+      handleStepClick,
+    ],
+  );
+
   const enhancedHandleStepClick = useCallback(
     (stepIndex) => {
-      if (!isViewMode || isDisabled) return;
+      // Create mode has its own rules (completed steps only, current step validated first).
+      if (isCreateMode) {
+        handleCreateStepClick(stepIndex);
+        return;
+      }
+      if (!(isViewMode || isEditMode) || isDisabled) return;
 
       if (activeStep === 4 && stepIndex !== 4) {
         collectAttainmentData();
@@ -300,6 +396,9 @@ const EmployeeWizardForm = ({
     },
     [
       isViewMode,
+      isEditMode,
+      isCreateMode,
+      handleCreateStepClick,
       isDisabled,
       activeStep,
       collectAttainmentData,
@@ -481,7 +580,7 @@ const EmployeeWizardForm = ({
                       }}>
                       <EditOff
                         sx={{
-                          fontSize: "20px",
+                          fontSize: "1.25rem",
                           "& path": { fill: "rgba(235, 0, 0, 1)" },
                         }}
                       />
@@ -517,7 +616,7 @@ const EmployeeWizardForm = ({
                       }}>
                       <EditIcon
                         sx={{
-                          fontSize: "20px",
+                          fontSize: "1.25rem",
                           "& path": {
                             fill: canEditEmployee
                               ? "rgba(0, 136, 32, 1)"
@@ -574,9 +673,9 @@ const EmployeeWizardForm = ({
                       : "1px solid #c8e6c9",
                 }}>
                 {submissionResult.type === "error" ? (
-                  <Error sx={{ color: "#d32f2f", fontSize: "20px" }} />
+                  <Error sx={{ color: "#d32f2f", fontSize: "1.25rem" }} />
                 ) : (
-                  <CheckCircle sx={{ color: "#2e7d32", fontSize: "20px" }} />
+                  <CheckCircle sx={{ color: "#2e7d32", fontSize: "1.25rem" }} />
                 )}
                 <Typography
                   variant="body2"
@@ -597,13 +696,30 @@ const EmployeeWizardForm = ({
             alternativeLabel
             className="employee-wizard-stepper">
             {STEPS.map((label, index) => (
-              <Step key={label}>
+              <Step
+                key={label}
+                completed={
+                  isCreateMode
+                    ? completedSteps.includes(index) && index !== activeStep
+                    : undefined
+                }>
                 <StepLabel
                   className={index === activeStep ? "active" : ""}
                   sx={{
-                    cursor: isViewMode && !isDisabled ? "pointer" : "default",
+                    cursor:
+                      (isViewMode ||
+                        isEditMode ||
+                        (isCreateMode && canClickCreateStep(index))) &&
+                      !isDisabled
+                        ? "pointer"
+                        : "default",
                     "&:hover":
-                      isViewMode && !isDisabled ? { opacity: 0.7 } : {},
+                      (isViewMode ||
+                        isEditMode ||
+                        (isCreateMode && canClickCreateStep(index))) &&
+                      !isDisabled
+                        ? { opacity: 0.7 }
+                        : {},
                     opacity: isDisabled ? 0.6 : 1,
                   }}
                   onClick={() => enhancedHandleStepClick(index)}
@@ -667,7 +783,7 @@ const EmployeeWizardForm = ({
         isLastStep={isLastStep}
         hasErrors={hasErrors}
         handleUpdateAtStep={handleUpdateAtStep}
-        handleBack={handleBack}
+        handleBack={enhancedHandleBack}
         handleNext={enhancedHandleNext}
         handleClose={handleClose}
         handleSubmit={handleSubmit}

@@ -1,5 +1,3 @@
-import dayjs from "dayjs";
-
 export const shouldEnableEditButton = (selectedEntry) => {
   if (!selectedEntry) return false;
 
@@ -14,7 +12,7 @@ export const shouldEnableEditButton = (selectedEntry) => {
     return false;
   }
 
-  return true;
+  return entry?.actions?.can_update !== false;
 };
 
 export const shouldEnableResubmitButton = (selectedEntry) => {
@@ -41,233 +39,97 @@ export const isReplacementDueToEmployeeMovement = (requisitionType) => {
   return requisitionType.name === "REPLACEMENT DUE TO EMPLOYEE MOVEMENT";
 };
 
-export const formatDateForPayload = (date) => {
-  if (!date) return null;
-  if (dayjs.isDayjs(date)) return date.format("YYYY-MM-DD");
-  if (date instanceof Date) return dayjs(date).format("YYYY-MM-DD");
-  if (typeof date === "string") return dayjs(date).format("YYYY-MM-DD");
-  return null;
+const KPI_AND_PROFILE = [
+  "KPI for the position",
+  "Job Profile for the position",
+];
+const INCIDENT_REPORT = ["Incident Report"];
+const INCIDENT_REPORT_AND_NOD = ["Incident Report", "NOD if available"];
+
+// Types listed here need at least one file. Deceased and Employee Movement need none.
+// The backend has the same rule (SedarRequisitionType::requiresAttachment).
+const REQUIRED_DOCUMENTS = [
+  ["ADDITIONAL MANPOWER", ["Organizational Structure", ...KPI_AND_PROFILE]],
+  ["RESIGNATION", ["Resignation Letter", ...KPI_AND_PROFILE]],
+  ["END OF CONTRACT", ["Performance Evaluation", ...KPI_AND_PROFILE]],
+  ["RETIREMENT", KPI_AND_PROFILE],
+  ["TERMINATION", INCIDENT_REPORT_AND_NOD],
+  ["BACK OUT", INCIDENT_REPORT_AND_NOD],
+  ["DISMISSED", INCIDENT_REPORT_AND_NOD],
+  ["BLACKLISTED", INCIDENT_REPORT_AND_NOD],
+  ["AWOL", INCIDENT_REPORT],
+  ["RETURNED TO AGENCY", INCIDENT_REPORT],
+];
+
+export const getRequiredDocuments = (requisitionName = "") =>
+  REQUIRED_DOCUMENTS.find(([name]) => requisitionName.includes(name))?.[1] ??
+  [];
+
+// The backend lists every reason a position isn't ready under position_id.
+export const getMrfErrorMessage = (error, fallback) => {
+  const issues = error?.data?.errors?.position_id;
+  const message = error?.data?.message || fallback;
+  if (!Array.isArray(issues) || issues.includes(message)) return message;
+  return `${message} ${issues.join(" ")}`;
 };
 
-export const buildCreatePayload = (
-  data,
-  currentMode,
-  attachments,
-  requisitionType,
-) => {
-  const isAdditional = isAdditionalManpower(requisitionType);
-  const isReplacement = isReplacementDueToEmployeeMovement(requisitionType);
+// The row picked on create: it carries mrf_ready, mrf_issues and mrf_warnings.
+export const getPickedRow = (form) =>
+  isAdditionalManpower(form.requisition_type_id)
+    ? form.position_id
+    : form.employee_to_be_replaced_id;
 
+const appendEditableFields = (formData, data) => {
+  const type = data.requisition_type_id;
+
+  formData.append("employment_type", data.employment_type);
+  formData.append("remarks", data.remarks?.trim() ?? "");
+  if (isAdditionalManpower(type))
+    formData.append("justification", data.justification.trim());
+  if (isReplacementDueToEmployeeMovement(type) && data.movement_type_id)
+    formData.append("movement_type_id", data.movement_type_id);
+
+  data.attachments.forEach((attachment) => {
+    if (attachment.file_attachment instanceof File)
+      formData.append(
+        "manpower_form_attachments[]",
+        attachment.file_attachment,
+      );
+    else if (attachment.existing_file_id)
+      formData.append("existing_attachments[]", attachment.existing_file_id);
+  });
+};
+
+// The backend fills in the position (from the employee or the move), the job level and the expected salary.
+export const buildCreatePayload = (data) => {
+  const type = data.requisition_type_id;
   const formData = new FormData();
 
-  formData.append("mode", currentMode);
   formData.append("form_id", "1");
-
-  if (data.position_id?.id)
-    formData.append("position_id", data.position_id.id.toString());
-  if (data.job_level_id?.id)
-    formData.append("job_level_id", data.job_level_id.id.toString());
-  if (data.employment_type?.trim())
-    formData.append("employment_type", data.employment_type);
-  if (data.expected_salary)
-    formData.append("expected_salary", data.expected_salary.toString());
-  if (data.requisition_type_id?.id)
+  formData.append("requisition_type_id", type.id);
+  if (isAdditionalManpower(type))
+    formData.append("position_id", data.position_id.id);
+  else if (isReplacementDueToEmployeeMovement(type))
     formData.append(
-      "requisition_type_id",
-      data.requisition_type_id.id.toString(),
+      "source_mrf_submission_id",
+      data.movement_source.source_mrf_submission_id,
     );
-  if (data.justification?.trim())
-    formData.append("justification", data.justification);
-  if (data.remarks?.trim()) formData.append("remarks", data.remarks);
-
-  if (Array.isArray(attachments)) {
-    attachments.forEach((attachment) => {
-      if (attachment?.file_attachment instanceof File) {
-        formData.append(
-          "manpower_form_attachments[]",
-          attachment.file_attachment,
-        );
-      }
-    });
-  }
-
-  if (data.employee_to_be_replaced_id?.id && !isAdditional && !isReplacement) {
+  else
     formData.append(
       "employee_to_be_replaced_id",
-      data.employee_to_be_replaced_id.id.toString(),
+      data.employee_to_be_replaced_id.id,
     );
-  }
-
-  if (isReplacement) {
-    if (data.movement_employee_id?.id)
-      formData.append("employee_id", data.movement_employee_id.id.toString());
-    if (data.movement_new_position_id?.id)
-      formData.append(
-        "new_position_id",
-        data.movement_new_position_id.id.toString(),
-      );
-    if (data.movement_reason_for_change?.trim())
-      formData.append("reason_for_change", data.movement_reason_for_change);
-
-    formData.append(
-      "is_developmental_assignment",
-      data.movement_is_da ? "1" : "0",
-    );
-
-    if (data.movement_is_da) {
-      const formattedStartDate = formatDateForPayload(
-        data.movement_da_start_date,
-      );
-      if (formattedStartDate)
-        formData.append("movement_da_start_date", formattedStartDate);
-
-      const formattedEndDate = formatDateForPayload(data.movement_da_end_date);
-      if (formattedEndDate)
-        formData.append("movement_da_end_date", formattedEndDate);
-    }
-  }
-
+  appendEditableFields(formData, data);
   return formData;
 };
 
-export const buildEditPayload = (
-  data,
-  selectedEntry,
-  attachments,
-  requisitionType,
-) => {
-  const isAdditional = isAdditionalManpower(requisitionType);
-  const isReplacement = isReplacementDueToEmployeeMovement(requisitionType);
-
+// The requisition type, employee, position, job level and expected salary can't change on edit.
+export const buildEditPayload = (data) => {
   const formData = new FormData();
 
   formData.append("_method", "PATCH");
-
-  if (data.position_id?.id)
-    formData.append("position_id", data.position_id.id.toString());
-  if (data.job_level_id?.id)
-    formData.append("job_level_id", data.job_level_id.id.toString());
-  if (data.employment_type?.trim())
-    formData.append("employment_type", data.employment_type);
-  if (data.expected_salary)
-    formData.append("expected_salary", data.expected_salary.toString());
-  if (data.requisition_type_id?.id)
-    formData.append(
-      "requisition_type_id",
-      data.requisition_type_id.id.toString(),
-    );
-  if (data.justification?.trim())
-    formData.append("justification", data.justification);
-  if (data.remarks?.trim()) formData.append("remarks", data.remarks);
-
-  if (data.employee_to_be_replaced_id?.id && !isAdditional && !isReplacement) {
-    formData.append(
-      "employee_to_be_replaced_id",
-      data.employee_to_be_replaced_id.id.toString(),
-    );
-  }
-
-  if (isReplacement) {
-    if (data.movement_employee_id?.id)
-      formData.append(
-        "employee_movement[employee_id]",
-        data.movement_employee_id.id.toString(),
-      );
-    if (data.movement_new_position_id?.id)
-      formData.append(
-        "employee_movement[new_position_id]",
-        data.movement_new_position_id.id.toString(),
-      );
-    if (data.movement_reason_for_change?.trim())
-      formData.append(
-        "employee_movement[reason_for_change]",
-        data.movement_reason_for_change,
-      );
-
-    formData.append(
-      "employee_movement[is_developmental_assignment]",
-      data.movement_is_da ? "1" : "0",
-    );
-
-    if (data.movement_is_da) {
-      const formattedStartDate = formatDateForPayload(
-        data.movement_da_start_date,
-      );
-      if (formattedStartDate)
-        formData.append("employee_movement[da_start_date]", formattedStartDate);
-
-      const formattedEndDate = formatDateForPayload(data.movement_da_end_date);
-      if (formattedEndDate)
-        formData.append("employee_movement[da_end_date]", formattedEndDate);
-    }
-  }
-
-  if (Array.isArray(attachments)) {
-    attachments.forEach((attachment) => {
-      if (attachment?.file_attachment instanceof File) {
-        formData.append(
-          "manpower_form_attachments[]",
-          attachment.file_attachment,
-        );
-      } else if (
-        attachment?.existing_file_id &&
-        attachment?.keep_existing !== false
-      ) {
-        formData.append(
-          "existing_attachments[]",
-          attachment.existing_file_id.toString(),
-        );
-      }
-    });
-  }
-
+  appendEditableFields(formData, data);
   return formData;
-};
-
-export const buildResubmitPayload = (data, requisitionType) => {
-  const isAdditional = isAdditionalManpower(requisitionType);
-  const isReplacement = isReplacementDueToEmployeeMovement(requisitionType);
-
-  const resubmitData = {};
-
-  if (data.position_id?.id) resubmitData.position_id = data.position_id.id;
-  if (data.job_level_id?.id) resubmitData.job_level_id = data.job_level_id.id;
-  if (data.employment_type?.trim())
-    resubmitData.employment_type = data.employment_type;
-  if (data.expected_salary) resubmitData.expected_salary = data.expected_salary;
-  if (data.requisition_type_id?.id)
-    resubmitData.requisition_type_id = data.requisition_type_id.id;
-  if (data.justification?.trim())
-    resubmitData.justification = data.justification;
-  if (data.remarks?.trim()) resubmitData.remarks = data.remarks;
-
-  if (data.employee_to_be_replaced_id?.id && !isAdditional && !isReplacement) {
-    resubmitData.employee_to_be_replaced_id =
-      data.employee_to_be_replaced_id.id;
-  }
-
-  if (isReplacement) {
-    if (data.movement_employee_id?.id)
-      resubmitData.employee_id = data.movement_employee_id.id;
-    if (data.movement_new_position_id?.id)
-      resubmitData.new_position_id = data.movement_new_position_id.id;
-    if (data.movement_reason_for_change?.trim())
-      resubmitData.reason_for_change = data.movement_reason_for_change;
-
-    resubmitData.is_developmental_assignment = data.movement_is_da || false;
-
-    if (data.movement_is_da) {
-      const formattedStartDate = formatDateForPayload(
-        data.movement_da_start_date,
-      );
-      if (formattedStartDate) resubmitData.da_start_date = formattedStartDate;
-
-      const formattedEndDate = formatDateForPayload(data.movement_da_end_date);
-      if (formattedEndDate) resubmitData.da_end_date = formattedEndDate;
-    }
-  }
-
-  return resubmitData;
 };
 
 export const safeRenderText = (text) => {

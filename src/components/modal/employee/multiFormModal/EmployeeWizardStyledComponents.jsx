@@ -11,7 +11,7 @@ export const CustomStepIcon = (props) => {
   return (
     <div
       style={{
-        backgroundColor: active ? "rgb(33, 61, 112)" : "#00881dff",
+        backgroundColor: active ? "var(--palette-primary)" : "#00881dff",
         width: 24,
         height: 24,
         display: "flex",

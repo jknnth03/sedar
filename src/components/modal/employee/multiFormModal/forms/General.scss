@@ -14,18 +14,18 @@
 
     // Label color styling
     .MuiInputLabel-root {
-      color: rgb(33, 61, 112) !important;
+      color: var(--accent-on-bg) !important;
 
       &.Mui-focused {
-        color: rgb(33, 61, 112) !important;
+        color: var(--accent-on-bg) !important;
       }
     }
 
     .MuiFormLabel-root {
-      color: rgb(33, 61, 112) !important;
+      color: var(--accent-on-bg) !important;
 
       &.Mui-focused {
-        color: rgb(33, 61, 112) !important;
+        color: var(--accent-on-bg) !important;
       }
     }
   }

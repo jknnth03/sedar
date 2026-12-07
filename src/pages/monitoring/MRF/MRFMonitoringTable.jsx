@@ -77,7 +77,7 @@ const MRFMonitoringTable = ({
         label: "REJECTED",
       },
       CANCELLED: {
-        color: "#757575",
+        color: "var(--text-muted)",
         bgColor: "#f5f5f5",
         label: "CANCELLED",
       },
@@ -116,7 +116,7 @@ const MRFMonitoringTable = ({
     }
 
     const config = statusConfig[displayStatus] || {
-      color: "#757575",
+      color: "var(--text-muted)",
       bgColor: "#f5f5f5",
       label: displayStatus || "UNKNOWN",
     };

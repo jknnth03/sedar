@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Box, TablePagination } from "@mui/material";
+import { Box, TablePagination, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../../pages/GeneralStyle.scss";
@@ -279,7 +279,7 @@ const DAFormCompleted = ({
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          backgroundColor: "#fafafa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Box
           sx={{
@@ -287,7 +287,7 @@ const DAFormCompleted = ({
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
           }}>
           <DAFormTable
             submissionsList={submissionsList}
@@ -304,23 +304,23 @@ const DAFormCompleted = ({
 
           <Box
             sx={{
-              borderTop: "1px solid #e0e0e0",
-              backgroundColor: "#f8f9fa",
+              borderTop: "1px solid var(--border-color)",
+              backgroundColor: "var(--bg-subtle)",
               flexShrink: 0,
               "& .MuiTablePagination-root": {
-                color: "#666",
+                color: "var(--text-muted)",
                 "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
                   {
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                     fontWeight: 500,
                   },
                 "& .MuiTablePagination-select": {
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                 },
                 "& .MuiIconButton-root": {
-                  color: "rgb(33, 61, 112)",
+                  color: "var(--accent-on-bg)",
                   "&:hover": {
-                    backgroundColor: "rgba(33, 61, 112, 0.04)",
+                    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                   },
                   "&.Mui-disabled": {
                     color: "#ccc",

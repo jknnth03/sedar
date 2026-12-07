@@ -13,6 +13,7 @@ import {
 import { useShowDashboardQuery } from "../../../features/api/usermanagement/dashboardApi";
 import MrfTable from "./MrfTable";
 import FormSubmissionModal from "../../../components/modal/form/ManpowerForm/FormSubmissionModal";
+import { getMrfErrorMessage } from "../../../components/modal/form/ManpowerForm/formSubmissionUtils";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
 
@@ -197,12 +198,13 @@ const MrfReturned = ({
         refetchDashboard();
         handleModalClose();
       } catch (error) {
-        const errorMessage =
-          error?.data?.message ||
-          "Failed to save submission. Please try again.";
+        const errorMessage = getMrfErrorMessage(
+          error,
+          "Failed to save submission. Please try again."
+        );
         enqueueSnackbar(errorMessage, {
           variant: "error",
-          autoHideDuration: 2000,
+          autoHideDuration: 5000,
         });
       }
     },
@@ -327,12 +329,13 @@ const MrfReturned = ({
         }
       }
     } catch (error) {
-      const errorMessage =
-        error?.data?.message ||
-        `Failed to ${confirmAction} submission. Please try again.`;
+      const errorMessage = getMrfErrorMessage(
+        error,
+        `Failed to ${confirmAction} submission. Please try again.`
+      );
       enqueueSnackbar(errorMessage, {
         variant: "error",
-        autoHideDuration: 2000,
+        autoHideDuration: 5000,
       });
     } finally {
       setConfirmOpen(false);
@@ -367,7 +370,7 @@ const MrfReturned = ({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <MrfTable
           submissionsList={filteredSubmissions}

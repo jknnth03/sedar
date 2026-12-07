@@ -27,7 +27,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
   server: {
     host: true,
@@ -36,8 +36,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          "react-vendor": ["react", "react-dom", "react-router-dom"],
-          "mui-core": ["@mui/material", "@mui/system", "@mui/styles"],
+          "react-vendor": ["react", "react-dom", "react-router"],
+          "mui-core": ["@mui/material", "@mui/system"],
           "mui-icons": ["@mui/icons-material"],
           "form-libs": ["react-hook-form", "notistack"],
           redux: ["@reduxjs/toolkit", "react-redux"],
@@ -46,13 +46,7 @@ export default defineConfig({
       },
     },
     chunkSizeWarningLimit: 1000,
-    minify: "terser",
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
-      },
-    },
+    minify: "esbuild",
     sourcemap: false,
   },
   esbuild: {
@@ -60,12 +54,14 @@ export default defineConfig({
     include: /src\/.*\.[jt]sx?$/,
     exclude: [],
     logOverride: { "this-is-undefined-in-esm": "silent" },
+    // Strip console/debugger from production builds (was terser, which isn't installed)
+    drop: command === "build" ? ["console", "debugger"] : [],
   },
   optimizeDeps: {
     include: [
       "react",
       "react-dom",
-      "react-router-dom",
+      "react-router",
       "@mui/material",
       "@mui/icons-material",
       "react-hook-form",
@@ -79,4 +75,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

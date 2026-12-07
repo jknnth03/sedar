@@ -1,0 +1,142 @@
+// ─────────────────────────────────────────────────────────────
+// Aurora Store table look, applied to every MUI table in SEDAR.
+// Loaded once from App.scss. Pages style their tables with sx, which
+// beats theme overrides, so the colors and font sizes here use
+// !important. Widths, padding and alignment stay with each page.
+// Print forms use plain <table> elements and are not touched.
+// ─────────────────────────────────────────────────────────────
+
+.MuiTableContainer-root {
+  &::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--palette-primary, #213d70);
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+.MuiTable-root {
+  font-family: "Poppins", sans-serif;
+
+  // ── Header ──
+  .MuiTableHead-root .MuiTableCell-root.MuiTableCell-head {
+    background-color: var(--table-head-bg) !important;
+    color: var(--text-table-header) !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    border-bottom: 1.5px solid var(--border-color) !important;
+
+    .MuiTableSortLabel-root,
+    .MuiTableSortLabel-root.Mui-active,
+    .MuiTableSortLabel-icon {
+      color: inherit !important;
+    }
+  }
+
+  // ── Rows ──
+  .MuiTableBody-root .MuiTableRow-root {
+    transition: background-color 0.15s;
+
+    &:nth-of-type(odd) {
+      background-color: var(--palette-row-bg);
+    }
+
+    &:hover {
+      background-color: var(--table-row-hover) !important;
+    }
+
+    // The empty-state row should not look like a data row.
+    &:has(.no-data),
+    &:has(.no-data):hover,
+    &.skeleton-row:hover {
+      background-color: transparent !important;
+    }
+  }
+
+  // ── Cells ──
+  .MuiTableBody-root .MuiTableCell-root.MuiTableCell-body {
+    font-family: "Poppins", sans-serif;
+    font-size: 0.82rem !important;
+    color: var(--text-table-body);
+    border-bottom-color: var(--border-color) !important;
+
+    .MuiIconButton-root:not([class*="MuiIconButton-color"]) {
+      color: var(--text-table-action);
+
+      &:hover {
+        color: var(--accent-on-bg);
+      }
+    }
+  }
+
+  .MuiTableFooter-root .MuiTableCell-root {
+    border-bottom: none;
+  }
+}
+
+// ── Pagination ──
+.MuiTablePagination-root {
+  background-color: var(--bg-paper) !important;
+  color: var(--text-pagination) !important;
+  border-top: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+  font-family: "Poppins", sans-serif;
+
+  .MuiTablePagination-selectLabel,
+  .MuiTablePagination-displayedRows {
+    font-size: 0.75rem !important;
+    color: var(--text-pagination-muted) !important;
+    font-family: "Poppins", sans-serif;
+  }
+
+  .MuiTablePagination-select,
+  .MuiTablePagination-input {
+    font-size: 0.75rem !important;
+    color: var(--text-pagination) !important;
+  }
+
+  .MuiTablePagination-actions .MuiIconButton-root {
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-pagination);
+    transition:
+      background 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+
+    &:hover:not(.Mui-disabled) {
+      border-color: var(--palette-primary);
+      color: var(--accent-on-bg);
+      background: color-mix(in srgb, var(--palette-primary) 8%, transparent);
+    }
+
+    &.Mui-disabled {
+      opacity: 0.4;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .MuiTable-root {
+    .MuiTableHead-root .MuiTableCell-root.MuiTableCell-head {
+      font-size: 0.72rem !important;
+    }
+
+    .MuiTableBody-root .MuiTableCell-root.MuiTableCell-body {
+      font-size: 0.76rem !important;
+    }
+  }
+}

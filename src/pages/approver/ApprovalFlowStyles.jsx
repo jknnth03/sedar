@@ -21,7 +21,7 @@ export const MainContainer = styled(Box)(({ theme }) => ({
   display: "flex",
   flexDirection: "column",
   overflow: "hidden",
-  backgroundColor: "#fafafa",
+  backgroundColor: "var(--bg-subtle)",
 }));
 
 export const HeaderContainer = styled(Box)(({ theme, isMobile, isTablet }) => ({
@@ -32,8 +32,8 @@ export const HeaderContainer = styled(Box)(({ theme, isMobile, isTablet }) => ({
   flexShrink: 0,
   minHeight: isMobile || isTablet ? "auto" : "72px",
   padding: isMobile ? "12px 14px" : isTablet ? "16px" : "16px 14px",
-  backgroundColor: "white",
-  borderBottom: "1px solid #e0e0e0",
+  backgroundColor: "var(--bg-paper)",
+  borderBottom: "1px solid var(--border-color)",
   boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
   gap: isMobile || isTablet ? "16px" : "0",
 }));
@@ -64,12 +64,12 @@ export const ArchivedIconButton = styled(IconButton)(
     height: "36px",
     border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
     borderRadius: "8px",
-    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
-    color: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
+    color: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "#f5f5f5",
-      borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "var(--bg-subtle)",
+      borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
     },
   })
 );
@@ -82,16 +82,16 @@ export const ArchivedFormControl = styled(FormControlLabel)(
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+    backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
-      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "#f5f5f5",
-      borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+      backgroundColor: showArchived ? "rgba(211, 47, 47, 0.08)" : "var(--bg-subtle)",
+      borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
     },
     "& .MuiFormControlLabel-label": {
-      fontSize: "12px",
+      fontSize: "0.75rem",
       fontWeight: 600,
-      color: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+      color: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
       letterSpacing: "0.5px",
     },
   })
@@ -101,7 +101,7 @@ export const SearchTextField = styled(TextField)(
   ({ theme, isVerySmall, isLoading }) => ({
     flex: isVerySmall ? 1 : "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: isVerySmall ? "13px" : "14px",
+      fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -110,35 +110,35 @@ export const SearchTextField = styled(TextField)(
       height: "36px",
       width: isVerySmall ? "100%" : "320px",
       minWidth: isVerySmall ? "160px" : "200px",
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
       transition: "all 0.2s ease-in-out",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   })
 );
 
 export const CreateButton = styled(Button)(({ theme, isMobile }) => ({
-  backgroundColor: "rgb(33, 61, 112)",
+  backgroundColor: "var(--palette-primary)",
   height: isMobile ? "36px" : "38px",
   width: isMobile ? "auto" : "160px",
   minWidth: isMobile ? "100px" : "160px",
   padding: isMobile ? "0 16px" : "0 20px",
   textTransform: "none",
   fontWeight: 600,
-  fontSize: isMobile ? "12px" : "14px",
+  fontSize: isMobile ? "0.75rem" : "0.875rem",
   borderRadius: "8px",
   boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
   transition: "all 0.2s ease-in-out",
@@ -146,18 +146,18 @@ export const CreateButton = styled(Button)(({ theme, isMobile }) => ({
     marginRight: isMobile ? "4px" : "8px",
   },
   "&:hover": {
-    backgroundColor: "rgb(25, 45, 84)",
+    backgroundColor: "var(--palette-primary-dark)",
     boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
     transform: "translateY(-1px)",
   },
   "&:disabled": {
-    backgroundColor: "#ccc",
+    backgroundColor: "var(--bg-subtle)",
     boxShadow: "none",
   },
 }));
 
 export const CreateIconButton = styled(IconButton)(({ theme }) => ({
-  backgroundColor: "rgb(33, 61, 112)",
+  backgroundColor: "var(--palette-primary)",
   color: "white",
   width: "36px",
   height: "36px",
@@ -165,12 +165,12 @@ export const CreateIconButton = styled(IconButton)(({ theme }) => ({
   boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
   transition: "all 0.2s ease-in-out",
   "&:hover": {
-    backgroundColor: "rgb(25, 45, 84)",
+    backgroundColor: "var(--palette-primary-dark)",
     boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
     transform: "translateY(-1px)",
   },
   "&:disabled": {
-    backgroundColor: "#ccc",
+    backgroundColor: "var(--bg-subtle)",
     boxShadow: "none",
   },
 }));
@@ -180,22 +180,22 @@ export const TableContentContainer = styled(Box)(({ theme }) => ({
   overflow: "hidden",
   display: "flex",
   flexDirection: "column",
-  backgroundColor: "white",
+  backgroundColor: "var(--bg-paper)",
 }));
 
 export const StyledTableContainer = styled(TableContainer)(
   ({ theme, isMobile, isVerySmall }) => ({
     flex: 1,
     overflow: "auto",
-    backgroundColor: "#fafafa",
+    backgroundColor: "var(--bg-subtle)",
     "& .MuiTableCell-head": {
-      backgroundColor: "#f8f9fa",
+      backgroundColor: "var(--bg-subtle)",
       fontWeight: 700,
-      fontSize: isVerySmall ? "14px" : isMobile ? "16px" : "18px",
-      color: "rgb(33, 61, 112)",
+      fontSize: isVerySmall ? "0.875rem" : isMobile ? "1rem" : "1.125rem",
+      color: "var(--accent-on-bg)",
       textTransform: "uppercase",
       letterSpacing: "0.5px",
-      borderBottom: "2px solid #e0e0e0",
+      borderBottom: "2px solid var(--border-color)",
       position: "sticky",
       top: 0,
       zIndex: 10,
@@ -203,17 +203,17 @@ export const StyledTableContainer = styled(TableContainer)(
       padding: isVerySmall ? "8px 8px" : isMobile ? "8px 12px" : "8px 16px",
     },
     "& .MuiTableCell-body": {
-      fontSize: isVerySmall ? "12px" : isMobile ? "14px" : "16px",
-      color: "#333",
-      borderBottom: "1px solid #f0f0f0",
+      fontSize: isVerySmall ? "0.75rem" : isMobile ? "0.875rem" : "1rem",
+      color: "var(--text-primary)",
+      borderBottom: "1px solid var(--border-color)",
       padding: isVerySmall ? "8px 8px" : isMobile ? "8px 12px" : "8px 16px",
       height: isMobile ? "48px" : "52px",
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
     },
     "& .MuiTableRow-root": {
       transition: "background-color 0.2s ease-in-out",
       "&:hover": {
-        backgroundColor: "#f8f9fa",
+        backgroundColor: "var(--bg-subtle)",
         cursor: "pointer",
         "& .MuiTableCell-root": {
           backgroundColor: "transparent",
@@ -239,7 +239,7 @@ export const StatusChip = styled(Chip)(({ theme, isActive }) => ({
   color: isActive ? "#2e7d32" : "#ed6c02",
   border: `1px solid ${isActive ? "#4caf50" : "#ff9800"}`,
   fontWeight: 600,
-  fontSize: "11px",
+  fontSize: "0.6875rem",
   height: "24px",
   borderRadius: "12px",
   "& .MuiChip-label": {
@@ -248,22 +248,22 @@ export const StatusChip = styled(Chip)(({ theme, isActive }) => ({
 }));
 
 export const PaginationContainer = styled(Box)(({ theme }) => ({
-  borderTop: "1px solid #e0e0e0",
-  backgroundColor: "#f8f9fa",
+  borderTop: "1px solid var(--border-color)",
+  backgroundColor: "var(--bg-subtle)",
   flexShrink: 0,
   "& .MuiTablePagination-root": {
-    color: "#666",
+    color: "var(--text-muted)",
     "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
       fontWeight: 500,
     },
     "& .MuiTablePagination-select": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
     },
     "& .MuiIconButton-root": {
-      color: "rgb(33, 61, 112)",
+      color: "var(--accent-on-bg)",
       "&:hover": {
-        backgroundColor: "rgba(33, 61, 112, 0.04)",
+        backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
       },
       "&.Mui-disabled": {
         color: "#ccc",
@@ -315,7 +315,7 @@ export const StepContainer = styled(Box)(({ theme, isLast }) => ({
 }));
 
 export const StepAvatar = styled(Avatar)(({ theme }) => ({
-  backgroundColor: "#213D70",
+  backgroundColor: "var(--palette-primary)",
   marginRight: theme.spacing(2),
   width: 48,
   height: 48,
@@ -346,23 +346,23 @@ export const ConfirmDialogActions = styled(Box)(({ theme }) => ({
 }));
 
 export const ActionIconButton = styled(IconButton)(({ theme }) => ({
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   "&:hover": {
-    backgroundColor: "rgba(33, 61, 112, 0.04)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
   },
 }));
 
 export const ViewStepsIconButton = styled(IconButton)(({ theme }) => ({
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   "&:hover": {
-    backgroundColor: "rgba(33, 61, 112, 0.08)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
   },
 }));
 
 export const MenuIconButton = styled(IconButton)(({ theme }) => ({
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   "&:hover": {
-    backgroundColor: "rgba(33, 61, 112, 0.04)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
   },
 }));
 
@@ -370,7 +370,7 @@ export const CloseIconButton = styled(IconButton)(({ theme }) => ({
   position: "absolute",
   right: 8,
   top: 8,
-  color: "#666",
+  color: "var(--text-muted)",
   "&:hover": {
     backgroundColor: "rgba(0, 0, 0, 0.04)",
   },

@@ -320,7 +320,7 @@ const DAFormModalFields = ({
                           </>
                         ),
                       }}
-                      sx={{ bgcolor: "white" }}
+                      sx={{ bgcolor: "var(--bg-paper)" }}
                     />
                   )}
                 />
@@ -330,7 +330,7 @@ const DAFormModalFields = ({
                   value={formValues.mrf_reference_number || ""}
                   disabled
                   fullWidth
-                  sx={{ bgcolor: "white" }}
+                  sx={{ bgcolor: "var(--bg-paper)" }}
                 />
               )}
             </Box>
@@ -341,7 +341,7 @@ const DAFormModalFields = ({
                 value={formValues.employee_name || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -351,7 +351,7 @@ const DAFormModalFields = ({
                 value={formValues.from_position_title || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -361,7 +361,7 @@ const DAFormModalFields = ({
                 value={formValues.to_position_title || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -371,7 +371,7 @@ const DAFormModalFields = ({
                 value={formValues.from_department || "-"}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -381,7 +381,7 @@ const DAFormModalFields = ({
                 value={formValues.to_department || "-"}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
           </Box>
@@ -425,7 +425,7 @@ const DAFormModalFields = ({
                         fullWidth: true,
                         error: !!errors.start_date,
                         helperText: errors.start_date?.message,
-                        sx: { bgcolor: "white" },
+                        sx: { bgcolor: "var(--bg-paper)" },
                       },
                     }}
                   />
@@ -459,7 +459,7 @@ const DAFormModalFields = ({
                         fullWidth: true,
                         error: !!errors.end_date,
                         helperText: errors.end_date?.message,
-                        sx: { bgcolor: "white" },
+                        sx: { bgcolor: "var(--bg-paper)" },
                       },
                     }}
                   />
@@ -476,17 +476,17 @@ const DAFormModalFields = ({
         </Typography>
         <Box
           sx={{
-            border: attachmentUrl ? "2px solid #ddd" : "2px dashed #ddd",
+            border: attachmentUrl ? "2px solid var(--border-color)" : "2px dashed var(--border-color)",
             borderRadius: 2,
             p: 2,
-            backgroundColor: attachmentUrl ? "#fff" : "#fafafa",
+            backgroundColor: attachmentUrl ? "var(--bg-paper)" : "var(--bg-subtle)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
           }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             <AttachFileIcon
-              sx={{ color: attachmentUrl ? "#1976d2" : "#bbb", fontSize: 24 }}
+              sx={{ color: attachmentUrl ? "#1976d2" : "#bbb", fontSize: "1.5rem" }}
             />
             <Box>
               {attachmentUrl ? (
@@ -494,7 +494,7 @@ const DAFormModalFields = ({
                   <Typography
                     sx={{
                       fontWeight: 600,
-                      color: "rgb(33, 61, 112)",
+                      color: "var(--accent-on-bg)",
                       fontSize: "0.9rem",
                     }}>
                     File name:{" "}
@@ -504,12 +504,12 @@ const DAFormModalFields = ({
                   </Typography>
                   <Typography
                     variant="caption"
-                    sx={{ color: "#666", fontSize: "11px" }}>
+                    sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
                     Click VIEW to preview the file
                   </Typography>
                 </>
               ) : isKpisLoading ? (
-                <Typography sx={{ color: "#666", fontSize: "0.9rem" }}>
+                <Typography sx={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
                   Loading attachment...
                 </Typography>
               ) : (
@@ -535,7 +535,7 @@ const DAFormModalFields = ({
                 borderRadius: 1,
                 px: 1.5,
                 gap: 0.5,
-                "&:hover": { backgroundColor: "#e3f2fd" },
+                "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)" },
               }}>
               <VisibilityIcon fontSize="small" />
               <Typography variant="caption" sx={{ fontWeight: 600 }}>
@@ -576,7 +576,7 @@ const DAFormModalFields = ({
           <TableContainer component={Paper} sx={{ width: "100%" }}>
             <Table>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                   <TableCell sx={{ fontWeight: 700, width: "50%" }}>
                     PERFORMANCE METRICS
                   </TableCell>
@@ -591,7 +591,7 @@ const DAFormModalFields = ({
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell sx={{ borderRight: "1px solid #e0e0e0" }}>
+                  <TableCell sx={{ borderRight: "1px solid var(--border-color)" }}>
                     <Box sx={{ display: "flex", gap: 1 }}>
                       <Box sx={{ flex: 1, fontWeight: 600 }}>
                         Key Performance Indicators
@@ -602,7 +602,7 @@ const DAFormModalFields = ({
                       </Box>
                     </Box>
                   </TableCell>
-                  <TableCell sx={{ borderRight: "1px solid #e0e0e0" }}>
+                  <TableCell sx={{ borderRight: "1px solid var(--border-color)" }}>
                     <Box sx={{ display: "flex", gap: 1 }}>
                       <Box
                         sx={{ flex: 1, textAlign: "center", fontWeight: 600 }}>
@@ -619,7 +619,7 @@ const DAFormModalFields = ({
               <TableBody>
                 {kpisList.map((kpi, index) => (
                   <TableRow key={kpi.source_kpi_id || index}>
-                    <TableCell sx={{ borderRight: "1px solid #e0e0e0" }}>
+                    <TableCell sx={{ borderRight: "1px solid var(--border-color)" }}>
                       <Box sx={{ display: "flex", gap: 1 }}>
                         <Box sx={{ flex: 1 }}>
                           <Typography
@@ -661,7 +661,7 @@ const DAFormModalFields = ({
                         </Box>
                       </Box>
                     </TableCell>
-                    <TableCell sx={{ borderRight: "1px solid #e0e0e0" }}>
+                    <TableCell sx={{ borderRight: "1px solid var(--border-color)" }}>
                       <Box sx={{ display: "flex", gap: 1 }}>
                         <Box
                           sx={{
@@ -724,9 +724,10 @@ const DAFormModalFields = ({
         maxWidth={false}
         PaperProps={{
           sx: {
-            width: "77vw",
+            width: { xs: "96vw", md: "77vw" },
             height: "92vh",
-            maxWidth: "80vw",
+            maxWidth: { xs: "96vw", md: "80vw" },
+            m: { xs: 1, md: 4 },
             maxHeight: "92vh",
             borderRadius: 2,
           },
@@ -739,7 +740,7 @@ const DAFormModalFields = ({
             borderBottom: "1px solid",
             borderColor: "divider",
             py: 1.5,
-            backgroundColor: "#f8f9fa",
+            backgroundColor: "var(--bg-subtle)",
           }}>
           <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
             {attachmentFilename}
@@ -793,7 +794,7 @@ const DAFormModalFields = ({
               height="100%"
               flexDirection="column"
               gap={1}>
-              <AttachFileIcon sx={{ fontSize: 64, color: "text.secondary" }} />
+              <AttachFileIcon sx={{ fontSize: "4rem", color: "text.secondary" }} />
               <Typography variant="h6" color="text.secondary">
                 {attachmentFilename}
               </Typography>

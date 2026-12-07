@@ -229,8 +229,8 @@ const EvaluationRecommendationModalFields = ({
             elevation={0}
             sx={{
               p: 3,
-              border: "1px solid #e0e0e0",
-              backgroundColor: isViewMode ? "#fafafa" : "white",
+              border: "1px solid var(--border-color)",
+              backgroundColor: isViewMode ? "var(--bg-subtle)" : "var(--bg-paper)",
             }}>
             <FormControl component="fieldset" fullWidth disabled={isViewMode}>
               <FormLabel
@@ -264,9 +264,9 @@ const EvaluationRecommendationModalFields = ({
                     control={
                       <Radio
                         sx={{
-                          color: isViewMode ? "#9e9e9e" : "rgb(33, 61, 112)",
+                          color: isViewMode ? "var(--text-muted)" : "var(--accent-on-bg)",
                           "&.Mui-checked": {
-                            color: isViewMode ? "#757575" : "rgb(33, 61, 112)",
+                            color: isViewMode ? "var(--text-muted)" : "var(--accent-on-bg)",
                           },
                         }}
                       />
@@ -279,7 +279,7 @@ const EvaluationRecommendationModalFields = ({
                       </Box>
                     }
                     sx={{
-                      border: "1px solid #e0e0e0",
+                      border: "1px solid var(--border-color)",
                       borderRadius: "8px",
                       px: 4,
                       py: 2,
@@ -290,12 +290,12 @@ const EvaluationRecommendationModalFields = ({
                       backgroundColor:
                         getRatingForItem(item.id) === scale.id
                           ? isViewMode
-                            ? "#e0e0e0"
-                            : "rgba(33, 61, 112, 0.08)"
-                          : "white",
+                            ? "var(--bg-subtle)"
+                            : "color-mix(in srgb, var(--palette-primary) 8%, transparent)"
+                          : "var(--bg-paper)",
                       "&:hover": {
                         backgroundColor: !isViewMode
-                          ? "rgba(33, 61, 112, 0.04)"
+                          ? "color-mix(in srgb, var(--palette-primary) 4%, transparent)"
                           : undefined,
                       },
                     }}
@@ -312,7 +312,7 @@ const EvaluationRecommendationModalFields = ({
                 sx={{
                   mt: 2,
                   "& .MuiOutlinedInput-root": {
-                    backgroundColor: isViewMode ? "#f5f5f5" : "white",
+                    backgroundColor: isViewMode ? "var(--bg-subtle)" : "var(--bg-paper)",
                   },
                 }}
               />
@@ -369,7 +369,7 @@ const EvaluationRecommendationModalFields = ({
                 value={formValues.employee_name || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -379,7 +379,7 @@ const EvaluationRecommendationModalFields = ({
                 value={formValues.employee_code || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
 
@@ -389,7 +389,7 @@ const EvaluationRecommendationModalFields = ({
                 value={formValues.position_title || ""}
                 disabled
                 fullWidth
-                sx={{ bgcolor: "white" }}
+                sx={{ bgcolor: "var(--bg-paper)" }}
               />
             </Box>
           </Box>
@@ -429,7 +429,7 @@ const EvaluationRecommendationModalFields = ({
                         fullWidth: true,
                         error: !!errors.probation_start_date,
                         helperText: errors.probation_start_date?.message,
-                        sx: { bgcolor: "white" },
+                        sx: { bgcolor: "var(--bg-paper)" },
                       },
                     }}
                   />
@@ -459,7 +459,7 @@ const EvaluationRecommendationModalFields = ({
                         fullWidth: true,
                         error: !!errors.probation_end_date,
                         helperText: errors.probation_end_date?.message,
-                        sx: { bgcolor: "white" },
+                        sx: { bgcolor: "var(--bg-paper)" },
                       },
                     }}
                   />
@@ -506,13 +506,13 @@ const EvaluationRecommendationModalFields = ({
                 <col style={{ width: "420px" }} />
               </colgroup>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
                   <TableCell
                     colSpan={2}
                     sx={{
                       fontWeight: 700,
                       textAlign: "center",
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     PERFORMANCE METRICS
                   </TableCell>
@@ -534,7 +534,7 @@ const EvaluationRecommendationModalFields = ({
                     sx={{
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Key Performance Indicators
                   </TableCell>
@@ -543,7 +543,7 @@ const EvaluationRecommendationModalFields = ({
                       textAlign: "center",
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Target
                   </TableCell>
@@ -552,7 +552,7 @@ const EvaluationRecommendationModalFields = ({
                       textAlign: "center",
                       fontWeight: 600,
                       p: 2,
-                      borderRight: "1px solid #e0e0e0",
+                      borderRight: "1px solid var(--border-color)",
                     }}>
                     Actual
                     {!isReadOnly && (
@@ -587,7 +587,7 @@ const EvaluationRecommendationModalFields = ({
                       sx={{
                         p: 2,
                         verticalAlign: "top",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <Typography
                         variant="body2"
@@ -605,7 +605,7 @@ const EvaluationRecommendationModalFields = ({
                         p: 2,
                         verticalAlign: "top",
                         textAlign: "center",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <TextField
                         size="small"
@@ -625,7 +625,7 @@ const EvaluationRecommendationModalFields = ({
                         p: 2,
                         verticalAlign: "top",
                         textAlign: "center",
-                        borderRight: "1px solid #e0e0e0",
+                        borderRight: "1px solid var(--border-color)",
                       }}>
                       <TextField
                         size="small"
@@ -670,7 +670,7 @@ const EvaluationRecommendationModalFields = ({
                                 : "#fffef7",
                             "& fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                     kpi.actual_performance !== undefined &&
                                     kpi.actual_performance !== ""
@@ -680,7 +680,7 @@ const EvaluationRecommendationModalFields = ({
                             },
                             "&:hover fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                     kpi.actual_performance !== undefined &&
                                     kpi.actual_performance !== ""
@@ -689,7 +689,7 @@ const EvaluationRecommendationModalFields = ({
                             },
                             "&.Mui-focused fieldset": {
                               borderColor: isReadOnly
-                                ? "#e0e0e0"
+                                ? "var(--border-color)"
                                 : kpi.actual_performance !== null &&
                                     kpi.actual_performance !== undefined &&
                                     kpi.actual_performance !== ""
@@ -717,15 +717,15 @@ const EvaluationRecommendationModalFields = ({
                         sx={{
                           width: "100%",
                           "& .MuiOutlinedInput-root": {
-                            backgroundColor: "white",
+                            backgroundColor: "var(--bg-paper)",
                             "& fieldset": {
-                              borderColor: "#e0e0e0",
+                              borderColor: "var(--border-color)",
                             },
                             "&:hover fieldset": {
-                              borderColor: isReadOnly ? "#e0e0e0" : "#bdbdbd",
+                              borderColor: isReadOnly ? "var(--border-color)" : "var(--border-color)",
                             },
                             "&.Mui-focused fieldset": {
-                              borderColor: isReadOnly ? "#e0e0e0" : "#1976d2",
+                              borderColor: isReadOnly ? "var(--border-color)" : "#1976d2",
                             },
                           },
                         }}
@@ -891,7 +891,7 @@ const EvaluationRecommendationModalFields = ({
                               size: "small",
                               error: !!errors.extension_end_date,
                               helperText: errors.extension_end_date?.message,
-                              sx: { bgcolor: "white", width: "200px" },
+                              sx: { bgcolor: "var(--bg-paper)", width: "200px" },
                             },
                           }}
                         />
@@ -917,7 +917,7 @@ const EvaluationRecommendationModalFields = ({
                   minRows={3}
                   disabled={isReadOnly}
                   placeholder="Optional remarks about the recommendation"
-                  sx={{ bgcolor: "white" }}
+                  sx={{ bgcolor: "var(--bg-paper)" }}
                 />
               )}
             />
@@ -951,8 +951,8 @@ const EvaluationRecommendationModalFields = ({
                   variant="subtitle1"
                   sx={{
                     fontWeight: 600,
-                    color: "rgb(33, 61, 112)",
-                    backgroundColor: "#f0f4f8",
+                    color: "var(--accent-on-bg)",
+                    backgroundColor: "var(--bg-subtle)",
                     padding: "8px 16px",
                     borderRadius: "4px",
                     flex: 1,
@@ -971,7 +971,7 @@ const EvaluationRecommendationModalFields = ({
                       sx={{
                         height: 6,
                         borderRadius: 3,
-                        backgroundColor: "#e0e0e0",
+                        backgroundColor: "var(--bg-subtle)",
                         "& .MuiLinearProgress-bar": {
                           backgroundColor: "#4CAF50",
                         },
@@ -1052,7 +1052,7 @@ const EvaluationRecommendationModalFields = ({
                               minRows={2}
                               size="small"
                               disabled={isReadOnly}
-                              sx={{ bgcolor: "white" }}
+                              sx={{ bgcolor: "var(--bg-paper)" }}
                             />
                           )}
                         />
@@ -1091,7 +1091,7 @@ const EvaluationRecommendationModalFields = ({
                                 fullWidth
                                 size="small"
                                 disabled={isReadOnly}
-                                sx={{ mt: 1, bgcolor: "white" }}
+                                sx={{ mt: 1, bgcolor: "var(--bg-paper)" }}
                               />
                             )}
                           />
@@ -1118,7 +1118,7 @@ const EvaluationRecommendationModalFields = ({
                                 textField: {
                                   size: "small",
                                   fullWidth: true,
-                                  sx: { bgcolor: "white" },
+                                  sx: { bgcolor: "var(--bg-paper)" },
                                 },
                               }}
                             />
@@ -1136,7 +1136,7 @@ const EvaluationRecommendationModalFields = ({
                               fullWidth
                               size="small"
                               disabled={isReadOnly}
-                              sx={{ bgcolor: "white" }}
+                              sx={{ bgcolor: "var(--bg-paper)" }}
                             />
                           )}
                         />
@@ -1162,7 +1162,7 @@ const EvaluationRecommendationModalFields = ({
                                 textField: {
                                   size: "small",
                                   fullWidth: true,
-                                  sx: { bgcolor: "#f5f5f5" },
+                                  sx: { bgcolor: "var(--bg-subtle)" },
                                 },
                               }}
                             />

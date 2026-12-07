@@ -1,6 +1,20 @@
 @use "styles/mixins.scss";
+@use "styles/theme-vars";
+@use "styles/modal";
+@use "styles/tables";
+
 * {
   padding: 0;
   margin: 0;
   box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", "Roboto", "Helvetica", "Arial", sans-serif;
+}
+
+// Kept from the old sidebar styles, which applied it app-wide:
+// row/action menus rely on the narrower icon column.
+.MuiListItemIcon-root {
+  min-width: 36px !important;
 }

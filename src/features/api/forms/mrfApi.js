@@ -191,6 +191,18 @@ const mrfApi = sedarApi
         providesTags: ["mrfEmployees"],
       }),
 
+      // Employees that can be replaced for a separation type, each with the position to fill.
+      getMrfReplacementOptions: build.query({
+        query: (requisitionTypeId) => ({
+          url: "employees/mrf-replacement-options",
+          params: {
+            requisition_type_id: requisitionTypeId,
+            pagination: "none",
+          },
+        }),
+        providesTags: ["mrfEmployees"],
+      }),
+
       // Fills the "Select Employee" dropdown for "Replacement due to Employee Movement".
       // Each item carries the moved employee, old position, new position, job level,
       // expected salary, move_status and the source_mrf_submission_id.
@@ -381,6 +393,7 @@ export const {
   useLazyGetMrfPositionsQuery,
   useGetMrfEmployeeReplacementQuery,
   useLazyGetMrfEmployeeReplacementQuery,
+  useGetMrfReplacementOptionsQuery,
   useGetMrfMovementSourcesQuery,
   useLazyGetMrfMovementSourcesQuery,
   useCreateMrfSubmissionMutation,

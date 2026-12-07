@@ -556,7 +556,7 @@ const PendingRegistrationCancelled = ({
                 <Typography
                   sx={{
                     color: "white",
-                    fontSize: "30px",
+                    fontSize: "1.875rem",
                     fontWeight: "normal",
                   }}>
                   ?
@@ -567,7 +567,7 @@ const PendingRegistrationCancelled = ({
               variant="h5"
               sx={{
                 fontWeight: 600,
-                color: "rgb(25, 45, 84)",
+                color: "var(--accent-on-bg)",
                 marginBottom: 0,
               }}>
               {getConfirmationTitle()}
@@ -578,8 +578,8 @@ const PendingRegistrationCancelled = ({
               variant="body1"
               sx={{
                 marginBottom: 2,
-                fontSize: "16px",
-                color: "#333",
+                fontSize: "1rem",
+                color: "var(--text-primary)",
                 fontWeight: 400,
               }}>
               {getConfirmationMessage()}
@@ -587,8 +587,8 @@ const PendingRegistrationCancelled = ({
             <Typography
               variant="body2"
               sx={{
-                fontSize: "14px",
-                color: "#666",
+                fontSize: "0.875rem",
+                color: "var(--text-muted)",
                 fontWeight: 500,
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",

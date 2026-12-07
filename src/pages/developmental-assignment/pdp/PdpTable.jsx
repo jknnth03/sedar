@@ -27,6 +27,7 @@ import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
 import NoDataFound from "../../NoDataFound";
 import Overdue from "../../../assets/clock-alert.svg";
 
+import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
 const PdpTable = ({
   submissionsList = [],
   isLoadingState = false,
@@ -63,7 +64,7 @@ const PdpTable = ({
         label: "FOR APPROVAL",
       },
       FOR_ASSESSMENT: {
-        bg: "#e3f2fd",
+        bg: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
         color: "#1976d2",
         label: "FOR ASSESSMENT",
       },
@@ -80,7 +81,7 @@ const PdpTable = ({
       APPROVED: { bg: "#e8f5e9", color: "#2e7d32", label: "APPROVED" },
       REJECTED: { bg: "#ffebee", color: "#d32f2f", label: "RETURNED" },
       RETURNED: { bg: "#ffebee", color: "#d32f2f", label: "RETURNED" },
-      CANCELLED: { bg: "#f5f5f5", color: "#757575", label: "CANCELLED" },
+      CANCELLED: { bg: "var(--bg-subtle)", color: "var(--text-muted)", label: "CANCELLED" },
       AWAITING_RESUBMISSION: {
         bg: "#f3e5f5",
         color: "#9c27b0",
@@ -92,7 +93,7 @@ const PdpTable = ({
         label: "FOR SUBMISSION",
       },
       DA_IN_PROGRESS: {
-        bg: "#e3f2fd",
+        bg: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
         color: "#1976d2",
         label: "IN PROGRESS",
       },
@@ -102,15 +103,15 @@ const PdpTable = ({
         label: "APPROVED",
       },
       DRAFT: {
-        bg: "#f5f5f5",
-        color: "#757575",
+        bg: "var(--bg-subtle)",
+        color: "var(--text-muted)",
         label: "DRAFT",
       },
     };
     return (
       statusColors[status] || {
-        bg: "#f5f5f5",
-        color: "#757575",
+        bg: "var(--bg-subtle)",
+        color: "var(--text-muted)",
         label: status?.replace(/_/g, " ")?.toUpperCase() || "UNKNOWN",
       }
     );
@@ -197,18 +198,7 @@ const PdpTable = ({
         <TableBody
           sx={{ height: submissionsList.length === 0 ? "100%" : "auto" }}>
           {isLoadingState ? (
-            <TableRow sx={{ height: "100%" }}>
-              <TableCell
-                colSpan={totalColumns}
-                align="center"
-                sx={{
-                  ...styles.loadingCell,
-                  height: "100%",
-                  verticalAlign: "middle",
-                }}>
-                <CircularProgress size={32} sx={styles.loadingSpinner} />
-              </TableCell>
-            </TableRow>
+            <TableSkeletonRows columns={totalColumns} />
           ) : error ? (
             <TableRow sx={{ height: "100%" }}>
               <TableCell
@@ -321,7 +311,7 @@ const PdpTable = ({
                           color: statusInfo.color,
                           border: `1px solid ${statusInfo.color}`,
                           fontWeight: 600,
-                          fontSize: "11px",
+                          fontSize: "0.6875rem",
                           height: "24px",
                           borderRadius: "12px",
                           "& .MuiChip-label": {
@@ -348,7 +338,7 @@ const PdpTable = ({
                             color: "white",
                             textTransform: "uppercase",
                             fontWeight: 600,
-                            fontSize: "11px",
+                            fontSize: "0.6875rem",
                             padding: "4px 12px",
                             "&:hover": {
                               backgroundColor: "#388e3c",
@@ -366,7 +356,7 @@ const PdpTable = ({
                             color: "#f44336",
                             textTransform: "uppercase",
                             fontWeight: 600,
-                            fontSize: "11px",
+                            fontSize: "0.6875rem",
                             padding: "4px 12px",
                             "&:hover": {
                               borderColor: "#d32f2f",

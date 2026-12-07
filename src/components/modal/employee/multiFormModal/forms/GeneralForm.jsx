@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useFormContext } from "react-hook-form";
-import { Box, Alert, CircularProgress } from "@mui/material";
+import { Box, Alert } from "@mui/material";
 import { useLazyGetAllShowReligionsQuery } from "../../../../../features/api/extras/religionsApi";
 import {
   useLazyGetAllShowPrefixesQuery,
@@ -42,8 +42,6 @@ const GeneralForm = ({
     nationalities: false,
     mrf: false,
   });
-
-  const [formInitialized, setFormInitialized] = useState(false);
 
   const [
     triggerReligions,
@@ -297,32 +295,6 @@ const GeneralForm = ({
     fetchNextId();
   }, [watchedPrefix, getNextId, setValue, mode, isReadOnly]);
 
-  useEffect(() => {
-    let retryCount = 0;
-    const maxRetries = 5;
-
-    const initializeForm = () => {
-      const currentValues = getValues();
-
-      if (
-        !currentValues.submission_title &&
-        selectedGeneral &&
-        (mode === "edit" || mode === "view")
-      ) {
-        if (retryCount < maxRetries) {
-          retryCount++;
-          setTimeout(initializeForm, 200);
-          return;
-        }
-      }
-
-      setFormInitialized(true);
-    };
-
-    const timer = setTimeout(initializeForm, 100);
-    return () => clearTimeout(timer);
-  }, [getValues, selectedGeneral, mode]);
-
   const handleDropdownFocus = useCallback(
     (dropdownName) => {
       if (mode === "view" || isViewMode || dropdownsLoaded[dropdownName])
@@ -392,18 +364,6 @@ const GeneralForm = ({
     nextIdError ||
     uniqueCheckError ||
     manpowerError;
-
-  if (!formInitialized) {
-    return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        minHeight="200px">
-        <CircularProgress />
-      </Box>
-    );
-  }
 
   return (
     <Box className="general-form" sx={{ width: "100%" }}>

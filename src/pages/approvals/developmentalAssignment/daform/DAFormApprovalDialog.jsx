@@ -335,11 +335,11 @@ const DAFormApprovalDialog = ({
                 <Box
                   sx={{
                     border: attachmentUrl
-                      ? "2px solid #ddd"
-                      : "2px dashed #ddd",
+                      ? "2px solid var(--border-color)"
+                      : "2px dashed var(--border-color)",
                     borderRadius: 2,
                     p: 2,
-                    backgroundColor: attachmentUrl ? "#fff" : "#fafafa",
+                    backgroundColor: attachmentUrl ? "var(--bg-paper)" : "var(--bg-subtle)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -348,7 +348,7 @@ const DAFormApprovalDialog = ({
                     <AttachFileIcon
                       sx={{
                         color: attachmentUrl ? "#1976d2" : "#bbb",
-                        fontSize: 24,
+                        fontSize: "1.5rem",
                       }}
                     />
                     <Box>
@@ -357,7 +357,7 @@ const DAFormApprovalDialog = ({
                           <Typography
                             sx={{
                               fontWeight: 600,
-                              color: "rgb(33, 61, 112)",
+                              color: "var(--accent-on-bg)",
                               fontSize: "0.9rem",
                             }}>
                             File name:{" "}
@@ -367,7 +367,7 @@ const DAFormApprovalDialog = ({
                           </Typography>
                           <Typography
                             variant="caption"
-                            sx={{ color: "#666", fontSize: "11px" }}>
+                            sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
                             Click VIEW to preview the file
                           </Typography>
                         </>
@@ -393,7 +393,7 @@ const DAFormApprovalDialog = ({
                         borderRadius: 1,
                         px: 1.5,
                         gap: 0.5,
-                        "&:hover": { backgroundColor: "#e3f2fd" },
+                        "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)" },
                       }}>
                       <VisibilityIcon fontSize="small" />
                       <Typography variant="caption" sx={{ fontWeight: 600 }}>
@@ -413,7 +413,7 @@ const DAFormApprovalDialog = ({
                       gap: 1,
                       mb: 2,
                     }}>
-                    <TrendingUpIcon sx={{ color: "rgb(33, 61, 112)" }} />
+                    <TrendingUpIcon sx={{ color: "var(--accent-on-bg)" }} />
                     <Typography
                       variant="subtitle2"
                       sx={styles.sectionTitleStyles}>
@@ -427,9 +427,9 @@ const DAFormApprovalDialog = ({
                         key={objective.id}
                         sx={{
                           p: 2,
-                          backgroundColor: "#f8f9fa",
+                          backgroundColor: "var(--bg-subtle)",
                           borderRadius: "8px",
-                          border: "1px solid #e0e0e0",
+                          border: "1px solid var(--border-color)",
                         }}>
                         <Box
                           sx={{
@@ -442,8 +442,8 @@ const DAFormApprovalDialog = ({
                             variant="subtitle2"
                             sx={{
                               fontWeight: 700,
-                              color: "rgb(33, 61, 112)",
-                              fontSize: "14px",
+                              color: "var(--accent-on-bg)",
+                              fontSize: "0.875rem",
                             }}>
                             {index + 1}. {objective.objective_name}
                           </Typography>
@@ -451,7 +451,7 @@ const DAFormApprovalDialog = ({
                             label={`${objective.distribution_percentage}%`}
                             size="small"
                             sx={{
-                              backgroundColor: "rgb(33, 61, 112)",
+                              backgroundColor: "var(--palette-primary)",
                               color: "white",
                               fontWeight: 600,
                             }}
@@ -467,8 +467,8 @@ const DAFormApprovalDialog = ({
                             <Typography
                               variant="caption"
                               sx={{
-                                color: "#666",
-                                fontSize: "11px",
+                                color: "var(--text-muted)",
+                                fontSize: "0.6875rem",
                                 fontWeight: 600,
                                 textTransform: "uppercase",
                                 letterSpacing: "0.5px",
@@ -478,8 +478,8 @@ const DAFormApprovalDialog = ({
                             <Typography
                               variant="body2"
                               sx={{
-                                color: "#333",
-                                fontSize: "13px",
+                                color: "var(--text-primary)",
+                                fontSize: "0.8125rem",
                                 mt: 0.5,
                                 whiteSpace: "pre-wrap",
                               }}>
@@ -492,14 +492,14 @@ const DAFormApprovalDialog = ({
                               gap: 2,
                               mt: 1,
                               pt: 1,
-                              borderTop: "1px solid #e0e0e0",
+                              borderTop: "1px solid var(--border-color)",
                             }}>
                             <Box sx={{ flex: 1 }}>
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: "#666",
-                                  fontSize: "11px",
+                                  color: "var(--text-muted)",
+                                  fontSize: "0.6875rem",
                                   fontWeight: 600,
                                   textTransform: "uppercase",
                                 }}>
@@ -508,8 +508,8 @@ const DAFormApprovalDialog = ({
                               <Typography
                                 variant="body2"
                                 sx={{
-                                  color: "#333",
-                                  fontSize: "13px",
+                                  color: "var(--text-primary)",
+                                  fontSize: "0.8125rem",
                                   fontWeight: 600,
                                   mt: 0.5,
                                 }}>
@@ -520,8 +520,8 @@ const DAFormApprovalDialog = ({
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: "#666",
-                                  fontSize: "11px",
+                                  color: "var(--text-muted)",
+                                  fontSize: "0.6875rem",
                                   fontWeight: 600,
                                   textTransform: "uppercase",
                                 }}>
@@ -530,8 +530,8 @@ const DAFormApprovalDialog = ({
                               <Typography
                                 variant="body2"
                                 sx={{
-                                  color: "#333",
-                                  fontSize: "13px",
+                                  color: "var(--text-primary)",
+                                  fontSize: "0.8125rem",
                                   fontWeight: 600,
                                   mt: 0.5,
                                 }}>
@@ -544,8 +544,8 @@ const DAFormApprovalDialog = ({
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: "#666",
-                                  fontSize: "11px",
+                                  color: "var(--text-muted)",
+                                  fontSize: "0.6875rem",
                                   fontWeight: 600,
                                   textTransform: "uppercase",
                                 }}>
@@ -554,8 +554,8 @@ const DAFormApprovalDialog = ({
                               <Typography
                                 variant="body2"
                                 sx={{
-                                  color: "#333",
-                                  fontSize: "13px",
+                                  color: "var(--text-primary)",
+                                  fontSize: "0.8125rem",
                                   mt: 0.5,
                                 }}>
                                 {objective.remarks}
@@ -722,7 +722,7 @@ const DAFormApprovalDialog = ({
             borderBottom: "1px solid",
             borderColor: "divider",
             py: 1.5,
-            backgroundColor: "#f8f9fa",
+            backgroundColor: "var(--bg-subtle)",
           }}>
           <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
             {attachmentFilename}
@@ -776,7 +776,7 @@ const DAFormApprovalDialog = ({
               height="100%"
               flexDirection="column"
               gap={1}>
-              <AttachFileIcon sx={{ fontSize: 64, color: "text.secondary" }} />
+              <AttachFileIcon sx={{ fontSize: "4rem", color: "text.secondary" }} />
               <Typography variant="h6" color="text.secondary">
                 {attachmentFilename}
               </Typography>

@@ -388,7 +388,7 @@ const DataChangeAttachmentFields = ({
                             sx={{
                               ...fileNameStyles,
                               cursor: "default",
-                              color: isNewFile ? "rgb(33, 61, 112)" : "#1976d2",
+                              color: isNewFile ? "var(--accent-on-bg)" : "#1976d2",
                             }}
                             onClick={(e) => handleFilenameClick(e, index)}>
                             {isNewFile ? "New file selected: " : "File name: "}
@@ -404,8 +404,8 @@ const DataChangeAttachmentFields = ({
                               variant="caption"
                               sx={{
                                 display: "block",
-                                color: "#666",
-                                fontSize: "11px",
+                                color: "var(--text-muted)",
+                                fontSize: "0.6875rem",
                                 marginTop: 0.5,
                               }}>
                               Click anywhere in this box to replace the file
@@ -417,7 +417,7 @@ const DataChangeAttachmentFields = ({
                           <Typography
                             sx={{
                               fontWeight: 600,
-                              color: "rgb(33, 61, 112)",
+                              color: "var(--accent-on-bg)",
                               fontSize: "0.9rem",
                             }}>
                             UPLOAD ATTACHMENT (PDF ONLY)
@@ -492,8 +492,8 @@ const DataChangeAttachmentFields = ({
               marginTop: 1,
               opacity: canAddNewLine() ? 1 : 0.6,
               "&:disabled": {
-                backgroundColor: "#cccccc !important",
-                color: "#666666 !important",
+                backgroundColor: "var(--bg-subtle) !important",
+                color: "var(--text-muted) !important",
               },
             }}>
             ADD LINE

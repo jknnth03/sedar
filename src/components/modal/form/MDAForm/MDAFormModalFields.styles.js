@@ -10,9 +10,9 @@ export const infoSectionContainerStyles = {
 
 export const infoSectionTitleStyles = {
   fontWeight: "bold",
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   marginBottom: 1.5,
-  fontSize: "11px",
+  fontSize: "0.6875rem",
   textTransform: "uppercase",
   letterSpacing: "0.5px",
 };
@@ -23,18 +23,18 @@ export const infoFieldContainerStyles = {
 
 export const infoFieldLabelStyles = {
   fontWeight: "bold",
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   marginBottom: 0.5,
-  fontSize: "11px",
+  fontSize: "0.6875rem",
   textTransform: "uppercase",
   letterSpacing: "0.5px",
 };
 
 export const infoFieldValueStyles = {
-  fontSize: "14px",
+  fontSize: "0.875rem",
   fontWeight: 600,
   lineHeight: 1.3,
-  color: "#1a1a1a",
+  color: "var(--text-primary)",
   overflow: "hidden",
   textOverflow: "ellipsis",
   display: "-webkit-box",

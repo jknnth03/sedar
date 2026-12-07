@@ -83,7 +83,7 @@ const ApproversDialog = ({ open, onClose, position }) => {
       }}>
       <DialogTitle>
         <Box display="flex" justifyContent="center" alignItems="center" mb={1}>
-          <GroupIcon sx={{ fontSize: 60, color: "#55b8ff" }} />
+          <GroupIcon sx={{ fontSize: "3.75rem", color: "#55b8ff" }} />
         </Box>
         <Typography
           variant="h6"
@@ -152,9 +152,9 @@ const ApproversDialog = ({ open, onClose, position }) => {
                       sx={{
                         width: 32,
                         height: 32,
-                        fontSize: "14px",
+                        fontSize: "0.875rem",
                         fontWeight: 600,
-                        backgroundColor: "rgb(33, 61, 112)",
+                        backgroundColor: "var(--palette-primary)",
                       }}>
                       {index + 1}
                     </Avatar>
@@ -186,9 +186,9 @@ const ApproversDialog = ({ open, onClose, position }) => {
             onClick={onClose}
             variant="contained"
             sx={{
-              backgroundColor: "rgb(33, 61, 112)",
+              backgroundColor: "var(--palette-primary)",
               "&:hover": {
-                backgroundColor: "rgb(25, 45, 84)",
+                backgroundColor: "var(--palette-primary-dark)",
               },
             }}>
             Close

@@ -1,0 +1,46 @@
+// ─────────────────────────────────────────────────────────────
+// SEDAR color tokens for SCSS (layout ported from Aurora Store,
+// colors kept SEDAR). These only point at the CSS variables declared
+// in _theme-vars.scss, so this file emits no CSS and can be @use'd
+// from any component.
+// Primary   = SEDAR navy   rgb(33, 61, 112)  #213d70
+// Secondary = SEDAR orange accent            #ff9800
+// ─────────────────────────────────────────────────────────────
+
+$primary-main: var(--palette-primary, #213d70);
+$primary-light: var(--palette-primary-light, #e9f0fb);
+$primary-dark: var(--palette-primary-dark, #142a4f);
+$primary-contrast: #ffffff;
+
+$secondary-main: #ff9800;
+$secondary-light: #ffb74d;
+$secondary-dark: #f57c00;
+
+$status-success: #2e7d32;
+$status-warning: #ed6c02;
+$status-error: #d32f2f;
+$status-info: #0277bd;
+
+$bg-main: var(--bg-main);
+$bg-paper: var(--bg-paper);
+$bg-subtle: var(--bg-subtle);
+$bg-left: var(--bg-left);
+
+$text-primary: var(--text-primary);
+$text-secondary: var(--text-secondary);
+$text-muted: var(--text-muted);
+
+$border-color: var(--border-color);
+
+$nav-text: var(--nav-text);
+$nav-icon: var(--nav-icon);
+
+// Palette color in light mode, a light tint of it in dark mode.
+$accent-on-bg: var(--accent-on-bg);
+
+// Translucent version of a color that may be a CSS variable.
+// (Sass rgba() can't take var(), so use color-mix instead.)
+// Usage: background: alpha($primary-main, 8%);
+@function alpha($color, $percent) {
+  @return color-mix(in srgb, #{$color} #{$percent}, transparent);
+}

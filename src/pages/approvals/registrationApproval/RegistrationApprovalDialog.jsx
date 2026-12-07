@@ -141,19 +141,19 @@ const RegistrationApprovalDialog = ({
               alignItems: "center",
             }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <PersonIcon sx={{ color: "rgb(33, 61, 112)" }} />
+              <PersonIcon sx={{ color: "var(--accent-on-bg)" }} />
               <Typography
                 variant="h6"
                 sx={{
                   fontWeight: 600,
-                  color: "rgb(33, 61, 112)",
-                  fontSize: "16px",
+                  color: "var(--accent-on-bg)",
+                  fontSize: "1rem",
                 }}>
                 VIEW EMPLOYEE REGISTRATION
               </Typography>
             </Box>
             <IconButton onClick={handleClose} size="small">
-              <CloseIcon sx={{ color: "rgb(33, 61, 112)" }} />
+              <CloseIcon sx={{ color: "var(--accent-on-bg)" }} />
             </IconButton>
           </Box>
         </DialogTitle>
@@ -166,20 +166,20 @@ const RegistrationApprovalDialog = ({
               sx={{
                 textAlign: "center",
                 py: 2,
-                backgroundColor: "#ffffff",
+                backgroundColor: "var(--bg-paper)",
                 borderRadius: 2,
               }}>
               <Typography
                 variant="h6"
                 color="text.secondary"
-                sx={{ fontSize: "16px" }}>
+                sx={{ fontSize: "1rem" }}>
                 This submission has already been {status}
               </Typography>
               {submission.reason && (
                 <Typography
                   variant="body2"
                   color="text.secondary"
-                  sx={{ mt: 1, fontSize: "13px" }}>
+                  sx={{ mt: 1, fontSize: "0.8125rem" }}>
                   Reason: {submission.reason}
                 </Typography>
               )}
@@ -205,7 +205,7 @@ const RegistrationApprovalDialog = ({
                   color: "white",
                   minWidth: "100px",
                   height: "40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   borderRadius: 1,
@@ -233,7 +233,7 @@ const RegistrationApprovalDialog = ({
                   color: "white",
                   minWidth: "100px",
                   height: "40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   borderRadius: 1,
@@ -275,13 +275,13 @@ const RegistrationApprovalDialog = ({
             justifyContent="center"
             alignItems="center"
             mb={2}>
-            <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
           </Box>
           <Typography
             variant="h6"
             fontWeight="bold"
             textAlign="center"
-            sx={{ color: "#213d70", fontSize: "18px" }}>
+            sx={{ color: "var(--accent-on-bg)", fontSize: "1.125rem" }}>
             {getConfirmationTitle()}
           </Typography>
         </DialogTitle>
@@ -290,13 +290,13 @@ const RegistrationApprovalDialog = ({
           <Typography
             variant="body1"
             gutterBottom
-            sx={{ fontSize: "14px", mb: 2 }}>
+            sx={{ fontSize: "0.875rem", mb: 2 }}>
             {getConfirmationMessage()}
           </Typography>
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ fontSize: "13px", mb: 3 }}>
+            sx={{ fontSize: "0.8125rem", mb: 3 }}>
             {getSubmissionDisplayName()} - ID: {getSubmissionId()}
           </Typography>
 

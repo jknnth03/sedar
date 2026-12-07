@@ -1,21 +1,15 @@
-import React, { useState, useEffect } from "react";
-import {
-  Button,
-  TextField,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Box,
-  Alert,
-} from "@mui/material";
+import { useState, useEffect } from "react";
+import { Alert } from "@mui/material";
 import { useSnackbar } from "notistack";
 import {
   usePostSeparationReasonMutation,
   useUpdateSeparationReasonMutation,
 } from "../../../features/api/extras/separationReasonsApi";
-import { CONSTANT } from "../../../config/router";
-import EditIcon from "@mui/icons-material/Edit";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import AppModal from "../../app-modal/AppModal";
+import ModalField from "../../app-modal/ModalField";
+import ModalFooter from "../../app-modal/ModalFooter";
 
 export default function SeparationReasonModal({
   open,
@@ -84,81 +78,51 @@ export default function SeparationReasonModal({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose}>
-      <DialogTitle className="dialog_title">
-        <Box className="dialog_title_text">
-          {selectedSeparationReason
-            ? "EDIT SEPARATION REASON"
-            : "ADD SEPARATION REASON"}
-        </Box>
-      </DialogTitle>
+    <AppModal
+      open={open}
+      onClose={handleClose}
+      icon={
+        selectedSeparationReason ? (
+          <EditOutlinedIcon className="app-modal__header-icon" />
+        ) : (
+          <AddCircleOutlineIcon className="app-modal__header-icon" />
+        )
+      }
+      title={
+        selectedSeparationReason
+          ? "Edit Separation Reason"
+          : "Add Separation Reason"
+      }>
+      {errorMessage && (
+        <Alert severity="error" className="app-modal__alert">
+          {errorMessage}
+        </Alert>
+      )}
 
-      <DialogContent>
-        <Box minWidth={300}>
-          {errorMessage && (
-            <Alert severity="error" sx={{ marginTop: 1 }}>
-              {errorMessage}
-            </Alert>
-          )}
-
-          <TextField
+      <div className="app-modal__group">
+        <p className="app-modal__group-label">Separation Reason Details</p>
+        <div className="app-modal__stack">
+          <ModalField
             label="Code"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={adding || updating}
-            sx={{ marginTop: 3 }}
-            placeholder="e.g., SR-0001"
           />
-
-          <TextField
+          <ModalField
             label="Separation Reason Name"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={separationReasonName}
             onChange={(e) => setSeparationReasonName(e.target.value)}
             disabled={adding || updating}
-            placeholder="e.g., Resignation"
           />
-        </Box>
-      </DialogContent>
+        </div>
+      </div>
 
-      <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          variant="contained"
-          color="inherit"
-          className="cancel_button"
-          onClick={handleClose}
-          size="medium"
-          disabled={adding || updating}>
-          <>
-            {CONSTANT.BUTTONS.CANCEL.icon}
-            {CONSTANT.BUTTONS.CANCEL.label}
-          </>
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          size="medium"
-          className="add_button"
-          disabled={adding || updating}>
-          {adding || updating ? (
-            "Saving..."
-          ) : (
-            <>
-              {selectedSeparationReason
-                ? CONSTANT.BUTTONS.ADD.icon2
-                : CONSTANT.BUTTONS.ADD.icon1}
-              {selectedSeparationReason
-                ? CONSTANT.BUTTONS.ADD.label2
-                : CONSTANT.BUTTONS.ADD.label1}
-            </>
-          )}
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <ModalFooter
+        onCancel={handleClose}
+        onSubmit={handleSubmit}
+        loading={!!(adding || updating)}
+        isEdit={!!selectedSeparationReason}
+      />
+    </AppModal>
   );
 }

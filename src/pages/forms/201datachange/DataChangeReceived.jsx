@@ -451,7 +451,7 @@ const DataChangeReceived = ({
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          backgroundColor: "#fafafa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Box
           sx={{
@@ -459,7 +459,7 @@ const DataChangeReceived = ({
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
           }}>
           <DataChangeForapprovalTable
             submissionsList={paginatedSubmissions}
@@ -480,23 +480,23 @@ const DataChangeReceived = ({
 
           <Box
             sx={{
-              borderTop: "1px solid #e0e0e0",
-              backgroundColor: "#f8f9fa",
+              borderTop: "1px solid var(--border-color)",
+              backgroundColor: "var(--bg-subtle)",
               flexShrink: 0,
               "& .MuiTablePagination-root": {
-                color: "#666",
+                color: "var(--text-muted)",
                 "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
                   {
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                     fontWeight: 500,
                   },
                 "& .MuiTablePagination-select": {
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                 },
                 "& .MuiIconButton-root": {
-                  color: "rgb(33, 61, 112)",
+                  color: "var(--accent-on-bg)",
                   "&:hover": {
-                    backgroundColor: "rgba(33, 61, 112, 0.04)",
+                    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                   },
                   "&.Mui-disabled": {
                     color: "#ccc",
@@ -565,7 +565,7 @@ const DataChangeReceived = ({
                 <Typography
                   sx={{
                     color: "white",
-                    fontSize: "30px",
+                    fontSize: "1.875rem",
                     fontWeight: "normal",
                   }}>
                   {getConfirmationIcon().icon}
@@ -576,7 +576,7 @@ const DataChangeReceived = ({
               variant="h5"
               sx={{
                 fontWeight: 600,
-                color: "rgb(25, 45, 84)",
+                color: "var(--accent-on-bg)",
                 marginBottom: 0,
               }}>
               {getConfirmationTitle()}
@@ -587,8 +587,8 @@ const DataChangeReceived = ({
               variant="body1"
               sx={{
                 marginBottom: 2,
-                fontSize: "16px",
-                color: "#333",
+                fontSize: "1rem",
+                color: "var(--text-primary)",
                 fontWeight: 400,
               }}>
               {getConfirmationMessage()}
@@ -596,8 +596,8 @@ const DataChangeReceived = ({
             <Typography
               variant="body2"
               sx={{
-                fontSize: "14px",
-                color: "#666",
+                fontSize: "0.875rem",
+                color: "var(--text-muted)",
                 fontWeight: 500,
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",

@@ -147,7 +147,7 @@ const BiAnnualApprovalDialog = ({
       <TableContainer component={Paper} variant="outlined" sx={{ mt: 2 }}>
         <Table size="small">
           <TableHead>
-            <TableRow sx={{ backgroundColor: "#f5f5f5" }}>
+            <TableRow sx={{ backgroundColor: "var(--bg-subtle)" }}>
               <TableCell sx={{ fontWeight: 600 }}>Objective</TableCell>
               <TableCell sx={{ fontWeight: 600 }}>Deliverable</TableCell>
               <TableCell sx={{ fontWeight: 600 }} align="right">
@@ -232,7 +232,7 @@ const BiAnnualApprovalDialog = ({
                     {item.is_header && (
                       <Typography
                         variant="body2"
-                        sx={{ fontWeight: 600, mb: 1, color: "#333" }}>
+                        sx={{ fontWeight: 600, mb: 1, color: "var(--text-primary)" }}>
                         {item.text}
                       </Typography>
                     )}
@@ -247,7 +247,7 @@ const BiAnnualApprovalDialog = ({
                           sx={{
                             pl: 2,
                             py: 0.5,
-                            borderLeft: "2px solid #e0e0e0",
+                            borderLeft: "2px solid var(--border-color)",
                             ml: 1,
                             mb: 1,
                           }}>
@@ -268,7 +268,7 @@ const BiAnnualApprovalDialog = ({
                               sx={{
                                 mt: 0.5,
                                 fontSize: "0.7rem",
-                                color: "#999",
+                                color: "var(--text-muted)",
                               }}
                             />
                           )}

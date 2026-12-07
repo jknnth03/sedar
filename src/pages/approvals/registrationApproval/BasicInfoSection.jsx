@@ -185,8 +185,8 @@ const BasicInfoSection = ({ submissionData }) => {
       <Typography
         variant="caption"
         sx={{
-          color: "rgb(33, 61, 112)",
-          fontSize: "11px",
+          color: "var(--accent-on-bg)",
+          fontSize: "0.6875rem",
           fontWeight: 600,
           display: "block",
           mb: 0.5,
@@ -197,7 +197,7 @@ const BasicInfoSection = ({ submissionData }) => {
         variant="body2"
         sx={{
           color: "#000000ff",
-          fontSize: "13px",
+          fontSize: "0.8125rem",
           lineHeight: 1.4,
           flex: 1,
           wordBreak: "break-word",
@@ -212,8 +212,8 @@ const BasicInfoSection = ({ submissionData }) => {
   const SectionContainer = ({ title, children }) => (
     <Box
       sx={{
-        backgroundColor: "#ffffff",
-        border: "1px solid #dee2e6",
+        backgroundColor: "var(--bg-paper)",
+        border: "1px solid var(--border-color)",
         borderRadius: 2,
         p: 3,
         mb: 2,
@@ -222,9 +222,9 @@ const BasicInfoSection = ({ submissionData }) => {
         variant="subtitle2"
         sx={{
           fontWeight: 600,
-          color: "rgb(33, 61, 112)",
+          color: "var(--accent-on-bg)",
           mb: 2,
-          fontSize: "14px",
+          fontSize: "0.875rem",
         }}>
         {title}
       </Typography>
@@ -248,7 +248,7 @@ const BasicInfoSection = ({ submissionData }) => {
   return (
     <>
       <SectionContainer title="GENERAL INFORMATION">
-        <Box sx={{ display: "flex", gap: 6, mb: 1.5 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
           <InfoField
             label="EMPLOYEE CODE"
             value={getGeneralInfo().employee_code || "N/A"}
@@ -263,7 +263,7 @@ const BasicInfoSection = ({ submissionData }) => {
           />
         </Box>
 
-        <Box sx={{ display: "flex", gap: 6 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
           <InfoField label="GENDER" value={getGeneralInfo().gender || "N/A"} />
           <InfoField
             label="CIVIL STATUS"
@@ -277,7 +277,7 @@ const BasicInfoSection = ({ submissionData }) => {
       </SectionContainer>
 
       <SectionContainer title="ADDRESS">
-        <Box sx={{ display: "flex", gap: 6, mb: 1.5 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
           <InfoField
             label="REGION"
             value={getAddress().region?.name || "N/A"}
@@ -292,7 +292,7 @@ const BasicInfoSection = ({ submissionData }) => {
           />
         </Box>
 
-        <Box sx={{ display: "flex", gap: 6 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
           <InfoField
             label="BARANGAY"
             value={getAddress().barangay?.name || "N/A"}
@@ -303,7 +303,7 @@ const BasicInfoSection = ({ submissionData }) => {
       </SectionContainer>
 
       <SectionContainer title="EMPLOYEE POSITION">
-        <Box sx={{ display: "flex", gap: 6, mb: 1.5 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
           <InfoField
             label="POSITION"
             value={getPositionDetails().position?.name || "N/A"}
@@ -318,7 +318,7 @@ const BasicInfoSection = ({ submissionData }) => {
           />
         </Box>
 
-        <Box sx={{ display: "flex", gap: 6 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
           <InfoField
             label="JOB RATE"
             value={formatSalary(getPositionDetails().job_rate)}
@@ -339,7 +339,7 @@ const BasicInfoSection = ({ submissionData }) => {
           <Box
             key={index}
             sx={{ mb: index < getEmploymentTypes().length - 1 ? 2 : 0 }}>
-            <Box sx={{ display: "flex", gap: 6 }}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
               <InfoField
                 label="TYPE"
                 value={empType.employment_type_label || "N/A"}
@@ -364,7 +364,7 @@ const BasicInfoSection = ({ submissionData }) => {
           <Box
             key={index}
             sx={{ mb: index < getAttainments().length - 1 ? 2 : 0 }}>
-            <Box sx={{ display: "flex", gap: 6, mb: 1.5 }}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
               <InfoField
                 label="ATTAINMENT"
                 value={attainment.attainment?.name || "N/A"}
@@ -378,7 +378,7 @@ const BasicInfoSection = ({ submissionData }) => {
                 value={attainment.degree?.name || "N/A"}
               />
             </Box>
-            <Box sx={{ display: "flex", gap: 6, mb: 2 }}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 2 }}>
               <InfoField
                 label="ACADEMIC YEAR"
                 value={
@@ -396,12 +396,12 @@ const BasicInfoSection = ({ submissionData }) => {
 
             <Box
               sx={{
-                border: "1px solid #e0e0e0",
+                border: "1px solid var(--border-color)",
                 borderRadius: 2,
                 p: 2,
                 backgroundColor: hasAttainmentFile(attainment)
-                  ? "#fafafa"
-                  : "#f5f5f5",
+                  ? "var(--bg-subtle)"
+                  : "var(--bg-subtle)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -411,16 +411,16 @@ const BasicInfoSection = ({ submissionData }) => {
               <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <AttachFileIcon
                   sx={{
-                    color: hasAttainmentFile(attainment) ? "#666" : "#999",
-                    fontSize: 24,
+                    color: hasAttainmentFile(attainment) ? "var(--text-muted)" : "var(--text-muted)",
+                    fontSize: "1.5rem",
                   }}
                 />
                 <Box>
                   <Typography
                     sx={{
-                      fontSize: "14px",
+                      fontSize: "0.875rem",
                       fontWeight: 500,
-                      color: hasAttainmentFile(attainment) ? "#333" : "#999",
+                      color: hasAttainmentFile(attainment) ? "var(--text-primary)" : "var(--text-muted)",
                       mb: 0.5,
                     }}>
                     {hasAttainmentFile(attainment)
@@ -430,8 +430,8 @@ const BasicInfoSection = ({ submissionData }) => {
                   <Typography
                     variant="caption"
                     sx={{
-                      color: "#666",
-                      fontSize: "12px",
+                      color: "var(--text-muted)",
+                      fontSize: "0.75rem",
                     }}>
                     Supporting document
                   </Typography>
@@ -451,17 +451,17 @@ const BasicInfoSection = ({ submissionData }) => {
                   }
                   sx={{
                     backgroundColor: hasAttainmentFile(attainment)
-                      ? "#e3f2fd"
-                      : "#e0e0e0",
-                    color: hasAttainmentFile(attainment) ? "#1976d2" : "#999",
+                      ? "color-mix(in srgb, var(--palette-primary) 10%, transparent)"
+                      : "var(--bg-subtle)",
+                    color: hasAttainmentFile(attainment) ? "#1976d2" : "var(--text-muted)",
                     "&:hover": {
                       backgroundColor: hasAttainmentFile(attainment)
                         ? "#bbdefb"
-                        : "#e0e0e0",
+                        : "var(--bg-subtle)",
                     },
                     "&.Mui-disabled": {
-                      backgroundColor: "#e0e0e0",
-                      color: "#999",
+                      backgroundColor: "var(--bg-subtle)",
+                      color: "var(--text-muted)",
                     },
                   }}
                   title={
@@ -495,7 +495,7 @@ const BasicInfoSection = ({ submissionData }) => {
       </SectionContainer>
 
       <SectionContainer title="ACCOUNT">
-        <Box sx={{ display: "flex", gap: 6, mb: 1.5 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
           <InfoField
             label="SSS NUMBER"
             value={getAccount().sss_number || "N/A"}
@@ -510,7 +510,7 @@ const BasicInfoSection = ({ submissionData }) => {
           />
         </Box>
 
-        <Box sx={{ display: "flex", gap: 6 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
           <InfoField
             label="TIN NUMBER"
             value={getAccount().tin_number || "N/A"}
@@ -524,7 +524,7 @@ const BasicInfoSection = ({ submissionData }) => {
       </SectionContainer>
 
       <SectionContainer title="CONTACT">
-        <Box sx={{ display: "flex", gap: 6 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
           <InfoField
             label="EMAIL ADDRESS"
             value={getContacts().email_address || "N/A"}
@@ -543,22 +543,22 @@ const BasicInfoSection = ({ submissionData }) => {
               <Box
                 key={index}
                 sx={{
-                  border: "1px solid #e0e0e0",
+                  border: "1px solid var(--border-color)",
                   borderRadius: 2,
                   p: 2,
-                  backgroundColor: "#fafafa",
+                  backgroundColor: "var(--bg-subtle)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                 }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <AttachFileIcon sx={{ color: "#666", fontSize: 24 }} />
+                  <AttachFileIcon sx={{ color: "var(--text-muted)", fontSize: "1.5rem" }} />
                   <Box>
                     <Typography
                       sx={{
-                        fontSize: "14px",
+                        fontSize: "0.875rem",
                         fontWeight: 500,
-                        color: "#333",
+                        color: "var(--text-primary)",
                         mb: 0.5,
                       }}>
                       {file.file_name || "Document"}
@@ -566,8 +566,8 @@ const BasicInfoSection = ({ submissionData }) => {
                     <Typography
                       variant="caption"
                       sx={{
-                        color: "#666",
-                        fontSize: "12px",
+                        color: "var(--text-muted)",
+                        fontSize: "0.75rem",
                       }}>
                       {file.file_type?.name || "File"} -{" "}
                       {file.file_description || "No description"}
@@ -582,7 +582,7 @@ const BasicInfoSection = ({ submissionData }) => {
                       handleFileViewerOpen(file.id, file.file_name, "file")
                     }
                     sx={{
-                      backgroundColor: "#e3f2fd",
+                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
                       color: "#1976d2",
                       "&:hover": {
                         backgroundColor: "#bbdefb",
@@ -622,11 +622,11 @@ const BasicInfoSection = ({ submissionData }) => {
             borderBottom: 1,
             borderColor: "divider",
             padding: "16px 24px",
-            backgroundColor: "#f8f9fa",
+            backgroundColor: "var(--bg-subtle)",
           }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <AttachFileIcon sx={{ color: "rgb(33, 61, 112)" }} />
-            <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "16px" }}>
+            <AttachFileIcon sx={{ color: "var(--accent-on-bg)" }} />
+            <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
               Employee Document - {fileName}
             </Typography>
           </Box>
@@ -649,7 +649,7 @@ const BasicInfoSection = ({ submissionData }) => {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
                 flexDirection: "column",
               }}>
               <CircularProgress size={48} />
@@ -669,7 +669,7 @@ const BasicInfoSection = ({ submissionData }) => {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
                 flexDirection: "column",
               }}>
               <Typography variant="h6" color="error" gutterBottom>
@@ -697,7 +697,7 @@ const BasicInfoSection = ({ submissionData }) => {
               sx={{
                 width: "100%",
                 height: "100%",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
                 position: "relative",
               }}>
               <iframe
@@ -722,22 +722,22 @@ const BasicInfoSection = ({ submissionData }) => {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               }}>
               <Box textAlign="center">
                 <AttachFileIcon
-                  sx={{ fontSize: 64, color: "text.secondary", mb: 2 }}
+                  sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }}
                 />
                 <Typography
                   variant="h6"
                   color="text.secondary"
-                  sx={{ fontSize: "18px" }}>
+                  sx={{ fontSize: "1.125rem" }}>
                   {fileName}
                 </Typography>
                 <Typography
                   variant="body2"
                   color="text.secondary"
-                  sx={{ mt: 1, fontSize: "14px" }}>
+                  sx={{ mt: 1, fontSize: "0.875rem" }}>
                   File preview not available
                 </Typography>
                 <Button

@@ -46,8 +46,8 @@ export const validatePositionForm = (formData, currentMode) => {
   const newErrors = {
     titles: !formData.titles,
     code: !formData.code || !formData.code.trim(),
+    job_band: !formData.job_band,
     job_level: !formData.job_level,
-    pay_frequency: !formData.pay_frequency,
     schedule: !formData.schedule,
     team: !formData.team,
     charging: !formData.charging,
@@ -95,8 +95,8 @@ export const buildFormDataPayload = (
     formDataToSend.append("superior_id", formData.superior_name);
   }
   formDataToSend.append("headcount", formData.headcount ?? "");
+  formDataToSend.append("job_band_id", formData.job_band?.id ?? "");
   formDataToSend.append("job_level_id", formData.job_level);
-  formDataToSend.append("pay_frequency", formData.pay_frequency);
   formDataToSend.append("expected_salary", formData.expected_salary ?? "");
   formDataToSend.append("schedule_id", formData.schedule);
   formDataToSend.append("team_id", formData.team);

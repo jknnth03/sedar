@@ -58,17 +58,10 @@ const catOneApprovalApi = sedarApi
         ],
       }),
       approveCatOne: build.mutation({
-        query: ({ id, comments }) => {
-          const body = {};
-          if (comments && comments.trim()) {
-            body.comments = comments.trim();
-          }
-          return {
-            url: `da-approvals/cat1/${id}/approve`,
-            method: "POST",
-            body,
-          };
-        },
+        query: ({ id }) => ({
+          url: `da-approvals/cat1/${id}/approve`,
+          method: "POST",
+        }),
         invalidatesTags: (result, error, { id }) => [
           { type: "catOneApprovals", id },
           "catOneApprovals",

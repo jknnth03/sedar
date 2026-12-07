@@ -235,7 +235,7 @@ const PendingRegistrationTable = ({
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        backgroundColor: "white",
+        backgroundColor: "var(--bg-paper)",
         minHeight: 0,
       }}>
       <TableContainer sx={styles.tableContainerStyles}>

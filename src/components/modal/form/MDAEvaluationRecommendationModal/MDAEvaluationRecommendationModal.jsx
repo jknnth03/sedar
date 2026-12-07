@@ -448,7 +448,7 @@ const MDAEvaluationRecommendationModal = ({
                     backgroundColor: "#388e3c",
                   },
                   "&:disabled": {
-                    backgroundColor: "#cccccc",
+                    backgroundColor: "var(--bg-subtle)",
                   },
                 }}>
                 {isCreate ? "Create MDA" : "Update MDA"}

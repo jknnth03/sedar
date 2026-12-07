@@ -24,6 +24,7 @@ import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainA
 import CustomTablePagination from "../zzzreusable/CustomTablePagination";
 import NoDataFound from "../NoDataFound";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const Positions = ({
   searchQuery: parentSearchQuery,
   debounceValue: parentDebounceValue,
@@ -290,7 +291,7 @@ const Positions = ({
             maxWidth: "100%",
             minHeight: 0,
           }}>
-          <Table stickyHeader sx={{ minWidth: 1400, width: "max-content" }}>
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell className="table-header">EMPLOYEE</TableCell>
@@ -318,16 +319,7 @@ const Positions = ({
             </TableHead>
             <TableBody>
               {isLoadingState ? (
-                <TableRow>
-                  <TableCell colSpan={9} align="center">
-                    <Box sx={{ py: 4 }}>
-                      <CircularProgress size={32} />
-                      <Typography variant="body2" sx={{ mt: 2 }}>
-                        Loading positions...
-                      </Typography>
-                    </Box>
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={9} />
               ) : positionList.length > 0 ? (
                 positionList.map((position) => (
                   <TableRow

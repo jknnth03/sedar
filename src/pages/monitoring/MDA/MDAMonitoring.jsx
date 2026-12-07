@@ -294,7 +294,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search MDA..."}
         value={searchQuery}
         onChange={handleSearchChange}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (

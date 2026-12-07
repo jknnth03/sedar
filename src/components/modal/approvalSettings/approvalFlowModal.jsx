@@ -65,9 +65,9 @@ const HintPaper = ({ children, ...other }) => {
           sx={{
             px: 1.5,
             py: 0.75,
-            fontSize: "12px",
+            fontSize: "0.75rem",
             color: "#5f6b7a",
-            backgroundColor: "#fafbfc",
+            backgroundColor: "var(--bg-subtle)",
             borderBottom: "1px solid #e8ebef",
           }}>
           {hint}
@@ -110,8 +110,8 @@ const ApproverSkeletonItem = () => (
       mb: 1,
       display: "flex",
       alignItems: "center",
-      backgroundColor: "white",
-      border: "1px solid #e0e0e0",
+      backgroundColor: "var(--bg-paper)",
+      border: "1px solid var(--border-color)",
       width: "100%",
     }}>
     <Skeleton
@@ -393,7 +393,7 @@ const ApprovalFlowModal = ({
             "& .MuiButton-startIcon": {
               marginRight: "6px",
               "& svg": {
-                fontSize: "16px",
+                fontSize: "1rem",
               },
             },
           }}>
@@ -501,7 +501,7 @@ const ApprovalFlowModal = ({
                           isStatusSet ? "#4caf50" : "#ff9800"
                         }`,
                         fontWeight: 600,
-                        fontSize: "11px",
+                        fontSize: "0.6875rem",
                         height: "24px",
                         borderRadius: "12px",
                         "& .MuiChip-label": {
@@ -528,7 +528,7 @@ const ApprovalFlowModal = ({
                   variant="subtitle1"
                   sx={{
                     fontWeight: 700,
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     textTransform: "uppercase",
                     letterSpacing: 0.4,
                     mb: 1,
@@ -587,9 +587,9 @@ const ApprovalFlowModal = ({
                             }}>
                             <Typography
                               sx={{
-                                fontSize: "13px",
+                                fontSize: "0.8125rem",
                                 fontWeight: 700,
-                                color: "rgb(33, 61, 112)",
+                                color: "var(--accent-on-bg)",
                               }}>
                               {option.name}
                               {option.code && (
@@ -602,7 +602,7 @@ const ApprovalFlowModal = ({
                             {subtitle && (
                               <Typography
                                 sx={{
-                                  fontSize: "12px",
+                                  fontSize: "0.75rem",
                                   color: "#5f6b7a",
                                   wordBreak: "break-word",
                                 }}>
@@ -640,10 +640,10 @@ const ApprovalFlowModal = ({
                       height: "40px",
                       minWidth: "126px",
                       textTransform: "none",
-                      borderColor: "rgb(33, 61, 112)",
-                      color: "rgb(33, 61, 112)",
+                      borderColor: "var(--accent-on-bg)",
+                      color: "var(--accent-on-bg)",
                       "&:hover": {
-                        backgroundColor: "rgba(33, 61, 112, 0.04)",
+                        backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                       },
                     }}>
                     ADD
@@ -677,8 +677,8 @@ const ApprovalFlowModal = ({
                       sx={{
                         p: 3,
                         textAlign: "center",
-                        backgroundColor: "#f8f9fa",
-                        border: "2px dashed #ddd",
+                        backgroundColor: "var(--bg-subtle)",
+                        border: "2px dashed var(--border-color)",
                         minHeight: "150px",
                         display: "flex",
                         alignItems: "center",
@@ -700,18 +700,18 @@ const ApprovalFlowModal = ({
                           mb: 1,
                           display: "flex",
                           alignItems: "center",
-                          backgroundColor: "white",
-                          border: "1px solid #e0e0e0",
+                          backgroundColor: "var(--bg-paper)",
+                          border: "1px solid var(--border-color)",
                           cursor: isReadOnly ? "default" : "move",
                           width: "100%",
                           "&.sortable-chosen": {
-                            backgroundColor: "#e3f2fd",
+                            backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
                           },
                           "&.sortable-drag": {
                             backgroundColor: "#bbdefb",
                           },
                           "&.sortable-ghost": {
-                            backgroundColor: "#f5f5f5",
+                            backgroundColor: "var(--bg-subtle)",
                             opacity: 0.5,
                           },
                         }}>
@@ -733,7 +733,7 @@ const ApprovalFlowModal = ({
                           size="small"
                           sx={{
                             mr: { xs: 1, sm: 2 },
-                            backgroundColor: "rgb(33, 61, 112)",
+                            backgroundColor: "var(--palette-primary)",
                             color: "white",
                             fontWeight: 600,
                           }}
@@ -741,7 +741,7 @@ const ApprovalFlowModal = ({
                         <Avatar
                           sx={{
                             mr: { xs: 1, sm: 2 },
-                            bgcolor: "rgb(33, 61, 112)",
+                            bgcolor: "var(--palette-primary)",
                           }}>
                           <PersonIcon />
                         </Avatar>
@@ -752,7 +752,7 @@ const ApprovalFlowModal = ({
                               variant="body2"
                               sx={{
                                 fontWeight: 600,
-                                color: "rgb(33, 61, 112)",
+                                color: "var(--accent-on-bg)",
                               }}>
                               {approver.holder_name}
                             </Typography>

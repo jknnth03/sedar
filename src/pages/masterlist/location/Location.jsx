@@ -35,6 +35,7 @@ import {
 import { CONSTANT } from "../../../config";
 import useDebounce from "../../../hooks/useDebounce";
 
+import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
 const Locations = () => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -133,14 +134,7 @@ const Locations = () => {
             </TableHead>
             <TableBody>
               {ymirFetching || backendFetching || isSearching ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="table-cell"
-                    style={{ textAlign: "center" }}>
-                    <CircularProgress size={24} />
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={4} />
               ) : locations.length > 0 ? (
                 locations.map((location) => (
                   <TableRow key={location.id}>
@@ -163,11 +157,11 @@ const Locations = () => {
                             backgroundColor: "transparent",
                             padding: "8px",
                             "&:hover": {
-                              backgroundColor: "#e0e0e0",
+                              backgroundColor: "var(--bg-subtle)",
                               borderRadius: "50%",
                             },
                           }}>
-                          <VisibilityIcon sx={{ color: "rgb(33, 61, 112)" }} />
+                          <VisibilityIcon sx={{ color: "var(--accent-on-bg)" }} />
                         </IconButton>
                       </Tooltip>
                     </TableCell>
@@ -218,13 +212,13 @@ const Locations = () => {
             SUB UNITS
           </Typography>
         </DialogTitle>
-        <DialogContent style={{ backgroundColor: "white" }}>
+        <DialogContent style={{ backgroundColor: "var(--bg-paper)" }}>
           <List>
             {selectedSubUnits.map((subUnit, index) => (
               <ListItem
                 key={subUnit.id || index}
                 style={{
-                  borderBottom: "1px solid #ccc",
+                  borderBottom: "1px solid var(--border-color)",
                   fontFamily: "'Helvetica Neue', Arial, sans-serif",
                 }}>
                 <ListItemText
@@ -239,7 +233,7 @@ const Locations = () => {
             ))}
           </List>
         </DialogContent>
-        <DialogActions style={{ backgroundColor: "white" }}>
+        <DialogActions style={{ backgroundColor: "var(--bg-paper)" }}>
           <Button
             variant="contained"
             onClick={handleCloseDialog}

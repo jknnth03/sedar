@@ -50,7 +50,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search barangays..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -188,10 +187,10 @@ const Barangays = () => {
                       backgroundColor: "#45a049",
                     },
                     "&:disabled": {
-                      backgroundColor: "#ccc",
+                      backgroundColor: "var(--bg-subtle)",
                     },
                   }}>
-                  <SyncIcon sx={{ fontSize: "18px" }} />
+                  <SyncIcon sx={{ fontSize: "1.125rem" }} />
                 </IconButton>
               ) : (
                 <Button
@@ -223,7 +222,7 @@ const Barangays = () => {
           <TableContainer
             sx={{
               ...styles.tableContainerStyles,
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
               "& .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-root":
                 {
                   borderBottom: "none",

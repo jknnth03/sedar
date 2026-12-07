@@ -10,7 +10,7 @@
 
   // Header section
   &__header {
-    background: white;
+    background: var(--bg-paper);
     padding: 28px;
     padding-bottom: 0;
     text-align: center;
@@ -39,7 +39,7 @@
       margin-top: 16px;
 
       .MuiStepLabel-label {
-        font-size: 12px;
+        font-size: 0.75rem;
 
         &.MuiStepLabel-active {
           font-weight: 600;

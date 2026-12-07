@@ -261,20 +261,20 @@ const CustomSearchBar = ({
             borderRadius: "8px",
             backgroundColor: hasActiveFilters
               ? "rgba(0, 133, 49, 0.04)"
-              : "white",
+              : "var(--bg-paper)",
             color: iconColor,
             position: "relative",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: hasActiveFilters
                 ? "rgba(0, 133, 49, 0.08)"
-                : "#f5f5f5",
+                : "var(--bg-subtle)",
               borderColor: hasActiveFilters
                 ? "rgba(0, 133, 49, 1)"
-                : "rgb(33, 61, 112)",
+                : "var(--accent-on-bg)",
             },
           }}>
-          <CalendarTodayIcon sx={{ fontSize: "18px" }} />
+          <CalendarTodayIcon sx={{ fontSize: "1.125rem" }} />
           {hasActiveFilters && (
             <Box
               sx={{
@@ -289,7 +289,7 @@ const CustomSearchBar = ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "10px",
+                fontSize: "0.625rem",
                 fontWeight: 600,
               }}>
               1
@@ -330,22 +330,22 @@ const CustomSearchBar = ({
               height: "36px",
               backgroundColor: hasActiveFilters
                 ? "rgba(0, 133, 49, 0.04)"
-                : "white",
+                : "var(--bg-paper)",
               transition: "all 0.2s ease-in-out",
               "&:hover": {
                 backgroundColor: hasActiveFilters
                   ? "rgba(0, 133, 49, 0.08)"
-                  : "#f5f5f5",
+                  : "var(--bg-subtle)",
                 borderColor: hasActiveFilters
                   ? "rgba(0, 133, 49, 1)"
-                  : "rgb(33, 61, 112)",
+                  : "var(--accent-on-bg)",
               },
               "& .MuiFormControlLabel-label": {
-                fontSize: "12px",
+                fontSize: "0.75rem",
                 fontWeight: 600,
                 color: hasActiveFilters
                   ? "rgba(0, 133, 49, 1)"
-                  : "rgb(33, 61, 112)",
+                  : "var(--accent-on-bg)",
                 letterSpacing: "0.5px",
               },
             }}
@@ -357,45 +357,44 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search 201 data change..."}
         value={searchQuery}
         onChange={handleSearchChange}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
             <SearchIcon
               sx={{
-                color: isLoading ? "#ccc" : "#666",
+                color: isLoading ? "#ccc" : "var(--text-muted)",
                 marginRight: 1,
-                fontSize: isVerySmall ? "18px" : "20px",
+                fontSize: isVerySmall ? "1.125rem" : "1.25rem",
               }}
             />
           ),
           endAdornment: isLoading && (
             <CircularProgress
               size={16}
-              sx={{ marginLeft: 1, color: "rgb(33, 61, 112)" }}
+              sx={{ marginLeft: 1, color: "var(--accent-on-bg)" }}
             />
           ),
           sx: {
             height: "36px",
             width: isVerySmall ? "100%" : "320px",
             minWidth: isVerySmall ? "160px" : "200px",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "& .MuiOutlinedInput-root": {
               height: "36px",
               "& fieldset": {
-                borderColor: "#ccc",
+                borderColor: "var(--border-color)",
                 transition: "border-color 0.2s ease-in-out",
               },
               "&:hover fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
                 borderWidth: "2px",
               },
               "&.Mui-disabled": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
             },
           },
@@ -403,7 +402,7 @@ const CustomSearchBar = ({
         sx={{
           flex: isVerySmall ? 1 : "0 0 auto",
           "& .MuiInputBase-input": {
-            fontSize: isVerySmall ? "13px" : "14px",
+            fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
             "&::placeholder": {
               opacity: 0.7,
             },

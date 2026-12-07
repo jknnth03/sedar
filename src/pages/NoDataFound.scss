@@ -1,0 +1,155 @@
+// Empty-state for tables, in theme colors (works in light and dark mode).
+
+$width: min(320px, 80vw);
+
+.no-data {
+  // Sticky + left keeps it centered in the visible part of a wide table.
+  position: sticky;
+  left: calc(50% - (#{$width} / 2));
+  width: $width;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 16px 36px;
+  font-family: "Poppins", sans-serif;
+  animation: no-data-in 0.35s ease both;
+
+  &__art {
+    width: 180px;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 12px;
+    overflow: visible;
+  }
+
+  &__shadow {
+    fill: color-mix(in srgb, var(--palette-primary) 10%, transparent);
+  }
+
+  &__glow {
+    fill: color-mix(in srgb, var(--palette-primary) 7%, transparent);
+
+    [data-theme="dark"] & {
+      fill: rgba(255, 255, 255, 0.04);
+    }
+  }
+
+  &__sheet {
+    fill: var(--bg-paper);
+    stroke: color-mix(in srgb, var(--palette-primary) 22%, transparent);
+    stroke-width: 1.5;
+
+    [data-theme="dark"] & {
+      fill: var(--bg-subtle);
+      stroke: rgba(255, 255, 255, 0.12);
+    }
+
+    &--back {
+      fill: color-mix(in srgb, var(--palette-primary) 8%, var(--bg-paper));
+
+      [data-theme="dark"] & {
+        fill: color-mix(in srgb, var(--bg-subtle) 70%, var(--bg-paper));
+      }
+    }
+  }
+
+  &__line {
+    fill: color-mix(in srgb, var(--palette-primary) 14%, transparent);
+
+    [data-theme="dark"] & {
+      fill: rgba(255, 255, 255, 0.1);
+    }
+
+    &--accent {
+      fill: var(--accent-on-bg);
+      opacity: 0.55;
+    }
+  }
+
+  &__lens {
+    transform-origin: 134px 92px;
+    animation: no-data-search 3.2s ease-in-out infinite;
+  }
+
+  &__lens-glass {
+    fill: var(--bg-paper);
+    opacity: 0.85;
+
+    [data-theme="dark"] & {
+      fill: var(--bg-main);
+    }
+  }
+
+  &__lens-ring {
+    fill: none;
+    stroke: var(--accent-on-bg);
+    stroke-width: 4;
+  }
+
+  &__lens-handle {
+    stroke: var(--accent-on-bg);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  &__lens-x {
+    fill: none;
+    stroke: var(--palette-secondary, #ff9800);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  &__dot {
+    fill: var(--accent-on-bg);
+    opacity: 0.35;
+
+    &--orange {
+      fill: var(--palette-secondary, #ff9800);
+      opacity: 0.8;
+    }
+  }
+
+  &__title {
+    font-family: "Poppins", sans-serif !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    color: var(--text-primary);
+    margin: 0 0 2px !important;
+  }
+
+  &__text {
+    font-family: "Poppins", sans-serif !important;
+    font-size: 0.78rem !important;
+    color: var(--text-muted);
+    margin: 0 !important;
+  }
+}
+
+@keyframes no-data-search {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(-6px, -4px) rotate(-6deg);
+  }
+}
+
+@keyframes no-data-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .no-data,
+  .no-data__lens {
+    animation: none;
+  }
+}

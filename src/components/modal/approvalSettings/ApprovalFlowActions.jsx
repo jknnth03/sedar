@@ -120,7 +120,7 @@ const ApprovalFlowActions = ({
           gap: 1,
           px: { xs: 2, sm: 3 },
           pb: 1,
-          backgroundColor: "#fff",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <Box
           sx={{
@@ -130,7 +130,7 @@ const ApprovalFlowActions = ({
             gap: 1,
             minWidth: 0,
           }}>
-          <FlowIcon sx={{ color: "rgb(33, 61, 112)" }} />
+          <FlowIcon sx={{ color: "var(--accent-on-bg)" }} />
           <Typography
             variant="h6"
             component="div"
@@ -167,7 +167,7 @@ const ApprovalFlowActions = ({
                 }}>
                 <EditIcon
                   sx={{
-                    fontSize: "20px",
+                    fontSize: "1.25rem",
                     "& path": {
                       fill: isLoading
                         ? "rgba(0, 0, 0, 0.26)"
@@ -195,7 +195,7 @@ const ApprovalFlowActions = ({
                 }}>
                 <EditOffIcon
                   sx={{
-                    fontSize: "20px",
+                    fontSize: "1.25rem",
                     "& path": {
                       fill: "rgba(235, 0, 0, 1)",
                     },
@@ -213,23 +213,23 @@ const ApprovalFlowActions = ({
               width: 32,
               height: 32,
               borderRadius: "50%",
-              backgroundColor: "#fff",
+              backgroundColor: "var(--bg-paper)",
               "&:hover": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
               transition: "all 0.2s ease-in-out",
             }}>
             <CloseIcon
               sx={{
-                fontSize: "18px",
-                color: "#333",
+                fontSize: "1.125rem",
+                color: "var(--text-primary)",
               }}
             />
           </IconButton>
         </Box>
       </DialogTitle>
 
-      <DialogContent sx={{ backgroundColor: "#fff", px: { xs: 2, sm: 3 } }}>
+      <DialogContent sx={{ backgroundColor: "var(--bg-paper)", px: { xs: 2, sm: 3 } }}>
         {!isCreate && selectedEntry && (
           <Box sx={{ p: 0.5, borderRadius: 1 }}>
             {selectedEntry.updated_at && (
@@ -246,7 +246,7 @@ const ApprovalFlowActions = ({
 
       {!isReadOnly && (
         <DialogActions
-          sx={{ px: { xs: 2, sm: 3 }, py: 2, backgroundColor: "#fff" }}>
+          sx={{ px: { xs: 2, sm: 3 }, py: 2, backgroundColor: "var(--bg-paper)" }}>
           <Button
             onClick={handleSubmit(onSubmit)}
             variant="contained"
@@ -280,8 +280,8 @@ const ApprovalFlowActions = ({
                 border: "none !important",
               },
               "&:disabled": {
-                backgroundColor: "#cccccc !important",
-                color: "#666666 !important",
+                backgroundColor: "var(--bg-subtle) !important",
+                color: "var(--text-muted) !important",
                 border: "none !important",
               },
             }}>

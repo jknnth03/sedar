@@ -21,6 +21,7 @@ import {
 } from "../../../features/api/masterlist/departmentsApi";
 import { CONSTANT } from "../../../config";
 
+import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
 const Departments = () => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -103,14 +104,7 @@ const Departments = () => {
             </TableHead>
             <TableBody>
               {ymirFetching || backendFetching ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="table-cell"
-                    style={{ textAlign: "center" }}>
-                    <CircularProgress size={24} />
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={4} />
               ) : departments.length > 0 ? (
                 departments.map((dept) => (
                   <TableRow key={dept.id}>

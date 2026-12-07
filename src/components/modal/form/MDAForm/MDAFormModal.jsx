@@ -11,6 +11,7 @@ import {
   Box,
   CircularProgress,
   Tooltip,
+  Skeleton,
 } from "@mui/material";
 import {
   Close as CloseIcon,
@@ -62,6 +63,45 @@ import {
   resubmitButtonStyles,
 } from "./MDAFornModal.styles";
 import { DataChangeNoticePrinting } from "./DataChangeNoticePrinting";
+
+const skeletonSx = {
+  borderRadius: "6px",
+};
+
+const MDAFormSkeleton = () => (
+  <Box sx={{ display: "flex", flexDirection: "column", gap: 3, py: 1 }}>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        columnGap: 4,
+        rowGap: 2.5,
+      }}>
+      {Array.from({ length: 6 }).map((_, idx) => (
+        <Box
+          key={idx}
+          sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+          <Skeleton variant="rounded" width={90} height={12} sx={skeletonSx} />
+          <Skeleton variant="rounded" width="70%" height={20} sx={skeletonSx} />
+        </Box>
+      ))}
+    </Box>
+
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        columnGap: 2,
+        rowGap: 1.5,
+      }}>
+      {Array.from({ length: 8 }).map((_, idx) => (
+        <Skeleton key={idx} variant="rounded" height={56} sx={skeletonSx} />
+      ))}
+    </Box>
+
+    <Skeleton variant="rounded" height={72} sx={skeletonSx} />
+  </Box>
+);
 
 const MDAFormModal = ({
   open = false,
@@ -186,7 +226,7 @@ const MDAFormModal = ({
     }
 
     if ((mode === "view" || mode === "edit") && selectedEntry) {
-      if (isJobLevelsLoading || jobLevels.length === 0) {
+      if (isJobLevelsLoading || isPositionsLoading || jobLevels.length === 0) {
         return;
       }
 
@@ -204,6 +244,7 @@ const MDAFormModal = ({
     selectedEntry,
     jobLevels,
     isJobLevelsLoading,
+    isPositionsLoading,
     reset,
   ]);
 
@@ -446,10 +487,12 @@ const MDAFormModal = ({
   const isCreate = currentMode === "create";
   const isViewMode = currentMode === "view";
   const isEditMode = currentMode === "edit";
+  const isViewOrEditEntry = mode === "view" || mode === "edit";
   const showLoadingState =
     (isPrefillLoading && isCreate && submissionId) ||
-    (isJobLevelsLoading && (mode === "view" || mode === "edit")) ||
-    (isPositionsLoading && (mode === "edit" || mode === "create"));
+    (isViewOrEditEntry &&
+      (isJobLevelsLoading || isPositionsLoading || !hasInitialized)) ||
+    (isPositionsLoading && mode === "create");
   const isProcessing = isLoading || isUpdating || isPrintLoading;
 
   const formKey = `mda-form-${currentMode}-${open ? "open" : "closed"}`;
@@ -505,12 +548,18 @@ const MDAFormModal = ({
                       onClick={() => {
                         handleModeChange("edit");
                       }}
-                      disabled={!shouldEnableEditButton() || isProcessing}
+                      disabled={
+                        !shouldEnableEditButton() ||
+                        isProcessing ||
+                        showLoadingState
+                      }
                       size="small"
                       sx={editIconButtonStyles}>
                       <EditIcon
                         sx={editIconStyles(
-                          !shouldEnableEditButton() || isProcessing,
+                          !shouldEnableEditButton() ||
+                            isProcessing ||
+                            showLoadingState,
                         )}
                       />
                     </IconButton>
@@ -518,17 +567,19 @@ const MDAFormModal = ({
                 </Tooltip>
                 {shouldShowPrintButton() && (
                   <Tooltip title="PRINT NOTICE" arrow placement="top">
-                    <IconButton
-                      onClick={handlePrintClick}
-                      disabled={isProcessing}
-                      size="small"
-                      sx={printIconButtonStyles}>
-                      {isPrintLoading ? (
-                        <CircularProgress size={20} />
-                      ) : (
-                        <PrintIcon sx={printIconStyles} />
-                      )}
-                    </IconButton>
+                    <span>
+                      <IconButton
+                        onClick={handlePrintClick}
+                        disabled={isProcessing || showLoadingState}
+                        size="small"
+                        sx={printIconButtonStyles}>
+                        {isPrintLoading ? (
+                          <CircularProgress size={20} />
+                        ) : (
+                          <PrintIcon sx={printIconStyles} />
+                        )}
+                      </IconButton>
+                    </span>
                   </Tooltip>
                 )}
               </>
@@ -556,22 +607,7 @@ const MDAFormModal = ({
         <form onSubmit={handleSubmit(onSubmit)} key={formKey}>
           <DialogContent sx={dialogContentStyles}>
             {showLoadingState ? (
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  minHeight: "400px",
-                  gap: 2,
-                }}>
-                <CircularProgress size={48} />
-                <Typography variant="body1" color="text.secondary">
-                  {isJobLevelsLoading || isPositionsLoading
-                    ? "Loading form data..."
-                    : "Loading employee data..."}
-                </Typography>
-              </Box>
+              <MDAFormSkeleton />
             ) : (
               <MDAFormModalFields
                 key={formKey}
@@ -593,7 +629,11 @@ const MDAFormModal = ({
               <Button
                 onClick={handleResubmitClick}
                 variant="contained"
-                disabled={!shouldEnableResubmitButton() || isProcessing}
+                disabled={
+                  !shouldEnableResubmitButton() ||
+                  isProcessing ||
+                  showLoadingState
+                }
                 startIcon={
                   isProcessing ? <CircularProgress size={16} /> : <SendIcon />
                 }

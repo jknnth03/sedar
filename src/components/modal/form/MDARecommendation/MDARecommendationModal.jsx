@@ -43,6 +43,79 @@ import {
 } from "../MDAForm/MDAFornModal.styles";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
 
+const formatPeso = (value) => {
+  if (value === null || value === undefined || value === "") return "";
+  const num = Number(value);
+  if (Number.isNaN(num)) return "";
+  return num.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
+const toNumberOrNull = (value) => {
+  if (value === "" || value === null || value === undefined) return null;
+  const num = Number(value);
+  return Number.isNaN(num) ? null : num;
+};
+
+const toFieldValue = (value) =>
+  value === null || value === undefined ? "" : value;
+
+// Job level can come back as a plain label string or as an object.
+const getJobLevelText = (jobLevel) => {
+  if (!jobLevel) return "";
+  if (typeof jobLevel === "string") return jobLevel;
+  const base =
+    jobLevel.label ||
+    jobLevel.title ||
+    jobLevel.name ||
+    jobLevel.job_level_name ||
+    "";
+  const rate = formatPeso(jobLevel.job_rate);
+  return rate && base && !base.includes("₱") ? `${base} | ₱${rate}` : base;
+};
+
+// The Job Rate row is display-only: it comes from the job level, not from the
+// user and not from the payload.
+const getJobLevelRate = (side) => {
+  if (!side) return "";
+  if (side.job_level_rate !== undefined && side.job_level_rate !== null) {
+    return side.job_level_rate;
+  }
+  if (side.job_level && typeof side.job_level === "object") {
+    return toFieldValue(side.job_level.job_rate);
+  }
+  return "";
+};
+
+// Applies one side (from / to) of the prefill or of a saved submission.
+const applySide = (setValue, prefix, side) => {
+  if (!side) return;
+
+  setValue(`${prefix}_position_title`, side.position_title || "");
+  setValue(`${prefix}_job_level`, getJobLevelText(side.job_level));
+  setValue(`${prefix}_department`, side.department || "");
+  setValue(`${prefix}_sub_unit`, side.sub_unit || "");
+
+  // Display-only, from the job level.
+  setValue(`${prefix}_job_rate`, getJobLevelRate(side));
+
+  // Salary rate (was job_rate). Falls back to the old key only until the
+  // backend response is fully renamed.
+  setValue(
+    `${prefix}_salary_rate`,
+    toFieldValue(side.salary_rate ?? side.job_rate),
+  );
+  setValue(`${prefix}_allowance`, toFieldValue(side.allowance));
+
+  // DA allowance (was additional_rate).
+  setValue(
+    `${prefix}_da_allowance`,
+    toFieldValue(side.da_allowance ?? side.additional_rate),
+  );
+};
+
 const MDARecommendationModal = ({
   open = false,
   onClose,
@@ -82,20 +155,24 @@ const MDARecommendationModal = ({
       pag_ibig_number: "",
       philhealth_number: "",
       effective_date: null,
+
       from_position_title: "",
       from_job_level: "",
       from_department: "",
       from_sub_unit: "",
       from_job_rate: "",
+      from_salary_rate: "",
       from_allowance: "",
-      from_additional_rate: "",
+      from_da_allowance: "",
+
       to_position_title: "",
       to_job_level: "",
       to_department: "",
       to_sub_unit: "",
       to_job_rate: "",
+      to_salary_rate: "",
       to_allowance: "",
-      to_additional_rate: "",
+      to_da_allowance: "",
     },
   });
 
@@ -110,8 +187,6 @@ const MDARecommendationModal = ({
 
   useEffect(() => {
     if (open && prefillData) {
-      console.log("Setting prefill data:", prefillData);
-
       setValue("employee_name", prefillData.employee_name || "");
       setValue("employee_number", prefillData.employee_number || "");
       setValue(
@@ -132,34 +207,13 @@ const MDARecommendationModal = ({
         prefillData.effective_date ? dayjs(prefillData.effective_date) : null,
       );
 
-      if (prefillData.from) {
-        console.log("Setting FROM data:", prefillData.from);
-        setValue("from_position_title", prefillData.from.position_title || "");
-        setValue("from_job_level", prefillData.from.job_level || "");
-        setValue("from_department", prefillData.from.department || "");
-        setValue("from_sub_unit", prefillData.from.sub_unit || "");
-        setValue("from_job_rate", prefillData.from.job_rate || "");
-        setValue("from_allowance", prefillData.from.allowance || "");
-        setValue(
-          "from_additional_rate",
-          prefillData.from.additional_rate || "",
-        );
-      }
+      applySide(setValue, "from", prefillData.from);
+      applySide(setValue, "to", prefillData.to);
 
-      if (prefillData.to) {
-        console.log("Setting TO data:", prefillData.to);
-        setValue("to_position_title", prefillData.to.position_title || "");
-        setValue("to_job_level", prefillData.to.job_level || "");
-        setValue("to_department", prefillData.to.department || "");
-        setValue("to_sub_unit", prefillData.to.sub_unit || "");
-        setValue("to_job_rate", prefillData.to.job_rate || "");
-        setValue("to_allowance", prefillData.to.allowance || "");
-        setValue("to_additional_rate", prefillData.to.additional_rate || "");
-      }
-
-      console.log("All values set, current form state:", methods.getValues());
+      // HR enters the new salary rate; never pre-fill it from the prefill.
+      setValue("to_salary_rate", "");
     }
-  }, [open, prefillData, setValue, methods]);
+  }, [open, prefillData, setValue]);
 
   useEffect(() => {
     if (open && selectedEntry?.result?.submittable && !prefillData) {
@@ -182,28 +236,8 @@ const MDARecommendationModal = ({
         data.effective_date ? dayjs(data.effective_date) : null,
       );
 
-      if (data.from_details) {
-        setValue("from_position_title", data.from_details.position_title || "");
-        setValue("from_job_level", data.from_details.job_level || "");
-        setValue("from_department", data.from_details.department || "");
-        setValue("from_sub_unit", data.from_details.sub_unit || "");
-        setValue("from_job_rate", data.from_details.job_rate || "");
-        setValue("from_allowance", data.from_details.allowance || "");
-        setValue(
-          "from_additional_rate",
-          data.from_details.additional_rate || "",
-        );
-      }
-
-      if (data.to_details) {
-        setValue("to_position_title", data.to_details.position_title || "");
-        setValue("to_job_level", data.to_details.job_level || "");
-        setValue("to_department", data.to_details.department || "");
-        setValue("to_sub_unit", data.to_details.sub_unit || "");
-        setValue("to_job_rate", data.to_details.job_rate || "");
-        setValue("to_allowance", data.to_details.allowance || "");
-        setValue("to_additional_rate", data.to_details.additional_rate || "");
-      }
+      applySide(setValue, "from", data.from_details);
+      applySide(setValue, "to", data.to_details);
     }
   }, [open, selectedEntry, setValue, prefillData]);
 
@@ -258,19 +292,27 @@ const MDARecommendationModal = ({
     onClose();
   };
 
-  const handleCreate = async () => {
+  // Only the TO side is editable. to_salary_rate is required;
+  // allowance and DA allowance are optional.
+  const validateEditableFields = async () => {
     const isValid = await methods.trigger([
-      "to_job_rate",
+      "to_salary_rate",
       "to_allowance",
-      "to_additional_rate",
+      "to_da_allowance",
     ]);
 
     if (!isValid) {
       enqueueSnackbar("Please fill in all required fields correctly", {
         variant: "error",
       });
-      return;
     }
+
+    return isValid;
+  };
+
+  const handleCreate = async () => {
+    const isValid = await validateEditableFields();
+    if (!isValid) return;
 
     try {
       const formData = methods.getValues();
@@ -297,6 +339,7 @@ const MDARecommendationModal = ({
           ? dayjs(formData.effective_date).format("YYYY-MM-DD")
           : null,
         movement_type: prefillData?.movement_type || "Developmental Assignment",
+
         from_position_id: prefillData?.from?.position_id,
         from_position_title: formData.from_position_title,
         from_department: formData.from_department,
@@ -304,9 +347,10 @@ const MDARecommendationModal = ({
         from_job_level_id: prefillData?.from?.job_level_id,
         from_job_level: formData.from_job_level,
         from_schedule: prefillData?.from?.schedule,
-        from_job_rate: formData.from_job_rate,
-        from_allowance: formData.from_allowance,
-        from_additional_rate: formData.from_additional_rate,
+        from_salary_rate: toNumberOrNull(formData.from_salary_rate),
+        from_allowance: toNumberOrNull(formData.from_allowance),
+        from_da_allowance: toNumberOrNull(formData.from_da_allowance),
+
         to_position_id: prefillData?.to?.position_id,
         to_position_title: formData.to_position_title,
         to_department: formData.to_department,
@@ -314,9 +358,9 @@ const MDARecommendationModal = ({
         to_job_level_id: prefillData?.to?.job_level_id,
         to_job_level: formData.to_job_level,
         to_schedule: prefillData?.to?.schedule,
-        to_job_rate: formData.to_job_rate,
-        to_allowance: formData.to_allowance,
-        to_additional_rate: formData.to_additional_rate,
+        to_salary_rate: toNumberOrNull(formData.to_salary_rate),
+        to_allowance: toNumberOrNull(formData.to_allowance),
+        to_da_allowance: toNumberOrNull(formData.to_da_allowance),
       };
 
       await createMdaRecommendation(payload).unwrap();
@@ -344,26 +388,16 @@ const MDARecommendationModal = ({
   };
 
   const handleSave = async () => {
-    const isValid = await methods.trigger([
-      "to_job_rate",
-      "to_allowance",
-      "to_additional_rate",
-    ]);
-
-    if (!isValid) {
-      enqueueSnackbar("Please fill in all required fields correctly", {
-        variant: "error",
-      });
-      return;
-    }
+    const isValid = await validateEditableFields();
+    if (!isValid) return;
 
     try {
       const formData = methods.getValues();
 
       const payload = {
-        to_job_rate: formData.to_job_rate || null,
-        to_allowance: formData.to_allowance || null,
-        to_additional_rate: formData.to_additional_rate || null,
+        to_salary_rate: toNumberOrNull(formData.to_salary_rate),
+        to_allowance: toNumberOrNull(formData.to_allowance),
+        to_da_allowance: toNumberOrNull(formData.to_da_allowance),
       };
 
       await updateMdaRecommendation({
@@ -535,7 +569,7 @@ const MDARecommendationModal = ({
                     backgroundColor: "#388e3c",
                   },
                   "&:disabled": {
-                    backgroundColor: "#cccccc",
+                    backgroundColor: "var(--bg-subtle)",
                   },
                 }}>
                 {isProcessing ? "Resubmitting..." : "Resubmit"}
@@ -560,7 +594,7 @@ const MDARecommendationModal = ({
                     backgroundColor: "#388e3c",
                   },
                   "&:disabled": {
-                    backgroundColor: "#cccccc",
+                    backgroundColor: "var(--bg-subtle)",
                   },
                 }}>
                 {isCreating ? "Creating..." : "Create MDA"}
@@ -585,7 +619,7 @@ const MDARecommendationModal = ({
                     backgroundColor: "#388e3c",
                   },
                   "&:disabled": {
-                    backgroundColor: "#cccccc",
+                    backgroundColor: "var(--bg-subtle)",
                   },
                 }}>
                 {isUpdating ? "Saving..." : "Save Changes"}

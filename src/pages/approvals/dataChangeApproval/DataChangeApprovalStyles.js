@@ -21,17 +21,17 @@ export const titleInnerBoxStyles = {
 
 export const titleTextStyles = {
   fontWeight: 600,
-  color: "rgb(33, 61, 112)",
-  fontSize: "16px",
+  color: "var(--accent-on-bg)",
+  fontSize: "1rem",
 };
 
 export const closeIconStyles = {
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
 };
 
 export const sectionBoxStyles = {
-  backgroundColor: "#ffffff",
-  border: "1px solid #dee2e6",
+  backgroundColor: "var(--bg-paper)",
+  border: "1px solid var(--border-color)",
   borderRadius: 2,
   p: 3,
   mb: 2,
@@ -39,9 +39,9 @@ export const sectionBoxStyles = {
 
 export const sectionTitleStyles = {
   fontWeight: 600,
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   mb: 2,
-  fontSize: "14px",
+  fontSize: "0.875rem",
 };
 
 export const fieldContainerStyles = {
@@ -61,8 +61,8 @@ export const fieldBoxStyles = {
 };
 
 export const fieldLabelStyles = {
-  color: "rgb(33, 61, 112)",
-  fontSize: "11px",
+  color: "var(--accent-on-bg)",
+  fontSize: "0.6875rem",
   fontWeight: 600,
   display: "block",
   mb: 0.5,
@@ -70,14 +70,14 @@ export const fieldLabelStyles = {
 
 export const fieldValueStyles = {
   color: "#000000ff",
-  fontSize: "13px",
+  fontSize: "0.8125rem",
 };
 
 export const attachmentSectionTitleStyles = {
   fontWeight: 600,
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
   mb: 1.5,
-  fontSize: "14px",
+  fontSize: "0.875rem",
 };
 
 export const attachmentContainerStyles = {
@@ -91,11 +91,11 @@ export const attachmentItemStyles = {
   borderRadius: 2,
   p: 2.5,
   textAlign: "center",
-  backgroundColor: "#ffffff",
+  backgroundColor: "var(--bg-paper)",
   cursor: "pointer",
   transition: "all 0.2s ease",
   "&:hover": {
-    backgroundColor: "#f8f9fa",
+    backgroundColor: "var(--bg-subtle)",
     borderColor: "#007bff",
   },
 };
@@ -109,20 +109,20 @@ export const attachmentInnerBoxStyles = {
 
 export const attachmentIconStyles = {
   color: "#007bff",
-  fontSize: 24,
+  fontSize: "1.5rem",
 };
 
 export const attachmentFilenameStyles = {
   color: "#007bff",
-  fontSize: "14px",
+  fontSize: "0.875rem",
   fontWeight: 500,
   textDecoration: "underline",
   cursor: "pointer",
 };
 
 export const attachmentHintStyles = {
-  color: "#666",
-  fontSize: "11px",
+  color: "var(--text-muted)",
+  fontSize: "0.6875rem",
   display: "block",
   mt: 0.5,
 };
@@ -130,12 +130,12 @@ export const attachmentHintStyles = {
 export const processedBoxStyles = {
   textAlign: "center",
   py: 2,
-  backgroundColor: "#ffffff",
+  backgroundColor: "var(--bg-paper)",
   borderRadius: 2,
 };
 
 export const processedTextStyles = {
-  fontSize: "16px",
+  fontSize: "1rem",
 };
 
 export const dialogActionsStyles = {
@@ -151,7 +151,7 @@ export const rejectButtonStyles = {
   color: "white",
   minWidth: "100px",
   height: "40px",
-  fontSize: "14px",
+  fontSize: "0.875rem",
   fontWeight: 600,
   textTransform: "uppercase",
   borderRadius: 1,
@@ -165,7 +165,7 @@ export const approveButtonStyles = {
   color: "white",
   minWidth: "100px",
   height: "40px",
-  fontSize: "14px",
+  fontSize: "0.875rem",
   fontWeight: 600,
   textTransform: "uppercase",
   borderRadius: 1,
@@ -187,13 +187,13 @@ export const confirmIconBoxStyles = {
 };
 
 export const confirmIconStyles = {
-  fontSize: 60,
+  fontSize: "3.75rem",
   color: "#ff4400",
 };
 
 export const confirmTitleStyles = {
-  color: "#213d70",
-  fontSize: "18px",
+  color: "var(--accent-on-bg)",
+  fontSize: "1.125rem",
 };
 
 export const confirmContentStyles = {
@@ -202,12 +202,12 @@ export const confirmContentStyles = {
 };
 
 export const confirmMessageStyles = {
-  fontSize: "14px",
+  fontSize: "0.875rem",
   mb: 2,
 };
 
 export const confirmIdStyles = {
-  fontSize: "13px",
+  fontSize: "0.8125rem",
   mb: 3,
 };
 
@@ -267,12 +267,12 @@ export const fileViewerTitleStyles = {
   borderBottom: 1,
   borderColor: "divider",
   padding: "12px 24px",
-  backgroundColor: "#f8f9fa",
+  backgroundColor: "var(--bg-subtle)",
 };
 
 export const fileViewerTitleTextStyles = {
   fontWeight: 600,
-  fontSize: "16px",
+  fontSize: "1rem",
 };
 
 export const fileViewerContentStyles = {
@@ -287,7 +287,7 @@ export const loadingBoxStyles = {
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  backgroundColor: "#f5f5f5",
+  backgroundColor: "var(--bg-subtle)",
   flexDirection: "column",
 };
 
@@ -307,7 +307,7 @@ export const errorMessageStyles = {
 export const fileViewerBoxStyles = {
   width: "100%",
   height: "100%",
-  backgroundColor: "#f5f5f5",
+  backgroundColor: "var(--bg-subtle)",
 };
 
 export const iframeStyles = {
@@ -321,20 +321,20 @@ export const noPreviewBoxStyles = {
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  backgroundColor: "#f5f5f5",
+  backgroundColor: "var(--bg-subtle)",
 };
 
 export const noPreviewIconStyles = {
-  fontSize: 64,
+  fontSize: "4rem",
   color: "text.secondary",
   mb: 2,
 };
 
 export const noPreviewTitleStyles = {
-  fontSize: "18px",
+  fontSize: "1.125rem",
 };
 
 export const noPreviewMessageStyles = {
   mt: 1,
-  fontSize: "14px",
+  fontSize: "0.875rem",
 };

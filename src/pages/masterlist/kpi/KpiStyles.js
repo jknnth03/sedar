@@ -5,7 +5,7 @@ export const kpiStyles = {
     display: "flex",
     flexDirection: "column",
     overflow: "hidden",
-    backgroundColor: "#ffffff",
+    backgroundColor: "var(--bg-paper)",
   },
 
   header: (isMobile, isTablet) => ({
@@ -16,7 +16,7 @@ export const kpiStyles = {
     flexShrink: 0,
     minHeight: isMobile || isTablet ? "auto" : "72px",
     padding: isMobile ? "12px 14px" : isTablet ? "16px" : "16px 14px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     borderBottom: "none",
     boxShadow: "none",
     gap: isMobile || isTablet ? "16px" : "0",
@@ -31,9 +31,9 @@ export const kpiStyles = {
   }),
 
   headerTitle: (isVerySmall, isMobile) => ({
-    fontSize: isVerySmall ? "16px" : isMobile ? "18px" : "24px",
+    fontSize: isVerySmall ? "1rem" : isMobile ? "1.125rem" : "1.5rem",
     fontWeight: 500,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
     textTransform: "uppercase",
     letterSpacing: "0.5px",
   }),
@@ -48,31 +48,31 @@ export const kpiStyles = {
     height: "36px",
     width: isVerySmall ? "100%" : "320px",
     minWidth: isVerySmall ? "160px" : "200px",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "& .MuiOutlinedInput-root": {
       height: "36px",
       "& fieldset": {
-        borderColor: "#ccc",
+        borderColor: "var(--border-color)",
         transition: "border-color 0.2s ease-in-out",
       },
       "&:hover fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "rgb(33, 61, 112)",
+        borderColor: "var(--accent-on-bg)",
         borderWidth: "2px",
       },
       "&.Mui-disabled": {
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "var(--bg-subtle)",
       },
     },
   }),
 
   searchIcon: (isLoading, isVerySmall) => ({
-    color: isLoading ? "#ccc" : "#666",
+    color: isLoading ? "#ccc" : "var(--text-muted)",
     marginRight: 1,
-    fontSize: isVerySmall ? "18px" : "20px",
+    fontSize: isVerySmall ? "1.125rem" : "1.25rem",
   }),
 
   searchProgress: {
@@ -82,7 +82,7 @@ export const kpiStyles = {
   searchInput: (isVerySmall) => ({
     flex: isVerySmall ? 1 : "0 0 auto",
     "& .MuiInputBase-input": {
-      fontSize: isVerySmall ? "13px" : "14px",
+      fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
       "&::placeholder": {
         opacity: 0.7,
       },
@@ -94,18 +94,18 @@ export const kpiStyles = {
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "white",
+    backgroundColor: "var(--bg-paper)",
   },
 
   tableContainer: (isMobile) => ({
     flex: 1,
     overflow: "auto",
-    backgroundColor: "#ffffff",
+    backgroundColor: "var(--bg-paper)",
     "& .MuiTableCell-head": {
-      backgroundColor: "#ffffff",
+      backgroundColor: "var(--bg-paper)",
       fontWeight: 700,
-      fontSize: isMobile ? "14px" : "18px",
-      color: "rgb(33, 61, 112)",
+      fontSize: isMobile ? "0.875rem" : "1.125rem",
+      color: "var(--accent-on-bg)",
       textTransform: "uppercase",
       letterSpacing: "0.5px",
       borderBottom: "none",
@@ -116,17 +116,17 @@ export const kpiStyles = {
       padding: isMobile ? "6px 12px" : "8px 16px",
     },
     "& .MuiTableCell-body": {
-      fontSize: isMobile ? "14px" : "16px",
-      color: "#333",
-      borderBottom: "1px solid #f0f0f0",
+      fontSize: isMobile ? "0.875rem" : "1rem",
+      color: "var(--text-primary)",
+      borderBottom: "1px solid var(--border-color)",
       padding: isMobile ? "6px 12px" : "8px 16px",
       height: isMobile ? "48px" : "52px",
-      backgroundColor: "white",
+      backgroundColor: "var(--bg-paper)",
     },
     "& .MuiTableRow-root": {
       transition: "background-color 0.2s ease-in-out",
       "&:hover": {
-        backgroundColor: "#f8f9fa",
+        backgroundColor: "var(--bg-subtle)",
         cursor: "pointer",
         "& .MuiTableCell-root": {
           backgroundColor: "transparent",
@@ -149,11 +149,11 @@ export const kpiStyles = {
   },
 
   loadingSpinner: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   errorText: (isMobile) => ({
-    fontSize: isMobile ? "14px" : "16px",
+    fontSize: isMobile ? "0.875rem" : "1rem",
   }),
 
   tableRow: (theme) => ({
@@ -161,7 +161,7 @@ export const kpiStyles = {
     "&:hover": {
       backgroundColor: theme.palette.primary.main
         ? `${theme.palette.primary.main}0A`
-        : "rgba(33, 61, 112, 0.04)",
+        : "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
       "& .MuiTableCell-root": {
         backgroundColor: "transparent",
       },
@@ -173,7 +173,7 @@ export const kpiStyles = {
     width: isMobile ? "60px" : "80px",
     minWidth: isMobile ? "60px" : "80px",
     fontWeight: 600,
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   }),
 
   positionCell: (isMobile) => ({
@@ -191,7 +191,7 @@ export const kpiStyles = {
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    color: "#666",
+    color: "var(--text-muted)",
     fontStyle: isNoSuperior ? "italic" : "normal",
   }),
 
@@ -202,14 +202,14 @@ export const kpiStyles = {
 
   metricsIcon: (hasMetrics, isMobile) => ({
     color: hasMetrics ? "#4caf50" : "#f44336",
-    fontSize: isMobile ? "20px" : "24px",
+    fontSize: isMobile ? "1.25rem" : "1.5rem",
   }),
 
   noDataCell: (isMobile) => ({
     py: 8,
     borderBottom: "none",
-    color: "#666",
-    fontSize: isMobile ? "14px" : "16px",
+    color: "var(--text-muted)",
+    fontSize: isMobile ? "0.875rem" : "1rem",
   }),
 
   noDataContainer: {
@@ -220,31 +220,31 @@ export const kpiStyles = {
   },
 
   noDataTitle: (isMobile) => ({
-    fontSize: isMobile ? "16px" : "18px",
+    fontSize: isMobile ? "1rem" : "1.125rem",
   }),
 
   noDataSubtitle: (isMobile) => ({
-    fontSize: isMobile ? "12px" : "14px",
+    fontSize: isMobile ? "0.75rem" : "0.875rem",
   }),
 
   paginationContainer: (isMobile) => ({
     borderTop: "none",
-    backgroundColor: "#ffffff",
+    backgroundColor: "var(--bg-paper)",
     flexShrink: 0,
     "& .MuiTablePagination-root": {
-      color: "#666",
+      color: "var(--text-muted)",
       "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
         {
-          fontSize: isMobile ? "12px" : "14px",
+          fontSize: isMobile ? "0.75rem" : "0.875rem",
           fontWeight: 500,
         },
       "& .MuiTablePagination-select": {
-        fontSize: isMobile ? "12px" : "14px",
+        fontSize: isMobile ? "0.75rem" : "0.875rem",
       },
       "& .MuiIconButton-root": {
-        color: "rgb(33, 61, 112)",
+        color: "var(--accent-on-bg)",
         "&:hover": {
-          backgroundColor: "rgba(33, 61, 112, 0.04)",
+          backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
         },
         "&.Mui-disabled": {
           color: "#ccc",
@@ -273,14 +273,14 @@ export const kpiStyles = {
   },
 
   dialogIcon: {
-    fontSize: 60,
+    fontSize: "3.75rem",
     color: "#ff4400",
   },
 
   dialogTitle: {
     fontWeight: "bold",
     textAlign: "center",
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
 
   dialogContent: {

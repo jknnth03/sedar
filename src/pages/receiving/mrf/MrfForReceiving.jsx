@@ -207,7 +207,7 @@ const MrfForReceiving = ({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <MrfReceivingTable
           submissionsList={filteredSubmissions}

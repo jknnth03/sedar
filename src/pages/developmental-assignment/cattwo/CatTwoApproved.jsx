@@ -190,7 +190,7 @@ const CatTwoApproved = ({ searchQuery, dateFilters }) => {
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <CatTwoTable
           submissionsList={submissionsData}

@@ -20,6 +20,7 @@ import {
 } from "../../../features/api/masterlist/subunitsApi";
 import useDebounce from "../../../hooks/useDebounce";
 
+import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
 const Subunits = () => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -103,14 +104,7 @@ const Subunits = () => {
             </TableHead>
             <TableBody>
               {ymirFetching || backendFetching || isSearching ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="table-cell"
-                    style={{ textAlign: "center" }}>
-                    <CircularProgress size={24} />
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={4} />
               ) : subunits.length > 0 ? (
                 subunits.map((subunit) => (
                   <TableRow key={subunit.id}>

@@ -1,19 +1,14 @@
-import React, { useState, useEffect } from "react";
-import {
-  Button,
-  TextField,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Box,
-  Alert,
-} from "@mui/material";
+import { useState, useEffect } from "react";
+import { Alert } from "@mui/material";
 import {
   usePostCabinetsMutation,
   useUpdateCabinetsMutation,
 } from "../../../features/api/extras/cabinets";
-import { CONSTANT } from "../../../config/router";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import AppModal from "../../app-modal/AppModal";
+import ModalField from "../../app-modal/ModalField";
+import ModalFooter from "../../app-modal/ModalFooter";
 
 export default function CabinetsModal({
   open,
@@ -96,82 +91,51 @@ export default function CabinetsModal({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose}>
-      <DialogTitle className="dialog_title">
-        <Box className="dialog_title_text">
-          {selectedCabinet ? "EDIT CABINET" : "ADD CABINET"}
-        </Box>
-      </DialogTitle>
+    <AppModal
+      open={open}
+      onClose={handleClose}
+      icon={
+        selectedCabinet ? (
+          <EditOutlinedIcon className="app-modal__header-icon" />
+        ) : (
+          <AddCircleOutlineIcon className="app-modal__header-icon" />
+        )
+      }
+      title={selectedCabinet ? "Edit Cabinet" : "Add Cabinet"}>
+      {errorMessage && (
+        <Alert severity="error" className="app-modal__alert">
+          {errorMessage}
+        </Alert>
+      )}
 
-      <DialogContent>
-        <Box minWidth={300}>
-          {errorMessage && (
-            <Alert severity="error" sx={{ marginTop: 1 }}>
-              {errorMessage}
-            </Alert>
-          )}
-
-          <TextField
+      <div className="app-modal__group">
+        <p className="app-modal__group-label">Cabinet Details</p>
+        <div className="app-modal__stack">
+          <ModalField
             label="Code"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={adding || updating}
-            error={errors.code}
+            error={!!errors.code}
             helperText={errors.code ? "Code is required" : ""}
-            sx={{ marginTop: 3 }}
           />
-
-          <TextField
+          <ModalField
             label="Cabinet Name"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={cabinetName}
             onChange={(e) => setCabinetName(e.target.value)}
             disabled={adding || updating}
-            error={errors.cabinetName}
+            error={!!errors.cabinetName}
             helperText={errors.cabinetName ? "Cabinet Name is required" : ""}
-            sx={{ marginTop: 2 }}
           />
-        </Box>
-      </DialogContent>
+        </div>
+      </div>
 
-      <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          variant="contained"
-          color="inherit"
-          className="cancel_button"
-          onClick={handleClose}
-          size="medium"
-          disabled={adding || updating}>
-          <>
-            {CONSTANT.BUTTONS.CANCEL.icon}
-            {CONSTANT.BUTTONS.CANCEL.label}
-          </>
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          size="medium"
-          className="add_button"
-          disabled={adding || updating}>
-          {adding || updating ? (
-            "Saving..."
-          ) : (
-            <>
-              {selectedCabinet
-                ? CONSTANT.BUTTONS.ADD.icon2
-                : CONSTANT.BUTTONS.ADD.icon1}
-              {selectedCabinet
-                ? CONSTANT.BUTTONS.ADD.label2
-                : CONSTANT.BUTTONS.ADD.label1}
-            </>
-          )}
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <ModalFooter
+        onCancel={handleClose}
+        onSubmit={handleSubmit}
+        loading={!!(adding || updating)}
+        isEdit={!!selectedCabinet}
+      />
+    </AppModal>
   );
 }

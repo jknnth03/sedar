@@ -185,7 +185,7 @@ const ActiveUserAccount = ({
         size="small"
         sx={{
           fontWeight: 600,
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           letterSpacing: "0.5px",
           backgroundColor: config.bgColor,
           color: config.color,
@@ -205,7 +205,7 @@ const ActiveUserAccount = ({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <TableContainer sx={styles.tableContainerStyles}>
           <Table
@@ -306,7 +306,7 @@ const ActiveUserAccount = ({
                           variant="body2"
                           sx={{
                             fontWeight: 600,
-                            fontSize: "16px",
+                            fontSize: "1rem",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap",
@@ -324,7 +324,7 @@ const ActiveUserAccount = ({
                         variant="body2"
                         sx={{
                           fontWeight: 600,
-                          fontSize: "16px",
+                          fontSize: "1rem",
                         }}>
                         {user.full_name || "N/A"}
                       </Typography>
@@ -341,7 +341,7 @@ const ActiveUserAccount = ({
                           variant="body2"
                           sx={{
                             fontWeight: 600,
-                            fontSize: "16px",
+                            fontSize: "1rem",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap",
@@ -358,9 +358,9 @@ const ActiveUserAccount = ({
                         onClick={(e) => handleMenuOpen(e, user)}
                         size="small"
                         sx={{
-                          color: "rgb(33, 61, 112)",
+                          color: "var(--accent-on-bg)",
                           "&:hover": {
-                            backgroundColor: "rgba(33, 61, 112, 0.08)",
+                            backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
                           },
                         }}>
                         <MoreVertIcon fontSize="small" />
@@ -455,8 +455,8 @@ const ActiveUserAccount = ({
             }}>
             <HelpIcon
               sx={{
-                fontSize: 48,
-                color: "rgb(33, 61, 112)",
+                fontSize: "3rem",
+                color: "var(--accent-on-bg)",
               }}
             />
           </Box>

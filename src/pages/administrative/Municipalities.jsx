@@ -59,7 +59,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search municipalities..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -221,10 +220,10 @@ const Municipalities = () => {
                       backgroundColor: "#45a049",
                     },
                     "&:disabled": {
-                      backgroundColor: "#ccc",
+                      backgroundColor: "var(--bg-subtle)",
                     },
                   }}>
-                  <SyncIcon sx={{ fontSize: "18px" }} />
+                  <SyncIcon sx={{ fontSize: "1.125rem" }} />
                 </IconButton>
               ) : (
                 <Button
@@ -256,7 +255,7 @@ const Municipalities = () => {
           <TableContainer
             sx={{
               ...styles.tableContainerStyles,
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
               "& .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-root":
                 {
                   borderBottom: "none",
@@ -371,7 +370,7 @@ const Municipalities = () => {
                               size="small"
                               sx={styles.historyIconButton(theme)}
                               onClick={() => handleOpenDialog1(municipality)}>
-                              <VisibilityIcon sx={{ fontSize: "20px" }} />
+                              <VisibilityIcon sx={{ fontSize: "1.25rem" }} />
                             </IconButton>
                           </Tooltip>
                         </TableCell>
@@ -382,7 +381,7 @@ const Municipalities = () => {
                             size="small"
                             sx={styles.historyIconButton(theme)}
                             onClick={() => handleOpenDialog(municipality)}>
-                            <VisibilityIcon sx={{ fontSize: "20px" }} />
+                            <VisibilityIcon sx={{ fontSize: "1.25rem" }} />
                           </IconButton>
                         </Tooltip>
                       </TableCell>
@@ -450,7 +449,7 @@ const Municipalities = () => {
             Sub-Municipalities
           </Typography>
         </DialogTitle>
-        <DialogContent style={{ backgroundColor: "white" }}>
+        <DialogContent style={{ backgroundColor: "var(--bg-paper)" }}>
           <List>
             {selectedSubMunicipalityDetails?.sub_municipalities?.length > 0 ? (
               selectedSubMunicipalityDetails.sub_municipalities.map(
@@ -458,7 +457,7 @@ const Municipalities = () => {
                   <ListItem
                     key={subMunicipality.id || index}
                     style={{
-                      borderBottom: "1px solid #ccc",
+                      borderBottom: "1px solid var(--border-color)",
                       fontFamily: "'Helvetica Neue', Arial, sans-serif",
                     }}>
                     <ListItemText
@@ -479,7 +478,7 @@ const Municipalities = () => {
             )}
           </List>
         </DialogContent>
-        <DialogActions style={{ backgroundColor: "white" }}>
+        <DialogActions style={{ backgroundColor: "var(--bg-paper)" }}>
           <Button
             variant="contained"
             onClick={handleCloseDialog1}
@@ -510,14 +509,14 @@ const Municipalities = () => {
             Barangays
           </Typography>
         </DialogTitle>
-        <DialogContent style={{ backgroundColor: "white" }}>
+        <DialogContent style={{ backgroundColor: "var(--bg-paper)" }}>
           <List>
             {selectedMunicipalityDetails?.barangays?.length > 0 ? (
               selectedMunicipalityDetails.barangays.map((barangay, index) => (
                 <ListItem
                   key={barangay.id || index}
                   style={{
-                    borderBottom: "1px solid #ccc",
+                    borderBottom: "1px solid var(--border-color)",
                     fontFamily: "'Helvetica Neue', Arial, sans-serif",
                   }}>
                   <ListItemText
@@ -537,7 +536,7 @@ const Municipalities = () => {
             )}
           </List>
         </DialogContent>
-        <DialogActions style={{ backgroundColor: "white" }}>
+        <DialogActions style={{ backgroundColor: "var(--bg-paper)" }}>
           <Button
             variant="contained"
             onClick={handleCloseDialog}

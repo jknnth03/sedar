@@ -162,7 +162,7 @@ const EvaluationRecommendationForMDAProcessing = ({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <EvaluationRecommendationTable
           submissionsList={submissions}

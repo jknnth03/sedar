@@ -606,18 +606,6 @@ const AttainmentForm = forwardRef(
     };
 
     const isFormValid = () => {
-      const requiredFields = [
-        "program_id",
-        "degree_id",
-        "honor_title_id",
-        "attainment_id",
-      ];
-
-      const hasRequiredFields = requiredFields.every((field) => {
-        const value = watchedValues[field];
-        return value && (typeof value === "object" ? value.id : value);
-      });
-
       if (watchedValues.attainment_attachment) {
         const validation = validateFile(watchedValues.attainment_attachment);
         if (!validation.isValid) {
@@ -625,7 +613,7 @@ const AttainmentForm = forwardRef(
         }
       }
 
-      return hasRequiredFields;
+      return true;
     };
 
     const validateForm = async () => {

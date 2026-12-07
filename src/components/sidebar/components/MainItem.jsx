@@ -1,210 +1,119 @@
-import { Box, Collapse, Tooltip, Typography } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import { Collapse, Tooltip } from "@mui/material";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import PropTypes from "prop-types";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import Overdue from "../../../assets/clock-alert.svg";
 
-const MenuItem = ({
-  name = "",
-  path = "",
-  icon = null,
-  active = false,
-  isChild = false,
-  onClick = () => {},
-  className = "",
-  sidebarOpen = false,
-  notificationCount = 0,
-  showDotOnly = false,
-  level = 0,
-  hasChildren = false,
-  isExpanded = false,
-  hasOverdue = false,
+// One sidebar row (Aurora Store style): icon, label, badges and an arrow
+// for groups. Level 0 rows show a tooltip when the sidebar is collapsed.
+const NavRow = ({
+  name,
+  icon,
+  active,
+  onClick,
+  sidebarOpen,
+  notificationCount,
+  showDotOnly,
+  level,
+  hasChildren,
+  isExpanded,
+  hasOverdue,
 }) => {
-  const [isHovered, setIsHovered] = React.useState(false);
+  const paddingLeft = level === 0 ? 14 : 14 + level * 16;
+  const isChild = level > 0;
 
-  let paddingLeft = "0px";
+  // Show the full name in a tooltip only when the label is cut off.
+  const labelRef = useRef(null);
+  const [showFullName, setShowFullName] = useState(false);
+  const handleMouseEnter = () => {
+    const el = labelRef.current;
+    setShowFullName(!!el && el.scrollWidth > el.clientWidth);
+  };
+  const handleMouseLeave = () => setShowFullName(false);
 
-  if (level === 0) {
-    paddingLeft = "8px";
-  } else if (level === 1) {
-    paddingLeft = "32px";
-  } else {
-    paddingLeft = `${32 + (level - 1) * 16}px`;
-  }
-
-  return (
-    <Box
-      className={`liststyle ${className} ${active ? "active" : ""}`}
+  const row = (
+    <div
+      className={[
+        "nav-item",
+        active ? "nav-item--active" : "",
+        hasChildren ? "nav-item--parent" : "",
+        isChild ? "nav-item--child" : "",
+        level >= 2 ? "nav-item--deep" : "",
+      ].join(" ")}
+      style={{ paddingLeft: sidebarOpen ? paddingLeft : undefined }}
       onClick={onClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      sx={{
-        cursor: "pointer",
-        paddingLeft: paddingLeft,
-        paddingRight: "0px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: sidebarOpen ? "flex-start" : "center",
-        width: "100%",
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
       }}>
-      <Box
-        className="icon-container"
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-          position: "relative",
-        }}>
-        {level >= 2 && (
-          <Box
-            sx={{
-              width: "6px",
-              height: "6px",
-              borderRadius: "50%",
-              backgroundColor: active
-                ? "rgb(33, 61, 112)"
-                : "rgba(33, 61, 112, 0.5)",
-              marginRight: "8px",
-              flexShrink: 0,
-            }}
-          />
-        )}
-        <Box className={`icon ${active ? "active-icon" : ""}`}>
-          {icon || <span className="sidebar__placeholder-icon">📄</span>}
-        </Box>
+      <span className="nav-item__icon">
+        {level >= 2 ? <span className="nav-item__bullet" /> : icon}
         {!sidebarOpen && notificationCount > 0 && (
-          <Box
-            sx={{
-              position: "absolute",
-              top: "-2px",
-              right: "-2px",
-              backgroundColor: "#ff5252",
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-            }}
-          />
+          <span className="nav-item__badge-dot nav-item__badge-dot--collapsed" />
         )}
-      </Box>
+      </span>
 
       {sidebarOpen && (
-        <Tooltip
-          title={name}
-          placement="right"
-          arrow
-          enterDelay={500}
-          componentsProps={{
-            tooltip: {
-              sx: {
-                bgcolor: "rgb(33, 61, 112)",
-                color: "white",
-                fontSize: "0.75rem",
-                fontWeight: 500,
-                borderRadius: "6px",
-                px: 1.5,
-                py: 0.75,
-                "& .MuiTooltip-arrow": {
-                  color: "rgb(33, 61, 112)",
-                },
-              },
-            },
-          }}>
-          <Box
-            className="label-container"
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              flex: 1,
-              minWidth: 0,
-              overflow: "hidden",
-              paddingRight: "16px",
-            }}>
-            <Typography
-              className="text"
-              sx={{
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                flex: 1,
-                minWidth: 0,
-                marginRight: "4px",
-              }}>
+        <>
+          <Tooltip
+            title={name}
+            open={showFullName}
+            placement="right"
+            disableInteractive>
+            <span ref={labelRef} className="nav-item__label">
               {name}
-            </Typography>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
-                flexShrink: 0,
-              }}>
-              {hasOverdue && (
-                <img
-                  src={Overdue}
-                  style={{ width: "18px", height: "18px", color: "red" }}
-                />
-              )}
-              {notificationCount > 0 && (
-                <Box sx={{ flexShrink: 0 }}>
-                  {showDotOnly ? (
-                    <Box
-                      sx={{
-                        backgroundColor: "#ff5252",
-                        width: "8px",
-                        height: "8px",
-                        borderRadius: "50%",
-                      }}
-                    />
-                  ) : (
-                    <Box
-                      sx={{
-                        backgroundColor: "#ff5252",
-                        color: "white",
-                        fontSize: isChild ? "0.6rem" : "0.65rem",
-                        height: isChild ? "16px" : "18px",
-                        minWidth: isChild ? "16px" : "18px",
-                        borderRadius: isChild ? "8px" : "9px",
-                        fontWeight: "bold",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: "0 4px",
-                      }}>
-                      {notificationCount > 99 ? "99+" : notificationCount}
-                    </Box>
-                  )}
-                </Box>
-              )}
-              {hasChildren && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    color: active ? "inherit" : "rgb(33, 61, 112)",
-                    transition: "transform 0.2s ease",
-                    transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
-                  }}>
-                  <ArrowDropDownIcon sx={{ fontSize: "24px" }} />
-                </Box>
-              )}
-            </Box>
-          </Box>
-        </Tooltip>
+            </span>
+          </Tooltip>
+
+          <span className="nav-item__extras">
+            {hasOverdue && (
+              <img src={Overdue} alt="Overdue" className="nav-item__overdue" />
+            )}
+            {notificationCount > 0 &&
+              (showDotOnly ? (
+                <span className="nav-item__badge-dot" />
+              ) : (
+                <span
+                  className={`nav-item__badge${isChild ? " nav-item__badge--small" : ""}`}>
+                  {notificationCount > 99 ? "99+" : notificationCount}
+                </span>
+              ))}
+            {hasChildren && (
+              <span
+                className="nav-item__arrow"
+                style={{
+                  transform: isExpanded ? "rotate(0deg)" : "rotate(-90deg)",
+                }}>
+                <ArrowDropDownIcon fontSize="small" />
+              </span>
+            )}
+          </span>
+        </>
       )}
-    </Box>
+    </div>
+  );
+
+  return !sidebarOpen && level === 0 ? (
+    <Tooltip title={name} placement="right">
+      {row}
+    </Tooltip>
+  ) : (
+    row
   );
 };
 
-MenuItem.propTypes = {
+NavRow.propTypes = {
   name: PropTypes.string,
-  path: PropTypes.string,
   icon: PropTypes.node,
   active: PropTypes.bool,
-  isChild: PropTypes.bool,
   onClick: PropTypes.func,
-  className: PropTypes.string,
   sidebarOpen: PropTypes.bool,
   notificationCount: PropTypes.number,
   showDotOnly: PropTypes.bool,
@@ -214,6 +123,9 @@ MenuItem.propTypes = {
   hasOverdue: PropTypes.bool,
 };
 
+const isPathActive = (pathname, path) =>
+  pathname === path || pathname.startsWith(`${path}/`);
+
 export const MainItem = ({
   name = "",
   subItem = null,
@@ -222,169 +134,140 @@ export const MainItem = ({
   sidebarOpen = false,
   notificationCount = 0,
   onParentClick = () => {},
+  onNavigate = () => {},
   level = 0,
   hasOverdue = false,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [openChildren, setOpenChildren] = useState(false);
-  const [isParentActive, setIsParentActive] = useState(false);
-
   const checkChildrenActive = (children, basePath) => {
     if (!children) return false;
-
     return Object.values(children).some((item) => {
       const fullChildPath = `${basePath}/${item.path}`;
-      const isActive =
-        location.pathname === fullChildPath ||
-        location.pathname.startsWith(`${fullChildPath}/`);
-
-      if (item.children) {
-        return isActive || checkChildrenActive(item.children, fullChildPath);
-      }
-
-      return isActive;
+      return (
+        isPathActive(location.pathname, fullChildPath) ||
+        (item.children && checkChildrenActive(item.children, fullChildPath))
+      );
     });
   };
 
   const checkNestedNotifications = (children) => {
     if (!children) return false;
-
-    return Object.values(children).some((item) => {
-      const directNotif = (item.notificationCount || 0) > 0;
-      const nestedNotif = item.children
-        ? checkNestedNotifications(item.children)
-        : false;
-      return directNotif || nestedNotif;
-    });
+    return Object.values(children).some(
+      (item) =>
+        (item.notificationCount || 0) > 0 ||
+        (item.children ? checkNestedNotifications(item.children) : false),
+    );
   };
+
+  const isActive = subItem
+    ? checkChildrenActive(subItem, path)
+    : isPathActive(location.pathname, path);
+  const [openChildren, setOpenChildren] = useState(isActive);
+
+  // Open the group that holds the current page when the route changes.
+  useEffect(() => {
+    if (subItem && checkChildrenActive(subItem, path)) setOpenChildren(true);
+  }, [location.pathname]);
 
   const hasChildNotifications = subItem
     ? checkNestedNotifications(subItem)
     : false;
-
   const displayNotificationCount = subItem
     ? hasChildNotifications
       ? 1
       : 0
     : notificationCount;
 
-  const showDotOnly = subItem && hasChildNotifications;
-
-  useEffect(() => {
-    if (subItem) {
-      const anyChildActive = checkChildrenActive(subItem, path);
-      setOpenChildren(anyChildActive);
-      setIsParentActive(anyChildActive);
-    } else {
-      const parentIsActive =
-        location.pathname === path || location.pathname.startsWith(`${path}/`);
-      setIsParentActive(parentIsActive);
-    }
-  }, [location.pathname, subItem, path]);
-
-  const handleNavigation = (targetPath) => {
+  const goTo = (targetPath) => {
     navigate(targetPath);
+    onNavigate();
   };
 
-  const handleChildren = () => {
+  const handleClick = () => {
     if (subItem) {
       onParentClick();
-      if (sidebarOpen) {
-        setOpenChildren((prev) => !prev);
-      } else {
-        setOpenChildren(true);
-      }
+      setOpenChildren((prev) => (sidebarOpen ? !prev : true));
     } else {
-      handleNavigation(path);
+      goTo(path);
     }
   };
 
   return (
-    <>
-      <MenuItem
+    <div className="nav-item-wrap">
+      <NavRow
         name={name}
-        path={path}
         icon={icon}
-        active={isParentActive}
-        onClick={handleChildren}
-        className={
-          level === 0
-            ? "main-item"
-            : level === 1
-              ? "sub-item"
-              : "sub-item child-level-2"
-        }
+        active={isActive}
+        onClick={handleClick}
         sidebarOpen={sidebarOpen}
         notificationCount={displayNotificationCount}
-        showDotOnly={showDotOnly}
+        showDotOnly={!!subItem && hasChildNotifications}
         level={level}
-        isChild={level > 0}
         hasChildren={!!subItem}
         isExpanded={openChildren}
         hasOverdue={hasOverdue}
       />
-      {subItem && sidebarOpen && (
-        <Collapse in={openChildren}>
-          {Object.values(subItem).map((item, subIndex) => {
-            const fullChildPath = `${path}/${item.path}`;
 
-            if (item.children) {
+      {subItem && (
+        <Collapse in={openChildren && sidebarOpen}>
+          <div>
+            {Object.values(subItem).map((item, subIndex) => {
+              const fullChildPath = `${path}/${item.path}`;
+
+              if (item.children) {
+                return (
+                  <MainItem
+                    key={subIndex}
+                    name={item.name}
+                    subItem={item.children}
+                    path={fullChildPath}
+                    icon={item.icon}
+                    sidebarOpen={sidebarOpen}
+                    notificationCount={item.notificationCount || 0}
+                    onParentClick={onParentClick}
+                    onNavigate={onNavigate}
+                    level={level + 1}
+                    hasOverdue={item.hasOverdue || false}
+                  />
+                );
+              }
+
               return (
-                <MainItem
-                  key={subIndex}
-                  name={item.name}
-                  subItem={item.children}
-                  path={fullChildPath}
-                  icon={item.icon}
-                  sidebarOpen={sidebarOpen}
-                  notificationCount={item.notificationCount || 0}
-                  onParentClick={onParentClick}
-                  level={level + 1}
-                  hasOverdue={item.hasOverdue || false}
-                />
+                <div className="nav-item-wrap" key={subIndex}>
+                  <NavRow
+                    name={item.name}
+                    icon={item.icon}
+                    active={isPathActive(location.pathname, fullChildPath)}
+                    onClick={() => goTo(fullChildPath)}
+                    sidebarOpen={sidebarOpen}
+                    notificationCount={item.notificationCount || 0}
+                    showDotOnly={false}
+                    level={level + 1}
+                    hasChildren={false}
+                    isExpanded={false}
+                    hasOverdue={item.hasOverdue || false}
+                  />
+                </div>
               );
-            }
-
-            const isSubItemActive =
-              location.pathname === fullChildPath ||
-              location.pathname.startsWith(`${fullChildPath}/`);
-
-            return (
-              <MenuItem
-                key={subIndex}
-                name={item.name}
-                path={fullChildPath}
-                icon={item.icon}
-                active={isSubItemActive}
-                isChild={true}
-                onClick={() => handleNavigation(fullChildPath)}
-                className={
-                  level + 1 >= 2 ? "sub-item child-level-2" : "sub-item"
-                }
-                sidebarOpen={sidebarOpen}
-                notificationCount={item.notificationCount || 0}
-                showDotOnly={false}
-                level={level + 1}
-                hasOverdue={item.hasOverdue || false}
-              />
-            );
-          })}
+            })}
+          </div>
         </Collapse>
       )}
-    </>
+    </div>
   );
 };
 
 MainItem.propTypes = {
   name: PropTypes.string,
-  subItem: PropTypes.object,
+  subItem: PropTypes.oneOfType([PropTypes.object, PropTypes.array]),
   path: PropTypes.string,
   icon: PropTypes.node,
   sidebarOpen: PropTypes.bool,
   notificationCount: PropTypes.number,
   onParentClick: PropTypes.func,
+  onNavigate: PropTypes.func,
   level: PropTypes.number,
   hasOverdue: PropTypes.bool,
 };

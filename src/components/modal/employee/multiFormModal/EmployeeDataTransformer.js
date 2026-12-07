@@ -1,5 +1,3 @@
-import { FourGPlusMobiledataSharp } from "@mui/icons-material";
-
 const formatDateForAPI = (date) => {
   if (!date) return null;
 
@@ -19,6 +17,12 @@ const formatDateForAPI = (date) => {
   }
 
   return dateObj.toISOString().split("T")[0];
+};
+
+const toNumberOrNull = (value) => {
+  if (value === "" || value === null || value === undefined) return null;
+  const num = Number(value);
+  return Number.isNaN(num) ? null : num;
 };
 
 const extractIdFromObject = (value) => {
@@ -67,26 +71,26 @@ const transformEmploymentTypesForAPI = (employmentTypes) => {
         employment.id.startsWith("employment_")
           ? null
           : employment.id && !isNaN(parseInt(employment.id))
-          ? parseInt(employment.id)
-          : null,
+            ? parseInt(employment.id)
+            : null,
       employment_type_label: employment.employment_type_label || "",
     };
 
     if (employment.employment_start_date) {
       transformedEmployment.employment_start_date = formatDateForAPI(
-        employment.employment_start_date
+        employment.employment_start_date,
       );
     }
 
     if (employment.employment_end_date) {
       transformedEmployment.employment_end_date = formatDateForAPI(
-        employment.employment_end_date
+        employment.employment_end_date,
       );
     }
 
     if (employment.regularization_date) {
       transformedEmployment.regularization_date = formatDateForAPI(
-        employment.regularization_date
+        employment.regularization_date,
       );
     }
 
@@ -236,6 +240,13 @@ export const transformEmployeeData = (formData) => {
     processedImage = cleanedData.image;
   }
 
+  // The job rate is owned by the selected job level ("not editable" in the UI),
+  // so prefer it over the form's job_rate field.
+  const jobLevelRate =
+    cleanedData.job_level_id && typeof cleanedData.job_level_id === "object"
+      ? toNumberOrNull(cleanedData.job_level_id.job_rate)
+      : null;
+
   const transformedData = {
     code: cleanedData.id_number || `EMP-${Date.now()}`,
     first_name: cleanedData.first_name,
@@ -253,6 +264,9 @@ export const transformEmployeeData = (formData) => {
     referrer_id: extractIdFromObject(cleanedData.referred_by),
     remarks: cleanedData.remarks || "",
     image: processedImage,
+    // Left out = the stored one is kept.
+    e_signature:
+      cleanedData.e_signature instanceof File ? cleanedData.e_signature : null,
     region_id: extractIdFromObject(cleanedData.region_id),
     province_id: extractIdFromObject(cleanedData.province_id),
     city_municipality_id: extractIdFromObject(cleanedData.city_municipality_id),
@@ -265,8 +279,11 @@ export const transformEmployeeData = (formData) => {
     address_remarks: cleanedData.address_remarks || "",
 
     position_id: positionId,
-    job_rate: cleanedData.job_rate,
-    allowance: cleanedData.allowance || 0,
+    job_rate: jobLevelRate ?? toNumberOrNull(cleanedData.job_rate) ?? 0,
+    salary_rate: toNumberOrNull(cleanedData.salary_rate),
+    allowance: toNumberOrNull(cleanedData.allowance) ?? 0,
+    da_allowance: toNumberOrNull(cleanedData.da_allowance),
+    da_allowance_remarks: cleanedData.da_allowance_remarks || "",
     additional_rate: cleanedData.additional_rate || "",
     additional_tools: cleanedData.additional_tools || "",
     additional_rate_remarks: cleanedData.additional_rate_remarks || "",
@@ -274,7 +291,7 @@ export const transformEmployeeData = (formData) => {
     job_level_id: extractIdFromObject(cleanedData.job_level_id),
 
     employment_types: transformEmploymentTypesForAPI(
-      cleanedData.employment_types
+      cleanedData.employment_types,
     ),
 
     attainment_id: extractIdFromObject(cleanedData.attainment_id),
@@ -286,8 +303,14 @@ export const transformEmployeeData = (formData) => {
     gpa: cleanedData.gpa || "",
     institution: cleanedData.institution || "",
     attainment_attachment: processAttainmentAttachment(
-      cleanedData.attainment_attachment
+      cleanedData.attainment_attachment,
     ),
+    // "1" = delete the stored attainment file on save (not sent when a new file replaces it).
+    remove_attainment_attachment:
+      cleanedData.remove_attainment_attachment &&
+      !(cleanedData.attainment_attachment instanceof File)
+        ? "1"
+        : "",
     attainment_remarks: cleanedData.attainment_remarks || "",
 
     sss_number: cleanedData.sss_number || "",
@@ -308,7 +331,7 @@ export const transformEmployeeData = (formData) => {
   };
 
   const employmentStartDate = formatDateForAPI(
-    cleanedData.employment_start_date
+    cleanedData.employment_start_date,
   );
   const employmentEndDate = formatDateForAPI(cleanedData.employment_end_date);
   const regularizationDate = formatDateForAPI(cleanedData.regularization_date);
@@ -327,9 +350,12 @@ export const transformEmployeeData = (formData) => {
 
   const formDatas = new FormData();
 
+  // Sent as "" when empty so the user can clear a previously saved value.
   const alwaysRequiredFields = [
     "mobile_number_remarks",
     "email_address_remarks",
+    "da_allowance",
+    "da_allowance_remarks",
   ];
 
   const requiredBackendFields = [
@@ -365,7 +391,7 @@ export const transformEmployeeData = (formData) => {
             if (subValue !== undefined && subValue !== null) {
               formDatas.append(
                 `employment_types[${index}][${subKey}]`,
-                subValue
+                subValue,
               );
             }
           });

@@ -290,9 +290,9 @@ const ForEvaluationProcessingModal = ({
             ...styles.dialogActionsStyles,
             position: "sticky",
             bottom: 0,
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             zIndex: 1300,
-            borderTop: "1px solid #e0e0e0",
+            borderTop: "1px solid var(--border-color)",
             padding: "16px 24px",
             minHeight: "70px",
           }}>

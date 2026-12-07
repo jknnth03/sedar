@@ -84,26 +84,26 @@ const CustomSearchBar = ({
           sx={{
             width: "36px",
             height: "36px",
-            border: "1px solid rgb(33, 61, 112)",
+            border: "1px solid var(--accent-on-bg)",
             borderRadius: "8px",
             backgroundColor:
-              activeFilterCount > 0 ? "rgba(33, 61, 112, 0.04)" : "white",
-            color: "rgb(33, 61, 112)",
+              activeFilterCount > 0 ? "color-mix(in srgb, var(--palette-primary) 4%, transparent)" : "var(--bg-paper)",
+            color: "var(--accent-on-bg)",
             transition: "all 0.2s ease-in-out",
             position: "relative",
             "&:hover": {
-              backgroundColor: "rgba(33, 61, 112, 0.08)",
-              borderColor: "rgb(33, 61, 112)",
+              backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
+              borderColor: "var(--accent-on-bg)",
             },
           }}>
-          <FilterListIcon sx={{ fontSize: "18px" }} />
+          <FilterListIcon sx={{ fontSize: "1.125rem" }} />
           {activeFilterCount > 0 && (
             <Box
               sx={{
                 position: "absolute",
                 top: -4,
                 right: -4,
-                backgroundColor: "rgb(33, 61, 112)",
+                backgroundColor: "var(--palette-primary)",
                 color: "white",
                 borderRadius: "50%",
                 width: "16px",
@@ -111,7 +111,7 @@ const CustomSearchBar = ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "10px",
+                fontSize: "0.625rem",
                 fontWeight: "bold",
                 border: "2px solid white",
               }}>
@@ -127,24 +127,24 @@ const CustomSearchBar = ({
           disabled={isLoading}
           sx={{
             margin: 0,
-            border: "1px solid rgb(33, 61, 112)",
+            border: "1px solid var(--accent-on-bg)",
             borderRadius: "8px",
             paddingLeft: "12px",
             paddingRight: "16px",
             height: "36px",
             minWidth: "100px",
             backgroundColor:
-              activeFilterCount > 0 ? "rgba(33, 61, 112, 0.04)" : "white",
-            color: "rgb(33, 61, 112)",
+              activeFilterCount > 0 ? "color-mix(in srgb, var(--palette-primary) 4%, transparent)" : "var(--bg-paper)",
+            color: "var(--accent-on-bg)",
             transition: "all 0.2s ease-in-out",
             textTransform: "none",
             fontWeight: 600,
-            fontSize: "12px",
+            fontSize: "0.75rem",
             letterSpacing: "0.5px",
             position: "relative",
             "&:hover": {
-              backgroundColor: "rgba(33, 61, 112, 0.08)",
-              borderColor: "rgb(33, 61, 112)",
+              backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
+              borderColor: "var(--accent-on-bg)",
             },
             "& .MuiButton-startIcon": {
               marginRight: "6px",
@@ -155,11 +155,11 @@ const CustomSearchBar = ({
             <Box
               sx={{
                 marginLeft: "8px",
-                backgroundColor: "rgb(33, 61, 112)",
+                backgroundColor: "var(--palette-primary)",
                 color: "white",
                 borderRadius: "10px",
                 padding: "2px 6px",
-                fontSize: "11px",
+                fontSize: "0.6875rem",
                 fontWeight: "bold",
                 minWidth: "20px",
                 textAlign: "center",
@@ -174,15 +174,14 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search employees..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
             <SearchIcon
               sx={{
-                color: isLoading ? "#ccc" : "#666",
+                color: isLoading ? "#ccc" : "var(--text-muted)",
                 marginRight: 1,
-                fontSize: isVerySmall ? "18px" : "20px",
+                fontSize: isVerySmall ? "1.125rem" : "1.25rem",
               }}
             />
           ),
@@ -192,23 +191,23 @@ const CustomSearchBar = ({
           sx: {
             height: "36px",
             width: "320px",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "& .MuiOutlinedInput-root": {
               height: "36px",
               "& fieldset": {
-                borderColor: "#ccc",
+                borderColor: "var(--border-color)",
                 transition: "border-color 0.2s ease-in-out",
               },
               "&:hover fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
                 borderWidth: "2px",
               },
               "&.Mui-disabled": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
             },
           },
@@ -216,7 +215,7 @@ const CustomSearchBar = ({
         sx={{
           flex: isVerySmall ? 1 : "0 0 auto",
           "& .MuiInputBase-input": {
-            fontSize: isVerySmall ? "13px" : "14px",
+            fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
             "&::placeholder": {
               opacity: 0.7,
             },
@@ -623,7 +622,7 @@ function EmployeeInformation() {
             width: "100%",
             fontWeight: 500,
             "& .MuiAlert-message": {
-              fontSize: "14px",
+              fontSize: "0.875rem",
             },
           }}>
           {notification.message}

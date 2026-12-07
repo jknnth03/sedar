@@ -18,10 +18,13 @@ import {
   useGetPositionKpisQuery,
   useGetPositionHistoryQuery,
 } from "../../../features/api/masterlist/positionsApi";
+import HeadcountPill from "../../../pages/masterlist/positions/HeadcountPill";
+import JobRateToggle, {
+  HIDDEN_JOB_RATE,
+} from "../../../pages/masterlist/positions/JobRateToggle";
 
 const NAVY = "rgb(33, 61, 112)";
 
-// ---- helpers (tolerant sa different response shapes) ----
 const pickName = (value, keys = ["name", "title", "code"]) => {
   if (value === null || value === undefined) return "";
   if (typeof value !== "object") return String(value);
@@ -36,6 +39,16 @@ const formatSalary = (value) => {
   const num = Number(value);
   if (Number.isNaN(num)) return String(value);
   return `₱${num.toLocaleString("en-PH", { maximumFractionDigits: 2 })}`;
+};
+
+const formatJobRate = (value) => {
+  if (value === null || value === undefined || value === "") return "—";
+  const num = Number(value);
+  if (Number.isNaN(num)) return "—";
+  return `₱${num.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 };
 
 const getAttachmentName = (data) => {
@@ -69,7 +82,6 @@ const getChargingParts = (data) => {
   };
 };
 
-// Superior sub-line: employee code · position title (same as the dropdown option)
 const getSuperiorSub = (data) => {
   const sup = data?.superior;
   if (!sup || typeof sup !== "object") return "";
@@ -83,7 +95,6 @@ const getSuperiorSub = (data) => {
   return [code, positionTitle].filter(Boolean).join(" · ");
 };
 
-// ---- history helpers ----
 const HISTORY_COLORS = {
   CHANGE: "#f26522",
   MRF: "#1e6fa8",
@@ -94,7 +105,6 @@ const HISTORY_COLORS = {
 const formatHistoryDate = (value) => {
   if (!value) return "";
   let date;
-  // date-only strings: build a local date so the day doesn't shift by timezone
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     const [y, m, d] = value.split("-").map(Number);
     date = new Date(y, m - 1, d);
@@ -109,7 +119,6 @@ const formatHistoryDate = (value) => {
   });
 };
 
-// Bold the "subject" of the sentence (MRF no. / employee name), grey the trailing note
 const renderHistoryDescription = (item) => {
   let text = item?.description || "";
   let note = "";
@@ -149,7 +158,7 @@ const renderHistoryDescription = (item) => {
       {note ? (
         <Box
           component="span"
-          sx={{ color: "text.secondary", fontSize: "12px" }}>
+          sx={{ color: "text.secondary", fontSize: "0.75rem" }}>
           {" "}
           {note}
         </Box>
@@ -158,12 +167,11 @@ const renderHistoryDescription = (item) => {
   );
 };
 
-// ---- small presentational pieces ----
 const Field = ({ label, children, sub }) => (
   <Box>
     <Typography
       sx={{
-        fontSize: "10px",
+        fontSize: "0.625rem",
         fontWeight: 700,
         color: "text.secondary",
         letterSpacing: "0.5px",
@@ -172,13 +180,13 @@ const Field = ({ label, children, sub }) => (
       }}>
       {label}
     </Typography>
-    <Typography component="div" sx={{ fontSize: "13px", fontWeight: 400 }}>
+    <Typography component="div" sx={{ fontSize: "0.8125rem", fontWeight: 400 }}>
       {children || "—"}
     </Typography>
     {sub ? (
       <Typography
         sx={{
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           color: "text.secondary",
           textTransform: "uppercase",
         }}>
@@ -191,12 +199,12 @@ const Field = ({ label, children, sub }) => (
 const Card = ({ title, children }) => (
   <Box
     sx={{
-      border: "1px solid #e0e0e0",
+      border: "1px solid var(--border-color)",
       borderRadius: "8px",
       p: 2,
       mb: 2,
     }}>
-    <Typography sx={{ fontSize: "13px", fontWeight: 700, mb: 1.5 }}>
+    <Typography sx={{ fontSize: "0.8125rem", fontWeight: 700, mb: 1.5 }}>
       {title}
     </Typography>
     {children}
@@ -215,7 +223,7 @@ const Grid3 = ({ children }) => (
 );
 
 const headCellSx = {
-  fontSize: "10px",
+  fontSize: "0.625rem",
   fontWeight: 700,
   color: "text.secondary",
   letterSpacing: "0.5px",
@@ -223,7 +231,7 @@ const headCellSx = {
 };
 
 const Note = ({ children }) => (
-  <Typography sx={{ fontSize: "11px", color: "text.secondary", mt: 1.5 }}>
+  <Typography sx={{ fontSize: "0.6875rem", color: "text.secondary", mt: 1.5 }}>
     {children}
   </Typography>
 );
@@ -257,7 +265,7 @@ const TabLabel = ({ label, count }) => (
   <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
     {label}
     {count !== undefined && count !== null ? (
-      <Box component="span" sx={{ fontSize: "10px", color: "text.secondary" }}>
+      <Box component="span" sx={{ fontSize: "0.625rem", color: "text.secondary" }}>
         {count}
       </Box>
     ) : null}
@@ -276,6 +284,7 @@ const PositionViewContent = ({
   onViewAttachment,
 }) => {
   const [tab, setTab] = useState(0);
+  const [showPay, setShowPay] = useState(false);
 
   const skip = !positionId;
   const { data: employeesRes, isFetching: employeesLoading } =
@@ -307,7 +316,7 @@ const PositionViewContent = ({
         typeof jobLevel === "object"
           ? jobLevel.level_type || jobLevel.type || jobLevel.description
           : "",
-        data?.pay_frequency,
+        jobLevel?.pay_frequency,
       ]
         .filter(Boolean)
         .join(" | ")
@@ -329,7 +338,6 @@ const PositionViewContent = ({
 
   return (
     <Box>
-      {/* Header */}
       <Box
         sx={{
           display: "flex",
@@ -340,14 +348,14 @@ const PositionViewContent = ({
         }}>
         <Typography
           sx={{
-            fontSize: "22px",
+            fontSize: "1.375rem",
             fontWeight: 700,
-            color: NAVY,
+            color: "var(--accent-on-bg)",
             textTransform: "uppercase",
           }}>
           {displayTitle || pickName(data?.title) || "—"}
         </Typography>
-        <Typography sx={{ fontSize: "12px", color: "text.secondary" }}>
+        <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
           {[data?.code, subUnit || chargingName].filter(Boolean).join(" · ")}
         </Typography>
       </Box>
@@ -359,12 +367,12 @@ const PositionViewContent = ({
         scrollButtons="auto"
         sx={{
           minHeight: 40,
-          borderBottom: "1px solid #e0e0e0",
+          borderBottom: "1px solid var(--border-color)",
           mb: 2,
-          "& .MuiTabs-indicator": { backgroundColor: NAVY },
+          "& .MuiTabs-indicator": { backgroundColor: "var(--palette-primary)" },
           "& .MuiTab-root": {
             minHeight: 40,
-            fontSize: "12px",
+            fontSize: "0.75rem",
             fontWeight: 700,
             letterSpacing: "0.5px",
             color: "text.secondary",
@@ -389,7 +397,6 @@ const PositionViewContent = ({
         <Tab label="HISTORY" />
       </Tabs>
 
-      {/* DETAILS */}
       {tab === 0 && (
         <Box>
           <Card title="Position">
@@ -401,17 +408,30 @@ const PositionViewContent = ({
               <Field label="Superior" sub={getSuperiorSub(data)}>
                 {displaySuperior}
               </Field>
+              <Field label="Job Band">{data?.job_band?.name}</Field>
               <Field label="Job Level" sub={jobLevelSub}>
                 {jobLevelName}
               </Field>
-              <Field label="Expected Salary">
-                {formatSalary(data?.expected_salary)}
+              <Field label="Job Rate">
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                  {showPay
+                    ? formatJobRate(jobLevel?.job_rate)
+                    : HIDDEN_JOB_RATE}
+                  <JobRateToggle
+                    visible={showPay}
+                    onToggle={() => setShowPay((prev) => !prev)}
+                    what="job rate and expected salary"
+                  />
+                </Box>
               </Field>
-              <Field label="Pay Frequency">{data?.pay_frequency}</Field>
+              <Field label="Expected Salary">
+                {showPay
+                  ? formatSalary(data?.expected_salary)
+                  : HIDDEN_JOB_RATE}
+              </Field>
+              <Field label="Pay Frequency">{jobLevel?.pay_frequency}</Field>
               <Field label="Headcount">
-                {data?.headcount !== null && data?.headcount !== undefined
-                  ? String(data.headcount)
-                  : ""}
+                {data ? <HeadcountPill position={data} /> : null}
               </Field>
               <Field label="Schedule" sub={scheduleSub}>
                 {displaySchedule}
@@ -426,7 +446,7 @@ const PositionViewContent = ({
                     component="span"
                     onClick={onViewAttachment}
                     sx={{
-                      color: "primary.main",
+                      color: "var(--accent-on-bg)",
                       textDecoration: "underline",
                       cursor: "pointer",
                     }}>
@@ -450,7 +470,6 @@ const PositionViewContent = ({
         </Box>
       )}
 
-      {/* EMPLOYEES */}
       {tab === 1 && (
         <Box>
           <Table size="small">
@@ -471,18 +490,18 @@ const PositionViewContent = ({
                     <TableCell>
                       <Typography
                         sx={{
-                          fontSize: "13px",
+                          fontSize: "0.8125rem",
                           fontWeight: 700,
                           textTransform: "uppercase",
                         }}>
                         {employee.full_name}
                       </Typography>
                       <Typography
-                        sx={{ fontSize: "11px", color: "text.secondary" }}>
+                        sx={{ fontSize: "0.6875rem", color: "text.secondary" }}>
                         {employee.employee_code || employee.id_number}
                       </Typography>
                     </TableCell>
-                    <TableCell sx={{ fontSize: "13px" }}>
+                    <TableCell sx={{ fontSize: "0.8125rem" }}>
                       {employee.employment_type || "—"}
                     </TableCell>
                   </TableRow>
@@ -494,18 +513,17 @@ const PositionViewContent = ({
         </Box>
       )}
 
-      {/* APPROVERS */}
       {tab === 2 && (
         <Box>
           {statusText && (
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-              <Typography sx={{ fontSize: "12px" }}>List status:</Typography>
+              <Typography sx={{ fontSize: "0.75rem" }}>List status:</Typography>
               <Chip
                 label={statusText}
                 size="small"
                 sx={{
                   height: 20,
-                  fontSize: "10px",
+                  fontSize: "0.625rem",
                   fontWeight: 700,
                   backgroundColor: statusOk ? "#e8f5e8" : "#fff7f7",
                   color: statusOk ? "#2e7d32" : "#d32f2f",
@@ -529,14 +547,14 @@ const PositionViewContent = ({
               ) : (
                 approvers.map((approver, index) => (
                   <TableRow key={approver.position_id || index}>
-                    <TableCell sx={{ fontSize: "13px" }}>
+                    <TableCell sx={{ fontSize: "0.8125rem" }}>
                       {approver.sequence ?? index + 1}
                     </TableCell>
-                    <TableCell sx={{ fontSize: "13px" }}>
+                    <TableCell sx={{ fontSize: "0.8125rem" }}>
                       <b>{approver.code}</b> {approver.title}
                     </TableCell>
                     <TableCell
-                      sx={{ fontSize: "13px", textTransform: "uppercase" }}>
+                      sx={{ fontSize: "0.8125rem", textTransform: "uppercase" }}>
                       {approver.holder?.full_name || (
                         <Box component="span" sx={{ color: "#d32f2f" }}>
                           {approver.issue || "—"}
@@ -555,7 +573,6 @@ const PositionViewContent = ({
         </Box>
       )}
 
-      {/* HISTORY */}
       {tab === 4 && (
         <Box sx={{ pt: 0.5 }}>
           {historyLoading ? (
@@ -568,7 +585,7 @@ const PositionViewContent = ({
           ) : history.length === 0 ? (
             <Typography
               sx={{
-                fontSize: "13px",
+                fontSize: "0.8125rem",
                 color: "text.secondary",
                 textAlign: "center",
                 py: 3,
@@ -606,12 +623,12 @@ const PositionViewContent = ({
                 />
                 <Box sx={{ display: "flex", gap: 1, alignItems: "baseline" }}>
                   <Typography
-                    sx={{ fontSize: "12px", color: "text.secondary" }}>
+                    sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
                     {formatHistoryDate(item.date)}
                   </Typography>
                   {item.by ? (
                     <Typography
-                      sx={{ fontSize: "12px", color: "text.secondary" }}>
+                      sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
                       {item.by}
                     </Typography>
                   ) : null}
@@ -623,7 +640,7 @@ const PositionViewContent = ({
                     gap: 1,
                     flexWrap: "wrap",
                   }}>
-                  <Typography component="div" sx={{ fontSize: "13px" }}>
+                  <Typography component="div" sx={{ fontSize: "0.8125rem" }}>
                     {renderHistoryDescription(item)}
                   </Typography>
                   {item.status ? (
@@ -632,7 +649,7 @@ const PositionViewContent = ({
                       size="small"
                       sx={{
                         height: 18,
-                        fontSize: "10px",
+                        fontSize: "0.625rem",
                         fontWeight: 700,
                         backgroundColor: "#eceff1",
                         color: "text.secondary",
@@ -646,7 +663,6 @@ const PositionViewContent = ({
         </Box>
       )}
 
-      {/* KPIS */}
       {tab === 3 && (
         <Box>
           <Table size="small">
@@ -669,30 +685,30 @@ const PositionViewContent = ({
                   <TableRow key={kpi.id}>
                     <TableCell
                       sx={{
-                        fontSize: "13px",
+                        fontSize: "0.8125rem",
                         fontWeight: 700,
                         textTransform: "uppercase",
                       }}>
                       {kpi.objective_name}
                     </TableCell>
-                    <TableCell sx={{ fontSize: "13px" }}>
+                    <TableCell sx={{ fontSize: "0.8125rem" }}>
                       {kpi.deliverable}
                     </TableCell>
-                    <TableCell sx={{ fontSize: "13px" }}>
+                    <TableCell sx={{ fontSize: "0.8125rem" }}>
                       {kpi.distribution_percentage ?? "—"}
                       {kpi.distribution_percentage !== null &&
                       kpi.distribution_percentage !== undefined
                         ? "%"
                         : ""}
                     </TableCell>
-                    <TableCell sx={{ fontSize: "13px" }}>
+                    <TableCell sx={{ fontSize: "0.8125rem" }}>
                       {kpi.target_percentage ?? "—"}
                       {kpi.target_percentage !== null &&
                       kpi.target_percentage !== undefined
                         ? "%"
                         : ""}
                     </TableCell>
-                    <TableCell sx={{ fontSize: "13px" }}>
+                    <TableCell sx={{ fontSize: "0.8125rem" }}>
                       {kpi.remarks || "—"}
                     </TableCell>
                   </TableRow>

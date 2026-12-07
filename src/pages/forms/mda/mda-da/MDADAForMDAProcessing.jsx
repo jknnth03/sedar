@@ -345,7 +345,7 @@ const MDADAForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          backgroundColor: "#fafafa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Box
           sx={{
@@ -353,7 +353,7 @@ const MDADAForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
           }}>
           <DAForMDAProcessingTable
             submissionsList={filteredSubmissions}

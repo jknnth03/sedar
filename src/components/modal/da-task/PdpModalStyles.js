@@ -12,7 +12,6 @@ export const StyledDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": {
     maxWidth: "1200px",
     width: "100%",
-    height: "90vh",
     maxHeight: "90vh",
     display: "flex",
     flexDirection: "column",
@@ -24,10 +23,10 @@ export const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flexShrink: 0,
   padding: "16px 24px",
-  borderBottom: "1px solid #e0e0e0",
+  borderBottom: "1px solid var(--border-color)",
   "& .MuiTypography-root": {
     fontSize: "1.25rem",
     fontWeight: 600,
@@ -38,7 +37,7 @@ export const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
 }));
 
 export const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
-  backgroundColor: "#fafafa",
+  backgroundColor: "var(--bg-subtle)",
   flex: 1,
   padding: "24px",
   overflow: "auto",
@@ -46,7 +45,7 @@ export const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
     width: "8px",
   },
   "&::-webkit-scrollbar-track": {
-    backgroundColor: "#f1f1f1",
+    backgroundColor: "var(--bg-subtle)",
     borderRadius: "4px",
   },
   "&::-webkit-scrollbar-thumb": {
@@ -59,11 +58,11 @@ export const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
 }));
 
 export const StyledDialogActions = styled(DialogActions)(({ theme }) => ({
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   justifyContent: "flex-end",
   flexShrink: 0,
   padding: "16px 24px",
-  borderTop: "1px solid #e0e0e0",
+  borderTop: "1px solid var(--border-color)",
   position: "sticky",
   bottom: 0,
   zIndex: 1000,
@@ -88,8 +87,8 @@ export const SubmitButton = styled(Button)(({ theme }) => ({
     backgroundColor: "#45a049 !important",
   },
   "&:disabled": {
-    backgroundColor: "#cccccc !important",
-    color: "#666666 !important",
+    backgroundColor: "var(--bg-subtle) !important",
+    color: "var(--text-muted) !important",
   },
 }));
 
@@ -112,13 +111,13 @@ export const DraftButton = styled(Button)(({ theme }) => ({
     backgroundColor: "#1976D2 !important",
   },
   "&:disabled": {
-    backgroundColor: "#cccccc !important",
-    color: "#666666 !important",
+    backgroundColor: "var(--bg-subtle) !important",
+    color: "var(--text-muted) !important",
   },
 }));
 
 export const InfoCard = styled(Box)(({ theme }) => ({
-  backgroundColor: "white",
+  backgroundColor: "var(--bg-paper)",
   borderRadius: "8px",
   padding: "20px",
   marginBottom: "20px",
@@ -131,6 +130,8 @@ export const getStatusColor = (status) => {
     FOR_SUBMISSION: "#2196F3",
     FOR_APPROVAL: "#FFC107",
     APPROVED: "#4CAF50",
+    KICKOFF_COMPLETE: "#4CAF50",
+    FINAL_COMPLETE: "#4CAF50",
     RETURNED: "#f44336",
     CANCELLED: "#9E9E9E",
     DRAFT: "#9E9E9E",
@@ -144,6 +145,8 @@ export const getStatusLabel = (status) => {
     FOR_SUBMISSION: "For Submission",
     FOR_APPROVAL: "For Approval",
     APPROVED: "Approved",
+    KICKOFF_COMPLETE: "Approved",
+    FINAL_COMPLETE: "Approved",
     RETURNED: "Returned",
     CANCELLED: "Cancelled",
     DRAFT: "Draft",

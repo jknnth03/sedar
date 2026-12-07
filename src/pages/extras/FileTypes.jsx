@@ -44,6 +44,7 @@ import {
 import FileTypeModal from "../../components/modal/extras/FileTypesModal";
 import useDebounce from "../../hooks/useDebounce";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const CustomSearchBar = ({
   searchQuery,
   setSearchQuery,
@@ -72,17 +73,17 @@ const CustomSearchBar = ({
             height: "36px",
             border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
             borderRadius: "8px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             color: iconColor,
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
           }}>
-          <ArchiveIcon sx={{ fontSize: "18px" }} />
+          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
         </IconButton>
       ) : (
         <FormControlLabel
@@ -104,16 +105,16 @@ const CustomSearchBar = ({
             paddingLeft: "8px",
             paddingRight: "12px",
             height: "36px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
             "& .MuiFormControlLabel-label": {
-              fontSize: "12px",
+              fontSize: "0.75rem",
               fontWeight: 600,
               color: labelColor,
               letterSpacing: "0.5px",
@@ -126,16 +127,15 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search File Types..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         className="search-input"
         InputProps={{
           startAdornment: (
             <SearchIcon
               sx={{
-                color: isLoading ? "#ccc" : "#666",
+                color: isLoading ? "#ccc" : "var(--text-muted)",
                 marginRight: 1,
-                fontSize: isVerySmall ? "18px" : "20px",
+                fontSize: isVerySmall ? "1.125rem" : "1.25rem",
               }}
             />
           ),
@@ -146,23 +146,23 @@ const CustomSearchBar = ({
             height: "36px",
             width: isVerySmall ? "100%" : isMobile ? "280px" : "320px",
             minWidth: isVerySmall ? "160px" : "200px",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "& .MuiOutlinedInput-root": {
               height: "36px",
               "& fieldset": {
-                borderColor: "#ccc",
+                borderColor: "var(--border-color)",
                 transition: "border-color 0.2s ease-in-out",
               },
               "&:hover fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
                 borderWidth: "2px",
               },
               "&.Mui-disabled": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
             },
           },
@@ -170,7 +170,7 @@ const CustomSearchBar = ({
         sx={{
           flex: isVerySmall ? 1 : "0 0 auto",
           "& .MuiInputBase-input": {
-            fontSize: isVerySmall ? "13px" : "14px",
+            fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
             "&::placeholder": {
               opacity: 0.7,
             },
@@ -311,7 +311,7 @@ const FileTypes = () => {
           color: isActive ? "#2e7d32" : "#d32f2f",
           border: `1px solid ${isActive ? "#4caf50" : "#d32f2f"}`,
           fontWeight: 600,
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           height: "24px",
           borderRadius: "12px",
           "& .MuiChip-label": {
@@ -332,7 +332,7 @@ const FileTypes = () => {
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
-        backgroundColor: "#fafafa",
+        backgroundColor: "var(--bg-subtle)",
       }}>
       <Box
         sx={{
@@ -343,8 +343,8 @@ const FileTypes = () => {
           flexShrink: 0,
           minHeight: isMobile || isTablet ? "auto" : "72px",
           padding: isMobile ? "12px 14px" : isTablet ? "16px" : "16px 14px",
-          backgroundColor: "white",
-          borderBottom: "1px solid #e0e0e0",
+          backgroundColor: "var(--bg-paper)",
+          borderBottom: "1px solid var(--border-color)",
           boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
           gap: isMobile || isTablet ? "16px" : "0",
         }}>
@@ -365,7 +365,7 @@ const FileTypes = () => {
               onClick={handleAddFileType}
               disabled={isLoadingState}
               sx={{
-                backgroundColor: "rgb(33, 61, 112)",
+                backgroundColor: "var(--palette-primary)",
                 color: "white",
                 width: "36px",
                 height: "36px",
@@ -373,16 +373,16 @@ const FileTypes = () => {
                 boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
                 transition: "all 0.2s ease-in-out",
                 "&:hover": {
-                  backgroundColor: "rgb(25, 45, 84)",
+                  backgroundColor: "var(--palette-primary-dark)",
                   boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
                   transform: "translateY(-1px)",
                 },
                 "&:disabled": {
-                  backgroundColor: "#ccc",
+                  backgroundColor: "var(--bg-subtle)",
                   boxShadow: "none",
                 },
               }}>
-              <AddIcon sx={{ fontSize: "18px" }} />
+              <AddIcon sx={{ fontSize: "1.125rem" }} />
             </IconButton>
           ) : (
             <Fade in={!isLoadingState}>
@@ -392,14 +392,14 @@ const FileTypes = () => {
                 startIcon={<AddIcon />}
                 disabled={isLoadingState}
                 sx={{
-                  backgroundColor: "rgb(33, 61, 112)",
+                  backgroundColor: "var(--palette-primary)",
                   height: isMobile ? "36px" : "38px",
                   width: isMobile ? "auto" : "160px",
                   minWidth: isMobile ? "120px" : "160px",
                   padding: isMobile ? "0 16px" : "0 20px",
                   textTransform: "none",
                   fontWeight: 600,
-                  fontSize: isMobile ? "12px" : "14px",
+                  fontSize: isMobile ? "0.75rem" : "0.875rem",
                   borderRadius: "8px",
                   boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
                   transition: "all 0.2s ease-in-out",
@@ -407,12 +407,12 @@ const FileTypes = () => {
                     marginRight: isMobile ? "4px" : "8px",
                   },
                   "&:hover": {
-                    backgroundColor: "rgb(25, 45, 84)",
+                    backgroundColor: "var(--palette-primary-dark)",
                     boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
                     transform: "translateY(-1px)",
                   },
                   "&:disabled": {
-                    backgroundColor: "#ccc",
+                    backgroundColor: "var(--bg-subtle)",
                     boxShadow: "none",
                   },
                 }}>
@@ -437,21 +437,21 @@ const FileTypes = () => {
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "white",
+          backgroundColor: "var(--bg-paper)",
         }}>
         <TableContainer
           sx={{
             flex: 1,
             overflow: "auto",
-            backgroundColor: "#fafafa",
+            backgroundColor: "var(--bg-subtle)",
             "& .MuiTableCell-head": {
-              backgroundColor: "#f8f9fa",
+              backgroundColor: "var(--bg-subtle)",
               fontWeight: 700,
-              fontSize: isVerySmall ? "14px" : isMobile ? "16px" : "18px",
-              color: "rgb(33, 61, 112)",
+              fontSize: isVerySmall ? "0.875rem" : isMobile ? "1rem" : "1.125rem",
+              color: "var(--accent-on-bg)",
               textTransform: "uppercase",
               letterSpacing: "0.5px",
-              borderBottom: "2px solid #e0e0e0",
+              borderBottom: "2px solid var(--border-color)",
               position: "sticky",
               top: 0,
               zIndex: 10,
@@ -459,12 +459,12 @@ const FileTypes = () => {
               padding: isMobile ? "6px 12px" : "8px 16px",
             },
             "& .MuiTableCell-body": {
-              fontSize: isVerySmall ? "12px" : isMobile ? "14px" : "16px",
-              color: "#333",
-              borderBottom: "1px solid #f0f0f0",
+              fontSize: isVerySmall ? "0.75rem" : isMobile ? "0.875rem" : "1rem",
+              color: "var(--text-primary)",
+              borderBottom: "1px solid var(--border-color)",
               padding: isMobile ? "6px 12px" : "8px 16px",
               height: isMobile ? "48px" : "52px",
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
             },
           }}>
           <Table stickyHeader sx={{ minWidth: isMobile ? 600 : 1200 }}>
@@ -513,17 +513,7 @@ const FileTypes = () => {
             </TableHead>
             <TableBody>
               {isLoadingState ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={isMobile ? 4 : 5}
-                    align="center"
-                    sx={{ py: 4 }}>
-                    <CircularProgress
-                      size={32}
-                      sx={{ color: "rgb(33, 61, 112)" }}
-                    />
-                  </TableCell>
-                </TableRow>
+                <TableSkeletonRows columns={isMobile ? 4 : 5} />
               ) : error ? (
                 <TableRow>
                   <TableCell
@@ -558,8 +548,8 @@ const FileTypes = () => {
                           : isMobile
                           ? "100px"
                           : "150px",
-                        fontSize: isVerySmall ? "10px" : "12px",
-                        color: "#666",
+                        fontSize: isVerySmall ? "0.625rem" : "0.75rem",
+                        color: "var(--text-muted)",
                         fontFamily: "monospace",
                         overflow: "hidden",
                         whiteSpace: "nowrap",
@@ -597,9 +587,9 @@ const FileTypes = () => {
                         onClick={(e) => handleMenuOpen(e, fileType)}
                         size="small"
                         sx={{
-                          color: "rgb(33, 61, 112)",
+                          color: "var(--accent-on-bg)",
                           "&:hover": {
-                            backgroundColor: "rgba(33, 61, 112, 0.04)",
+                            backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                           },
                         }}>
                         <MoreVertIcon fontSize="small" />
@@ -663,8 +653,8 @@ const FileTypes = () => {
                     sx={{
                       py: 8,
                       borderBottom: "none",
-                      color: "#666",
-                      fontSize: isMobile ? "14px" : "16px",
+                      color: "var(--text-muted)",
+                      fontSize: isMobile ? "0.875rem" : "1rem",
                     }}>
                     <Box
                       sx={{
@@ -693,23 +683,23 @@ const FileTypes = () => {
 
         <Box
           sx={{
-            borderTop: "1px solid #e0e0e0",
-            backgroundColor: "#f8f9fa",
+            borderTop: "1px solid var(--border-color)",
+            backgroundColor: "var(--bg-subtle)",
             flexShrink: 0,
             "& .MuiTablePagination-root": {
-              color: "#666",
+              color: "var(--text-muted)",
               "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
                 {
-                  fontSize: isMobile ? "12px" : "14px",
+                  fontSize: isMobile ? "0.75rem" : "0.875rem",
                   fontWeight: 500,
                 },
               "& .MuiTablePagination-select": {
-                fontSize: isMobile ? "12px" : "14px",
+                fontSize: isMobile ? "0.75rem" : "0.875rem",
               },
               "& .MuiIconButton-root": {
-                color: "rgb(33, 61, 112)",
+                color: "var(--accent-on-bg)",
                 "&:hover": {
-                  backgroundColor: "rgba(33, 61, 112, 0.04)",
+                  backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                 },
                 "&.Mui-disabled": {
                   color: "#ccc",
@@ -749,7 +739,7 @@ const FileTypes = () => {
             justifyContent="center"
             alignItems="center"
             mb={1}>
-            <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
           </Box>
           <Typography
             variant="h6"

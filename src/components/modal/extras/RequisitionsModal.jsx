@@ -1,20 +1,15 @@
-import React, { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Box,
-  Alert,
-} from "@mui/material";
+import { useEffect, useState } from "react";
+import { Alert } from "@mui/material";
 import { useSnackbar } from "notistack";
 import {
   usePostRequisitionsMutation,
   useUpdateRequisitionsMutation,
 } from "../../../features/api/extras/requisitionsApi";
-import { CONSTANT } from "../../../config/router";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import AppModal from "../../app-modal/AppModal";
+import ModalField from "../../app-modal/ModalField";
+import ModalFooter from "../../app-modal/ModalFooter";
 
 const RequisitionsModal = ({
   open,
@@ -112,82 +107,54 @@ const RequisitionsModal = ({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose}>
-      <DialogTitle className="dialog_title">
-        <Box className="dialog_title_text">
-          {selectedRequisition ? "EDIT REQUISITION" : "ADD REQUISITION"}
-        </Box>
-      </DialogTitle>
-      <DialogContent>
-        <Box minWidth={300}>
-          {errorMessage && (
-            <Alert severity="error" sx={{ marginTop: 1 }}>
-              {errorMessage}
-            </Alert>
-          )}
+    <AppModal
+      open={open}
+      onClose={handleClose}
+      icon={
+        selectedRequisition ? (
+          <EditOutlinedIcon className="app-modal__header-icon" />
+        ) : (
+          <AddCircleOutlineIcon className="app-modal__header-icon" />
+        )
+      }
+      title={selectedRequisition ? "Edit Requisition" : "Add Requisition"}>
+      {errorMessage && (
+        <Alert severity="error" className="app-modal__alert">
+          {errorMessage}
+        </Alert>
+      )}
 
-          <TextField
+      <div className="app-modal__group">
+        <p className="app-modal__group-label">Requisition Details</p>
+        <div className="app-modal__stack">
+          <ModalField
             label="Code"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={adding || updating}
-            error={errors.code}
+            error={!!errors.code}
             helperText={errors.code ? "Code is required" : ""}
-            sx={{ marginTop: 3 }}
           />
-
-          <TextField
+          <ModalField
             label="Requisition Name"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={requisitionName}
             onChange={(e) => setRequisitionName(e.target.value)}
             disabled={adding || updating}
-            error={errors.requisitionName}
+            error={!!errors.requisitionName}
             helperText={
               errors.requisitionName ? "Requisition Name is required" : ""
             }
           />
-        </Box>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          variant="contained"
-          color="inherit"
-          className="cancel_button"
-          onClick={handleClose}
-          size="medium"
-          disabled={adding || updating}>
-          <>
-            {CONSTANT.BUTTONS.CANCEL.icon}
-            {CONSTANT.BUTTONS.CANCEL.label}
-          </>
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          size="medium"
-          className="add_button"
-          disabled={adding || updating}>
-          {adding || updating ? (
-            "Saving..."
-          ) : (
-            <>
-              {selectedRequisition
-                ? CONSTANT.BUTTONS.ADD.icon2
-                : CONSTANT.BUTTONS.ADD.icon1}
-              {selectedRequisition
-                ? CONSTANT.BUTTONS.ADD.label2
-                : CONSTANT.BUTTONS.ADD.label1}
-            </>
-          )}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        </div>
+      </div>
+
+      <ModalFooter
+        onCancel={handleClose}
+        onSubmit={handleSubmit}
+        loading={!!(adding || updating)}
+        isEdit={!!selectedRequisition}
+      />
+    </AppModal>
   );
 };
 

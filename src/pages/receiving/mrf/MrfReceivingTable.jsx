@@ -34,14 +34,14 @@ const MrfReceivingTable = ({
 
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
           {requestedBy}
         </Typography>
         {department && (
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ fontSize: "14px" }}>
+            sx={{ fontSize: "0.875rem" }}>
             {department}
           </Typography>
         )}
@@ -71,7 +71,7 @@ const MrfReceivingTable = ({
     };
 
     const config = statusConfig[status] || {
-      color: "#757575",
+      color: "var(--text-muted)",
       bgColor: "#f5f5f5",
       label: status || "UNKNOWN",
     };
@@ -187,14 +187,14 @@ const MrfReceivingTable = ({
                       ...styles.columnStyles.position,
                       ...styles.cellContentStyles,
                     }}>
-                    <Typography variant="body2" sx={{ fontSize: "14px" }}>
+                    <Typography variant="body2" sx={{ fontSize: "0.875rem" }}>
                       {submission.position_title || "-"}
                     </Typography>
                     {submission.job_level && (
                       <Typography
                         variant="caption"
                         color="text.secondary"
-                        sx={{ fontSize: "12px" }}>
+                        sx={{ fontSize: "0.75rem" }}>
                         {submission.job_level}
                       </Typography>
                     )}
@@ -204,7 +204,7 @@ const MrfReceivingTable = ({
                       ...styles.columnStyles.position,
                       ...styles.cellContentStyles,
                     }}>
-                    <Typography variant="body2" sx={{ fontSize: "14px" }}>
+                    <Typography variant="body2" sx={{ fontSize: "0.875rem" }}>
                       {submission.requisition_type || "-"}
                     </Typography>
                   </TableCell>

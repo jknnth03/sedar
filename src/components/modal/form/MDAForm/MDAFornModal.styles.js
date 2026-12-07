@@ -86,7 +86,7 @@ export const dialogTitleStyles = {
   justifyContent: "space-between",
   alignItems: "center",
   pb: 1,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
 
   [`@media (max-width: ${breakpoints.lg}px)`]: {
     padding: "12px 16px",
@@ -130,18 +130,18 @@ export const titleBoxStyles = {
 };
 
 export const descriptionIconStyles = {
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
 
   [`@media (max-width: ${breakpoints.md}px)`]: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
   },
 
   [`@media (max-width: ${breakpoints.sm}px)`]: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   [`@media (max-width: ${breakpoints.xs}px)`]: {
-    fontSize: "16px",
+    fontSize: "1rem",
   },
 };
 
@@ -185,7 +185,7 @@ export const editIconButtonStyles = {
   [`@media (max-width: ${breakpoints.lm}px)`]: {
     padding: "6px",
     "& .MuiSvgIcon-root": {
-      fontSize: "18px",
+      fontSize: "1.125rem",
     },
   },
 
@@ -193,7 +193,7 @@ export const editIconButtonStyles = {
     padding: "4px",
     marginLeft: "4px",
     "& .MuiSvgIcon-root": {
-      fontSize: "16px",
+      fontSize: "1rem",
     },
   },
 
@@ -201,27 +201,27 @@ export const editIconButtonStyles = {
     padding: "3px",
     marginLeft: "2px",
     "& .MuiSvgIcon-root": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
     },
   },
 };
 
 export const editIconStyles = (isLoading) => ({
-  fontSize: "20px",
+  fontSize: "1.25rem",
   "& path": {
     fill: isLoading ? "rgba(0, 0, 0, 0.26)" : "rgba(0, 136, 32, 1)",
   },
 
   [`@media (max-width: ${breakpoints.lm}px)`]: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   [`@media (max-width: ${breakpoints.sm}px)`]: {
-    fontSize: "16px",
+    fontSize: "1rem",
   },
 
   [`@media (max-width: ${breakpoints.xs}px)`]: {
-    fontSize: "14px",
+    fontSize: "0.875rem",
   },
 });
 
@@ -250,21 +250,21 @@ export const cancelEditIconButtonStyles = {
 };
 
 export const editOffIconStyles = {
-  fontSize: "20px",
+  fontSize: "1.25rem",
   "& path": {
     fill: "rgba(235, 0, 0, 1)",
   },
 
   [`@media (max-width: ${breakpoints.lm}px)`]: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   [`@media (max-width: ${breakpoints.sm}px)`]: {
-    fontSize: "16px",
+    fontSize: "1rem",
   },
 
   [`@media (max-width: ${breakpoints.xs}px)`]: {
-    fontSize: "14px",
+    fontSize: "0.875rem",
   },
 };
 
@@ -272,9 +272,9 @@ export const closeIconButtonStyles = {
   width: 32,
   height: 32,
   borderRadius: "50%",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   "&:hover": {
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "var(--bg-subtle)",
   },
   transition: "all 0.2s ease-in-out",
 
@@ -282,7 +282,7 @@ export const closeIconButtonStyles = {
     width: 28,
     height: 28,
     "& .MuiSvgIcon-root": {
-      fontSize: "16px",
+      fontSize: "1rem",
     },
   },
 
@@ -290,21 +290,21 @@ export const closeIconButtonStyles = {
     width: 24,
     height: 24,
     "& .MuiSvgIcon-root": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
     },
   },
 };
 
 export const closeIconStyles = {
-  fontSize: "18px",
-  color: "#333",
+  fontSize: "1.125rem",
+  color: "var(--text-primary)",
 
   [`@media (max-width: ${breakpoints.sm}px)`]: {
-    fontSize: "16px",
+    fontSize: "1rem",
   },
 
   [`@media (max-width: ${breakpoints.xs}px)`]: {
-    fontSize: "14px",
+    fontSize: "0.875rem",
   },
 };
 
@@ -336,14 +336,14 @@ export const dialogContentStyles = {
 export const lastUpdatedBoxStyles = {
   mb: 2,
   p: 1,
-  backgroundColor: "#e3f2fd",
+  backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
   borderRadius: 1,
 };
 
 export const sectionTitleStyles = {
   mb: 2,
   fontWeight: 600,
-  color: "rgb(33, 61, 112)",
+  color: "var(--accent-on-bg)",
 };
 
 export const gridItemFullStyles = {
@@ -363,7 +363,7 @@ export const gridItemExtraLargeStyles = {
 export const dialogActionsStyles = {
   px: 3,
   py: 2,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
 
   [`@media (max-width: ${breakpoints.lg}px)`]: {
     padding: "12px 16px",
@@ -427,8 +427,8 @@ export const saveButtonStyles = {
     border: "none !important",
   },
   "&:disabled": {
-    backgroundColor: "#cccccc !important",
-    color: "#666666 !important",
+    backgroundColor: "var(--bg-subtle) !important",
+    color: "var(--text-muted) !important",
     border: "none !important",
   },
 
@@ -464,7 +464,7 @@ export const printIconButtonStyles = {
   ml: 1,
   padding: "8px",
   "&:hover": {
-    backgroundColor: "rgba(33, 61, 112, 0.08)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
     transform: "scale(1.1)",
     transition: "all 0.2s ease-in-out",
   },
@@ -472,7 +472,7 @@ export const printIconButtonStyles = {
   [`@media (max-width: ${breakpoints.lm}px)`]: {
     padding: "6px",
     "& .MuiSvgIcon-root": {
-      fontSize: "18px",
+      fontSize: "1.125rem",
     },
   },
 
@@ -480,7 +480,7 @@ export const printIconButtonStyles = {
     padding: "4px",
     marginLeft: "4px",
     "& .MuiSvgIcon-root": {
-      fontSize: "16px",
+      fontSize: "1rem",
     },
   },
 
@@ -488,27 +488,27 @@ export const printIconButtonStyles = {
     padding: "3px",
     marginLeft: "2px",
     "& .MuiSvgIcon-root": {
-      fontSize: "14px",
+      fontSize: "0.875rem",
     },
   },
 };
 
 export const printIconStyles = {
-  fontSize: "20px",
+  fontSize: "1.25rem",
   "& path": {
     fill: "rgb(33, 61, 112)",
   },
 
   [`@media (max-width: ${breakpoints.lm}px)`]: {
-    fontSize: "18px",
+    fontSize: "1.125rem",
   },
 
   [`@media (max-width: ${breakpoints.sm}px)`]: {
-    fontSize: "16px",
+    fontSize: "1rem",
   },
 
   [`@media (max-width: ${breakpoints.xs}px)`]: {
-    fontSize: "14px",
+    fontSize: "0.875rem",
   },
 };
 
@@ -516,16 +516,16 @@ export const printIconStyles = {
 export const resubmitButtonStyles = (shouldEnable, isProcessing) => ({
   backgroundColor:
     shouldEnable && !isProcessing
-      ? "rgb(33, 61, 112)"
-      : "rgba(33, 61, 112, 0.3)",
+      ? "var(--palette-primary)"
+      : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
   "&:hover": {
     backgroundColor:
       shouldEnable && !isProcessing
-        ? "rgb(25, 45, 84)"
-        : "rgba(33, 61, 112, 0.3)",
+        ? "var(--palette-primary-dark)"
+        : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
   },
   "&:disabled": {
-    backgroundColor: "rgba(33, 61, 112, 0.3)",
+    backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
     color: "rgba(255, 255, 255, 0.5)",
   },
   mr: 2,

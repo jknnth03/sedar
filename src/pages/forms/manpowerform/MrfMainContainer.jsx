@@ -43,6 +43,7 @@ import MrfReturned from "./MrfReturned";
 import MrfReceived from "./MrfReceived";
 import MrfCancelled from "./MrfCancelled";
 import FormSubmissionModal from "../../../components/modal/form/ManpowerForm/FormSubmissionModal";
+import { getMrfErrorMessage } from "../../../components/modal/form/ManpowerForm/formSubmissionUtils";
 import ExportButton from "./ExportButton";
 import DateFilterDialog from "../../zzzreusable/DateFilterDialog";
 
@@ -119,20 +120,20 @@ const CustomSearchBar = ({
             borderRadius: "8px",
             backgroundColor: hasActiveFilters
               ? "rgba(0, 133, 49, 0.04)"
-              : "white",
+              : "var(--bg-paper)",
             color: iconColor,
             position: "relative",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: hasActiveFilters
                 ? "rgba(0, 133, 49, 0.08)"
-                : "#f5f5f5",
+                : "var(--bg-subtle)",
               borderColor: hasActiveFilters
                 ? "rgba(0, 133, 49, 1)"
-                : "rgb(33, 61, 112)",
+                : "var(--accent-on-bg)",
             },
           }}>
-          <CalendarTodayIcon sx={{ fontSize: "18px" }} />
+          <CalendarTodayIcon sx={{ fontSize: "1.125rem" }} />
           {hasActiveFilters && (
             <Box
               sx={{
@@ -147,7 +148,7 @@ const CustomSearchBar = ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "10px",
+                fontSize: "0.625rem",
                 fontWeight: 600,
               }}>
               1
@@ -181,18 +182,18 @@ const CustomSearchBar = ({
               height: "36px",
               backgroundColor: hasActiveFilters
                 ? "rgba(76, 175, 80, 0.04)"
-                : "white",
+                : "var(--bg-paper)",
               transition: "all 0.2s ease-in-out",
               "&:hover": {
                 backgroundColor: hasActiveFilters
                   ? "rgba(76, 175, 80, 0.08)"
-                  : "#f5f5f5",
-                borderColor: hasActiveFilters ? "#4caf50" : "rgb(33, 61, 112)",
+                  : "var(--bg-subtle)",
+                borderColor: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
               },
               "& .MuiFormControlLabel-label": {
-                fontSize: "12px",
+                fontSize: "0.75rem",
                 fontWeight: 600,
-                color: hasActiveFilters ? "#4caf50" : "rgb(33, 61, 112)",
+                color: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
                 letterSpacing: "0.5px",
               },
             }}
@@ -204,15 +205,14 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search form..."}
         value={searchQuery}
         onChange={handleSearchChange}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
             <SearchIcon
               sx={{
-                color: isLoading ? "#ccc" : "#666",
+                color: isLoading ? "#ccc" : "var(--text-muted)",
                 marginRight: 1,
-                fontSize: "20px",
+                fontSize: "1.25rem",
               }}
             />
           ),
@@ -222,30 +222,30 @@ const CustomSearchBar = ({
           sx: {
             height: "36px",
             width: "320px",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "& .MuiOutlinedInput-root": {
               height: "36px",
               "& fieldset": {
-                borderColor: "#ccc",
+                borderColor: "var(--border-color)",
                 transition: "border-color 0.2s ease-in-out",
               },
               "&:hover fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
                 borderWidth: "2px",
               },
               "&.Mui-disabled": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
             },
           },
         }}
         sx={{
           "& .MuiInputBase-input": {
-            fontSize: "14px",
+            fontSize: "0.875rem",
             "&::placeholder": {
               opacity: 0.7,
             },
@@ -464,17 +464,13 @@ const MrfMainContainer = () => {
       } catch (error) {
         console.error("Error in handleSave:", error);
 
-        let errorMessage = "Failed to create manpower form. Please try again.";
-
-        if (error?.data?.message) {
-          errorMessage = error.data.message;
-        } else if (error?.message) {
-          errorMessage = error.message;
-        }
-
+        const errorMessage = getMrfErrorMessage(
+          error,
+          "Failed to create manpower form. Please try again.",
+        );
         enqueueSnackbar(errorMessage, {
           variant: "error",
-          autoHideDuration: 3000,
+          autoHideDuration: 5000,
         });
       } finally {
         setFormIsLoading(false);
@@ -644,7 +640,7 @@ const MrfMainContainer = () => {
                       onClick={handleAddNew}
                       disabled={isLoading}
                       sx={styles.createIconButton}>
-                      <AddIcon sx={{ fontSize: "18px" }} />
+                      <AddIcon sx={{ fontSize: "1.125rem" }} />
                     </IconButton>
                   ) : (
                     <Button

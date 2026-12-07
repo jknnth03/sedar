@@ -1,22 +1,16 @@
-import React, { useState, useEffect } from "react";
-import {
-  Button,
-  TextField,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Box,
-  Alert,
-} from "@mui/material";
+import { useState, useEffect } from "react";
+import { Alert } from "@mui/material";
 import { useSnackbar } from "notistack";
 
-import { CONSTANT } from "../../../config/router";
-import EditIcon from "@mui/icons-material/Edit";
 import {
   usePostStatusMutation,
   useUpdateStatusMutation,
 } from "../../../features/api/extras/statusExtrasApi";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import AppModal from "../../app-modal/AppModal";
+import ModalField from "../../app-modal/ModalField";
+import ModalFooter from "../../app-modal/ModalFooter";
 
 export default function StatusModal({
   open,
@@ -80,79 +74,47 @@ export default function StatusModal({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose}>
-      <DialogTitle className="dialog_title">
-        <Box className="dialog_title_text">
-          {selectedStatus ? "EDIT STATUS" : "ADD STATUS"}
-        </Box>
-      </DialogTitle>
+    <AppModal
+      open={open}
+      onClose={handleClose}
+      icon={
+        selectedStatus ? (
+          <EditOutlinedIcon className="app-modal__header-icon" />
+        ) : (
+          <AddCircleOutlineIcon className="app-modal__header-icon" />
+        )
+      }
+      title={selectedStatus ? "Edit Status" : "Add Status"}>
+      {errorMessage && (
+        <Alert severity="error" className="app-modal__alert">
+          {errorMessage}
+        </Alert>
+      )}
 
-      <DialogContent>
-        <Box minWidth={300}>
-          {errorMessage && (
-            <Alert severity="error" sx={{ marginTop: 1 }}>
-              {errorMessage}
-            </Alert>
-          )}
-
-          <TextField
+      <div className="app-modal__group">
+        <p className="app-modal__group-label">Status Details</p>
+        <div className="app-modal__stack">
+          <ModalField
             label="Code"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={adding || updating}
-            sx={{ marginTop: 3 }}
-            placeholder="e.g., ST-0001"
           />
-
-          <TextField
+          <ModalField
             label="Status Name"
-            variant="outlined"
-            fullWidth
-            margin="dense"
             value={statusName}
             onChange={(e) => setStatusName(e.target.value)}
             disabled={adding || updating}
-            placeholder="e.g., Active, Pending"
           />
-        </Box>
-      </DialogContent>
+        </div>
+      </div>
 
-      <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button
-          variant="contained"
-          color="inherit"
-          className="cancel_button"
-          onClick={handleClose}
-          size="medium"
-          disabled={adding || updating}>
-          <>
-            {CONSTANT.BUTTONS.CANCEL.icon}
-            {CONSTANT.BUTTONS.CANCEL.label}
-          </>
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          size="medium"
-          className="add_button"
-          disabled={adding || updating}>
-          {adding || updating ? (
-            "Saving..."
-          ) : (
-            <>
-              {selectedStatus
-                ? CONSTANT.BUTTONS.ADD.icon2
-                : CONSTANT.BUTTONS.ADD.icon1}
-              {selectedStatus
-                ? CONSTANT.BUTTONS.ADD.label2
-                : CONSTANT.BUTTONS.ADD.label1}
-            </>
-          )}
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <ModalFooter
+        onCancel={handleClose}
+        onSubmit={handleSubmit}
+        loading={!!(adding || updating)}
+        isEdit={!!selectedStatus}
+      />
+    </AppModal>
   );
 }

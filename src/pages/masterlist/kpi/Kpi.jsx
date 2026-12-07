@@ -68,7 +68,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search Positions..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -413,7 +412,7 @@ const Kpi = () => {
                   borderBottom: "none",
                 },
                 "& .MuiTableHead-root .MuiTableCell-root": {
-                  backgroundColor: "#ffffff !important",
+                  backgroundColor: "var(--bg-paper) !important",
                   borderBottom: "none !important",
                 },
               }}>
@@ -426,7 +425,7 @@ const Kpi = () => {
                         isMobile,
                         isMobile ? "60px" : "80px",
                       ),
-                      backgroundColor: "#ffffff",
+                      backgroundColor: "var(--bg-paper)",
                       borderBottom: "none",
                     }}>
                     ID
@@ -437,7 +436,7 @@ const Kpi = () => {
                         isMobile,
                         isMobile ? "200px" : "400px",
                       ),
-                      backgroundColor: "#ffffff",
+                      backgroundColor: "var(--bg-paper)",
                       borderBottom: "none",
                     }}>
                     POSITION NAME
@@ -449,7 +448,7 @@ const Kpi = () => {
                           isMobile,
                           isMobile ? "180px" : "300px",
                         ),
-                        backgroundColor: "#ffffff",
+                        backgroundColor: "var(--bg-paper)",
                         borderBottom: "none",
                       }}>
                       SUPERIOR
@@ -462,7 +461,7 @@ const Kpi = () => {
                         isMobile,
                         isMobile ? "80px" : "120px",
                       ),
-                      backgroundColor: "#ffffff",
+                      backgroundColor: "var(--bg-paper)",
                       borderBottom: "none",
                     }}>
                     METRICS

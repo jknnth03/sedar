@@ -36,13 +36,13 @@ const DARecommendationTable = ({
     if (!submission?.employee_name) return "-";
     return (
       <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
           {submission.employee_name}
         </Typography>
         <Typography
           variant="caption"
           color="text.secondary"
-          sx={{ fontSize: "14px" }}>
+          sx={{ fontSize: "0.875rem" }}>
           {submission.employee_code || ""}
         </Typography>
       </Box>
@@ -56,7 +56,7 @@ const DARecommendationTable = ({
         variant="body2"
         sx={{
           fontWeight: 700,
-          fontSize: "14px",
+          fontSize: "0.875rem",
           textTransform: "uppercase",
         }}>
         {recommendation}
@@ -117,7 +117,7 @@ const DARecommendationTable = ({
         label: "COMPLETED",
       },
       cancelled: {
-        color: "#757575",
+        color: "var(--text-muted)",
         bgColor: "#f5f5f5",
         label: "CANCELLED",
       },
@@ -125,7 +125,7 @@ const DARecommendationTable = ({
 
     const status = submission.status?.toLowerCase();
     const config = statusConfig[status] || {
-      color: "#757575",
+      color: "var(--text-muted)",
       bgColor: "#f5f5f5",
       label: submission.status?.toUpperCase() || "UNKNOWN",
     };
@@ -153,7 +153,7 @@ const DARecommendationTable = ({
           onClick={(e) => handleViewActivityClick(e, submission)}
           size="small"
           sx={styles.historyIconButton(theme)}>
-          <RestoreIcon sx={{ fontSize: "20px" }} />
+          <RestoreIcon sx={{ fontSize: "1.25rem" }} />
         </IconButton>
       </Tooltip>
     );

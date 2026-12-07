@@ -152,13 +152,13 @@ const UserOptionAutocomplete = ({
           <Box>
             <Typography
               sx={{
-                fontSize: "13px",
+                fontSize: "0.8125rem",
                 fontWeight: 700,
                 textTransform: "uppercase",
               }}>
               {getUserName(option)}
             </Typography>
-            <Typography sx={{ fontSize: "11px", color: "text.secondary" }}>
+            <Typography sx={{ fontSize: "0.6875rem", color: "text.secondary" }}>
               {[
                 option.employee_code || option.username,
                 option.position_title || getPositionDisplay(option.position),
@@ -176,7 +176,7 @@ const UserOptionAutocomplete = ({
           label={label}
           error={error}
           helperText={helperText}
-          sx={{ backgroundColor: "white" }}
+          sx={{ backgroundColor: "var(--bg-paper)" }}
         />
       )}
     />
@@ -229,7 +229,7 @@ const StatusChip = ({ label, tone }) => {
   const tones = {
     success: { bg: "#e8f5e8", color: "#2e7d32", border: "#4caf50" },
     warning: { bg: "#fff4e5", color: "#ed6c02", border: "#ff9800" },
-    neutral: { bg: "#f5f5f5", color: "#616161", border: "#bdbdbd" },
+    neutral: { bg: "var(--bg-subtle)", color: "var(--text-secondary)", border: "var(--border-color)" },
   };
   const current = tones[tone] || tones.neutral;
 
@@ -242,7 +242,7 @@ const StatusChip = ({ label, tone }) => {
         color: current.color,
         border: `1px solid ${current.border}`,
         fontWeight: 600,
-        fontSize: "11px",
+        fontSize: "0.6875rem",
         height: "24px",
         borderRadius: "12px",
         "& .MuiChip-label": {
@@ -437,10 +437,10 @@ const FormModal = ({
             justifyContent: "space-between",
             alignItems: "center",
             pb: 1,
-            backgroundColor: "#fff",
+            backgroundColor: "var(--bg-paper)",
           }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <DescriptionIcon sx={{ color: "rgb(33, 61, 112)" }} />
+            <DescriptionIcon sx={{ color: "var(--accent-on-bg)" }} />
             <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
               {getModalTitle()}
             </Typography>
@@ -461,7 +461,7 @@ const FormModal = ({
                   }}>
                   <EditIcon
                     sx={{
-                      fontSize: "20px",
+                      fontSize: "1.25rem",
                       "& path": {
                         fill: isLoading
                           ? "rgba(0, 0, 0, 0.26)"
@@ -489,7 +489,7 @@ const FormModal = ({
                   }}>
                   <EditOffIcon
                     sx={{
-                      fontSize: "20px",
+                      fontSize: "1.25rem",
                       "& path": {
                         fill: "rgba(235, 0, 0, 1)",
                       },
@@ -507,23 +507,23 @@ const FormModal = ({
                 width: 32,
                 height: 32,
                 borderRadius: "50%",
-                backgroundColor: "#fff",
+                backgroundColor: "var(--bg-paper)",
                 "&:hover": {
-                  backgroundColor: "#f5f5f5",
+                  backgroundColor: "var(--bg-subtle)",
                 },
                 transition: "all 0.2s ease-in-out",
               }}>
               <CloseIcon
                 sx={{
-                  fontSize: "18px",
-                  color: "#333",
+                  fontSize: "1.125rem",
+                  color: "var(--text-primary)",
                 }}
               />
             </IconButton>
           </Box>
         </DialogTitle>
 
-        <DialogContent sx={{ backgroundColor: "#fff", pt: 2 }}>
+        <DialogContent sx={{ backgroundColor: "var(--bg-paper)", pt: 2 }}>
           {!isCreate && selectedEntry && (
             <Box sx={{ mb: 1, p: 0.5, borderRadius: 1 }}>
               {selectedEntry.updated_at && (
@@ -600,7 +600,7 @@ const FormModal = ({
                           fullWidth
                           error={!!errors.name}
                           helperText={errors.name?.message}
-                          sx={{ backgroundColor: "white" }}
+                          sx={{ backgroundColor: "var(--bg-paper)" }}
                         />
                       )}
                     />
@@ -622,7 +622,7 @@ const FormModal = ({
                           fullWidth
                           error={!!errors.code}
                           helperText={errors.code?.message}
-                          sx={{ backgroundColor: "white" }}
+                          sx={{ backgroundColor: "var(--bg-paper)" }}
                         />
                       )}
                     />
@@ -641,7 +641,7 @@ const FormModal = ({
                           rows={4}
                           error={!!errors.description}
                           helperText={errors.description?.message}
-                          sx={{ backgroundColor: "white" }}
+                          sx={{ backgroundColor: "var(--bg-paper)" }}
                         />
                       )}
                     />
@@ -721,10 +721,10 @@ const FormModal = ({
                           height: "56px",
                           minWidth: "100px",
                           textTransform: "none",
-                          borderColor: "rgb(33, 61, 112)",
-                          color: "rgb(33, 61, 112)",
+                          borderColor: "var(--accent-on-bg)",
+                          color: "var(--accent-on-bg)",
                           "&:hover": {
-                            backgroundColor: "rgba(33, 61, 112, 0.04)",
+                            backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                           },
                         }}>
                         ADD
@@ -750,8 +750,8 @@ const FormModal = ({
                           sx={{
                             p: 3,
                             textAlign: "center",
-                            backgroundColor: "#f8f9fa",
-                            border: "2px dashed #ddd",
+                            backgroundColor: "var(--bg-subtle)",
+                            border: "2px dashed var(--border-color)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -773,19 +773,19 @@ const FormModal = ({
                               mb: 1,
                               display: "flex",
                               alignItems: "center",
-                              backgroundColor: "white",
-                              border: "1px solid #e0e0e0",
+                              backgroundColor: "var(--bg-paper)",
+                              border: "1px solid var(--border-color)",
                               cursor: isReadOnly ? "default" : "move",
                               width: "100%",
                               boxSizing: "border-box",
                               "&.sortable-chosen": {
-                                backgroundColor: "#e3f2fd",
+                                backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
                               },
                               "&.sortable-drag": {
                                 backgroundColor: "#bbdefb",
                               },
                               "&.sortable-ghost": {
-                                backgroundColor: "#f5f5f5",
+                                backgroundColor: "var(--bg-subtle)",
                                 opacity: 0.5,
                               },
                             }}>
@@ -807,12 +807,12 @@ const FormModal = ({
                               size="small"
                               sx={{
                                 mr: 2,
-                                backgroundColor: "rgb(33, 61, 112)",
+                                backgroundColor: "var(--palette-primary)",
                                 color: "white",
                                 fontWeight: 600,
                               }}
                             />
-                            <Avatar sx={{ mr: 2, bgcolor: "rgb(33, 61, 112)" }}>
+                            <Avatar sx={{ mr: 2, bgcolor: "var(--palette-primary)" }}>
                               <PersonIcon />
                             </Avatar>
 
@@ -869,7 +869,7 @@ const FormModal = ({
           </form>
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, py: 2, backgroundColor: "#fff" }}>
+        <DialogActions sx={{ px: 3, py: 2, backgroundColor: "var(--bg-paper)" }}>
           {!isReadOnly && (
             <Button
               onClick={handleSubmit(onSubmit)}
@@ -899,8 +899,8 @@ const FormModal = ({
                   border: "none !important",
                 },
                 "&:disabled": {
-                  backgroundColor: "#cccccc !important",
-                  color: "#666666 !important",
+                  backgroundColor: "var(--bg-subtle) !important",
+                  color: "var(--text-muted) !important",
                   border: "none !important",
                 },
               }}>

@@ -59,7 +59,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search regions..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -204,10 +203,10 @@ const Regions = () => {
                       backgroundColor: "#45a049",
                     },
                     "&:disabled": {
-                      backgroundColor: "#ccc",
+                      backgroundColor: "var(--bg-subtle)",
                     },
                   }}>
-                  <SyncIcon sx={{ fontSize: "18px" }} />
+                  <SyncIcon sx={{ fontSize: "1.125rem" }} />
                 </IconButton>
               ) : (
                 <Button
@@ -239,7 +238,7 @@ const Regions = () => {
           <TableContainer
             sx={{
               ...styles.tableContainerStyles,
-              backgroundColor: "white",
+              backgroundColor: "var(--bg-paper)",
               "& .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-root":
                 {
                   borderBottom: "none",
@@ -332,7 +331,7 @@ const Regions = () => {
                             onClick={() =>
                               handleOpenDialog(region.provinces || [])
                             }>
-                            <VisibilityIcon sx={{ fontSize: "20px" }} />
+                            <VisibilityIcon sx={{ fontSize: "1.25rem" }} />
                           </IconButton>
                         </Tooltip>
                       </TableCell>
@@ -400,14 +399,14 @@ const Regions = () => {
             Provinces
           </Typography>
         </DialogTitle>
-        <DialogContent style={{ backgroundColor: "white" }}>
+        <DialogContent style={{ backgroundColor: "var(--bg-paper)" }}>
           <List>
             {selectedProvinces.length > 0 ? (
               selectedProvinces.map((province, index) => (
                 <ListItem
                   key={province.id || index}
                   style={{
-                    borderBottom: "1px solid #ccc",
+                    borderBottom: "1px solid var(--border-color)",
                     fontFamily: "'Helvetica Neue', Arial, sans-serif",
                   }}>
                   <ListItemText
@@ -427,7 +426,7 @@ const Regions = () => {
             )}
           </List>
         </DialogContent>
-        <DialogActions style={{ backgroundColor: "white" }}>
+        <DialogActions style={{ backgroundColor: "var(--bg-paper)" }}>
           <Button
             variant="contained"
             onClick={handleCloseDialog}

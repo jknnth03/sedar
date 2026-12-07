@@ -15,6 +15,7 @@ import {
   Close as CloseIcon,
   AttachFile as AttachFileIcon,
 } from "@mui/icons-material";
+import { cleanRemarks, formatPeso, getJobLevelLabel } from "../EmployeeUtils";
 import { useGetAttainmentAttachmentQuery } from "../../../../../features/api/employee/attainmentsEmpApi";
 import { useGetFileEmpAttachmentQuery } from "../../../../../features/api/employee/filesempApi";
 
@@ -36,6 +37,27 @@ const viewIconButtonSx = {
     transform: "scale(0.97)",
     boxShadow: "none",
   },
+};
+
+// "2008-01-01" -> "January 01, 2008" (the format the API uses). Anything else is shown as it is.
+const formatSummaryDate = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
+  if (!match) return value;
+  return new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  ).toLocaleDateString("en-US", {
+    month: "long",
+    day: "2-digit",
+    year: "numeric",
+  });
+};
+
+// 22000 -> "₱22,000.00"; empty stays empty ("Not provided").
+const formatSummaryAmount = (value) => {
+  const amount = formatPeso(value);
+  return amount ? `₱${amount}` : "";
 };
 
 const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
@@ -194,7 +216,15 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
     return String(value);
   };
 
+  const isEditMode = mode === "edit";
+
+  // While editing, the form is what will be saved (an emptied field included), so it wins over the
+  // saved record. View mode keeps reading the saved record.
   const getValue = (initialPath, formKey) => {
+    if (isEditMode && formValues[formKey] !== undefined) {
+      return formValues[formKey];
+    }
+
     if (initialData && initialPath) {
       const keys = initialPath.split(".");
       let value = initialData;
@@ -258,7 +288,19 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
     {
       key: "birth_date",
       label: "Birth Date",
-      value: getValue("general_info.birth_date", "birth_date"),
+      value: formatSummaryDate(
+        getValue("general_info.birth_date", "birth_date"),
+      ),
+    },
+    {
+      key: "birth_place",
+      label: "Birthplace",
+      value: getValue("general_info.birth_place", "birth_place"),
+    },
+    {
+      key: "nationality",
+      label: "Nationality",
+      value: getValue("general_info.nationality", "nationality"),
     },
     {
       key: "gender",
@@ -285,7 +327,7 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
     {
       key: "remarks",
       label: "Remarks",
-      value: getValue("general_info.remarks", "remarks"),
+      value: cleanRemarks(getValue("general_info.remarks", "remarks")),
     },
   ];
 
@@ -356,37 +398,45 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
     {
       key: "job_level",
       label: "Job Level",
-      value:
-        getValue("position_details.job_level.name", "job_level_id") ||
-        formValues.job_level_id?.name,
+      value: getJobLevelLabel(
+        formValues.job_level_id || initialData?.position_details?.job_level,
+      ),
     },
     {
       key: "job_rate",
       label: "Job Rate",
-      value: getValue("position_details.job_rate", "job_rate"),
+      value: formatSummaryAmount(
+        getValue("position_details.job_rate", "job_rate"),
+      ),
+    },
+    {
+      key: "salary_rate",
+      label: "Salary Rate",
+      value: formatSummaryAmount(
+        getValue("position_details.salary_rate", "salary_rate"),
+      ),
     },
     {
       key: "allowance",
       label: "Allowance",
-      value: getValue("position_details.allowance", "allowance"),
-    },
-    {
-      key: "additional_rate",
-      label: "Additional Rate",
-      value: getValue("position_details.additional_rate", "additional_rate"),
-    },
-    {
-      key: "additional_rate_remarks",
-      label: "Additional Rate Remarks",
-      value: getValue(
-        "position_details.additional_rate_remarks",
-        "additional_rate_remarks",
+      value: formatSummaryAmount(
+        getValue("position_details.allowance", "allowance"),
       ),
     },
     {
-      key: "additional_tools",
-      label: "Additional Tools",
-      value: getValue("position_details.additional_tools", "additional_tools"),
+      key: "da_allowance",
+      label: "DA Allowance",
+      value: formatSummaryAmount(
+        getValue("position_details.da_allowance", "da_allowance"),
+      ),
+    },
+    {
+      key: "da_allowance_remarks",
+      label: "Remarks",
+      value: getValue(
+        "position_details.da_allowance_remarks",
+        "da_allowance_remarks",
+      ),
     },
   ];
 
@@ -405,20 +455,22 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
     {
       key: "employment_start_date",
       label: "Start Date",
-      value:
+      value: formatSummaryDate(
         formValues.employment_types?.[0]?.employment_start_date ||
-        formValues.employment_types?.[0]?.start_date ||
-        formValues.employment_start_date ||
-        formValues.start_date,
+          formValues.employment_types?.[0]?.start_date ||
+          formValues.employment_start_date ||
+          formValues.start_date,
+      ),
     },
     {
       key: "employment_end_date",
       label: "End Date",
-      value:
+      value: formatSummaryDate(
         formValues.employment_types?.[0]?.employment_end_date ||
-        formValues.employment_types?.[0]?.end_date ||
-        formValues.employment_end_date ||
-        formValues.end_date,
+          formValues.employment_types?.[0]?.end_date ||
+          formValues.employment_end_date ||
+          formValues.end_date,
+      ),
     },
   ];
 
@@ -474,7 +526,7 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
       key: "bank",
       label: "Bank",
       value:
-        getValue("account.bank.name", "bank_id") ||
+        getValue("account.bank.name", "bank") ||
         formValues.bank_id?.name ||
         formValues.bank?.name,
     },
@@ -485,12 +537,41 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
     },
   ];
 
-  const attainmentsData =
-    formValues.attainments || initialData?.attainments || [];
+  // While editing, the attainment is built from the form's own fields (formValues.attainments is only
+  // refreshed when leaving the Attainment step). The id is the saved attainment's, used by the preview.
+  const attainmentsData = isEditMode
+    ? [
+        {
+          id: initialData?.attainments?.[0]?.id,
+          program_id: formValues.program_id,
+          degree_id: formValues.degree_id,
+          honor_title_id: formValues.honor_title_id,
+          attainment_id: formValues.attainment_id,
+          academic_year_from: formValues.academic_year_from,
+          academic_year_to: formValues.academic_year_to,
+          gpa: formValues.gpa,
+          institution: formValues.institution,
+          attainment_remarks: formValues.attainment_remarks,
+          attainment_attachment: formValues.attainment_attachment,
+          attachment_filename:
+            formValues.attachment_filename ||
+            formValues.existing_attachment_filename,
+        },
+      ]
+    : formValues.attainments || initialData?.attainments || [];
 
   const hasAttainmentData = attainmentsData && attainmentsData.length > 0;
 
-  const filesData = initialData?.files || formValues.files || [];
+  const filesData = isEditMode
+    ? (formValues.files || []).filter(
+        // skip a line that was added but not filled in yet
+        (file) =>
+          file?.file_type_id ||
+          file?.file_type ||
+          file?.file_attachment ||
+          file?.existing_file_name,
+      )
+    : initialData?.files || formValues.files || [];
   const hasFilesData = filesData && filesData.length > 0;
 
   const hasAttachmentFile = (attainment) => {
@@ -536,14 +617,14 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
       fullWidth={false}
       PaperProps={{
         sx: {
-          width: "77vw",
+          width: { xs: "96vw", md: "77vw" },
           height: "96vh",
-          maxWidth: "80vw",
+          maxWidth: { xs: "96vw", md: "80vw" },
           maxHeight: "96vh",
           margin: "0",
           position: "fixed",
           top: "2vh",
-          left: "320px",
+          left: { xs: "2vw", md: "320px" },
           transform: "none",
           borderRadius: 2,
           boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
@@ -562,7 +643,7 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
           borderBottom: 1,
           borderColor: "divider",
           padding: "12px 24px",
-          backgroundColor: "#f8f9fa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           Attachment - {currentFileName}
@@ -608,7 +689,7 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
-              backgroundColor: "#f5f5f5",
+              backgroundColor: "var(--bg-subtle)",
             }}>
             {fileUrl ? (
               <iframe
@@ -624,7 +705,7 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
             ) : (
               <Box textAlign="center">
                 <AttachFileIcon
-                  sx={{ fontSize: 64, color: "text.secondary", mb: 2 }}
+                  sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }}
                 />
                 <Typography variant="h6" color="text.secondary">
                   {currentFileName}
@@ -761,7 +842,7 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
               sx={{ mb: index < attainmentsData.length - 1 ? 3 : 0 }}>
               <Typography
                 variant="subtitle2"
-                sx={{ fontWeight: 600, mb: 2, color: "primary.main" }}>
+                sx={{ fontWeight: 600, mb: 2, color: "var(--accent-on-bg)" }}>
                 Attainment #{index + 1}
               </Typography>
               <Box className="review-step__section-grid">
@@ -956,7 +1037,7 @@ const ReviewStep = ({ initialData, showHeader = true, mode = "create" }) => {
                   sx={{ mb: index < filesData.length - 1 ? 3 : 0 }}>
                   <Typography
                     variant="subtitle2"
-                    sx={{ fontWeight: 600, mb: 2, color: "primary.main" }}>
+                    sx={{ fontWeight: 600, mb: 2, color: "var(--accent-on-bg)" }}>
                     File #{index + 1}
                   </Typography>
                   <Box className="review-step__section-grid">

@@ -39,6 +39,8 @@ const HIRE_TYPES = {
   EXTERNAL: "EXTERNAL",
 };
 
+const ADDITIONAL_REQUISITION_NAME = "ADDITIONAL MANPOWER";
+
 const extractHireOptionRows = (response) =>
   (Array.isArray(response) ? response : response?.result || response?.data) ||
   [];
@@ -65,11 +67,11 @@ const renderHireOption = (props, option) => {
   return (
     <Box component="li" {...props} key={option.id}>
       <Box sx={{ display: "flex", flexDirection: "column", py: 0.25 }}>
-        <Typography sx={{ fontSize: "13px" }}>
+        <Typography sx={{ fontSize: "0.8125rem" }}>
           {getHireOptionLabel(option)}
         </Typography>
         {subtitleParts && (
-          <Typography sx={{ fontSize: "11px", color: "#666" }}>
+          <Typography sx={{ fontSize: "0.6875rem", color: "var(--text-muted)" }}>
             {subtitleParts}
           </Typography>
         )}
@@ -110,13 +112,54 @@ const getFilingMovingFromCaption = (position) => {
     .join(" · ");
 };
 
+const getPersonName = (person) => {
+  if (!person) return "";
+  if (typeof person === "string") return person;
+  return person.full_name || person.name || person.employee_name || "";
+};
+
+const resolveEmployeeToBeReplaced = (submission) => {
+  const submittable = submission?.submittable || {};
+  const requisitionName = String(
+    submittable.requisition_type?.name || "",
+  ).toUpperCase();
+
+  if (requisitionName === ADDITIONAL_REQUISITION_NAME) return "";
+
+  const candidates = [
+    submittable.replacement_info,
+    submittable.replacement,
+    submission?.replacement_info,
+    submission?.replacement,
+  ].filter(Boolean);
+
+  // Movement replacements are no longer skipped: for
+  // "REPLACEMENT DUE TO EMPLOYEE MOVEMENT" the employee who moved
+  // lives in replacement.employee and must be shown as the one replaced.
+  for (const candidate of candidates) {
+    const name =
+      getPersonName(candidate.details?.employee) ||
+      getPersonName(candidate.employee) ||
+      getPersonName(candidate.employee_to_be_replaced) ||
+      getPersonName(candidate);
+    if (name) return name;
+  }
+
+  return (
+    getPersonName(submittable.employee_to_be_replaced) ||
+    getPersonName(submittable.employee_to_be_replaced_id) ||
+    getPersonName(submission?.replacement_move?.employee) ||
+    ""
+  );
+};
+
 const FilingField = ({ label, value, caption }) => (
   <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
     <Typography
       variant="caption"
       sx={{
-        color: "rgb(33, 61, 112)",
-        fontSize: "11px",
+        color: "var(--accent-on-bg)",
+        fontSize: "0.6875rem",
         fontWeight: 600,
         display: "block",
         mb: 0.5,
@@ -126,8 +169,8 @@ const FilingField = ({ label, value, caption }) => (
     <Typography
       variant="body2"
       sx={{
-        color: "#000",
-        fontSize: "13px",
+        color: "var(--text-primary)",
+        fontSize: "0.8125rem",
         lineHeight: 1.4,
         wordBreak: "break-word",
       }}>
@@ -136,7 +179,7 @@ const FilingField = ({ label, value, caption }) => (
     {caption && (
       <Typography
         variant="caption"
-        sx={{ color: "#666", fontSize: "12px", wordBreak: "break-word" }}>
+        sx={{ color: "var(--text-muted)", fontSize: "0.75rem", wordBreak: "break-word" }}>
         {caption}
       </Typography>
     )}
@@ -144,7 +187,7 @@ const FilingField = ({ label, value, caption }) => (
 );
 
 const getHireOptionsLabel = (hireType, internalMode) => {
-  if (hireType === "EXTERNAL") return "Former employee record (search by name)";
+  if (hireType === "EXTERNAL") return "Registered new hire (search by name)";
   if (internalMode === HIRE_TYPES.MOVEMENT) {
     return "Employee movement (search by name)";
   }
@@ -447,7 +490,6 @@ const SubmissionDialog = ({
   const position = submittable.position || {};
   const jobLevel = submittable.job_level || {};
   const requisitionType = submittable.requisition_type || {};
-  const employeeToReplace = submittable.replacement_info || {};
   const attachments = submittable.attachments || [];
 
   const getFormType = () =>
@@ -460,10 +502,7 @@ const SubmissionDialog = ({
   };
   const getRequisitionType = () => requisitionType.name || "N/A";
   const getEmployeeToBeReplaced = () =>
-    employeeToReplace?.details?.employee?.full_name ||
-    employeeToReplace?.name ||
-    employeeToReplace?.full_name ||
-    "N/A";
+    resolveEmployeeToBeReplaced(submission) || "N/A";
   const filing = submission?.filing || null;
   const getFiledAt = () =>
     filing?.filed_at
@@ -484,28 +523,28 @@ const SubmissionDialog = ({
     cursor: "pointer",
     borderRadius: 2,
     border: "2px solid",
-    borderColor: hireType === type ? "rgb(33, 61, 112)" : "#dee2e6",
-    backgroundColor: hireType === type ? "rgba(33, 61, 112, 0.06)" : "#fff",
+    borderColor: hireType === type ? "var(--accent-on-bg)" : "var(--border-color)",
+    backgroundColor: hireType === type ? "color-mix(in srgb, var(--palette-primary) 6%, transparent)" : "var(--bg-paper)",
     p: 2,
     display: "flex",
     alignItems: "flex-start",
     gap: 1.5,
     transition: "border-color 0.15s ease, background-color 0.15s ease",
     "&:hover": {
-      borderColor: "rgb(33, 61, 112)",
+      borderColor: "var(--accent-on-bg)",
     },
   });
 
   const modeChipSx = (mode) => ({
-    fontSize: "12px",
+    fontSize: "0.75rem",
     fontWeight: 600,
     border: "1px solid",
-    borderColor: internalMode === mode ? "rgb(33, 61, 112)" : "#dee2e6",
-    backgroundColor: internalMode === mode ? "rgba(33, 61, 112, 0.1)" : "#fff",
-    color: "rgb(33, 61, 112)",
+    borderColor: internalMode === mode ? "var(--accent-on-bg)" : "var(--border-color)",
+    backgroundColor: internalMode === mode ? "color-mix(in srgb, var(--palette-primary) 10%, transparent)" : "var(--bg-paper)",
+    color: "var(--accent-on-bg)",
     "&:hover": {
       backgroundColor:
-        internalMode === mode ? "rgba(33, 61, 112, 0.15)" : "#f5f6f8",
+        internalMode === mode ? "color-mix(in srgb, var(--palette-primary) 15%, transparent)" : "#f5f6f8",
     },
   });
 
@@ -535,14 +574,14 @@ const SubmissionDialog = ({
                 variant="h6"
                 sx={{
                   fontWeight: 600,
-                  color: "rgb(33, 61, 112)",
-                  fontSize: "16px",
+                  color: "var(--accent-on-bg)",
+                  fontSize: "1rem",
                 }}>
                 VIEW MANPOWER FORM
               </Typography>
             </Box>
             <IconButton onClick={handleClose} size="small" disabled={isLoading}>
-              <CloseIcon sx={{ color: "rgb(33, 61, 112)" }} />
+              <CloseIcon sx={{ color: "var(--accent-on-bg)" }} />
             </IconButton>
           </Box>
         </DialogTitle>
@@ -579,8 +618,8 @@ const SubmissionDialog = ({
             <>
               <Box
                 sx={{
-                  backgroundColor: "#ffffff",
-                  border: "1px solid #dee2e6",
+                  backgroundColor: "var(--bg-paper)",
+                  border: "1px solid var(--border-color)",
                   borderRadius: 2,
                   p: 3,
                   mb: 2,
@@ -589,14 +628,14 @@ const SubmissionDialog = ({
                   variant="subtitle2"
                   sx={{
                     fontWeight: 600,
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     mb: 2,
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                   }}>
                   Request Information
                 </Typography>
 
-                <Box sx={{ display: "flex", gap: 6, mb: 1.5 }}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
                   {[
                     { label: "FORM TYPE", value: getFormType() },
                     { label: "POSITION", value: getPosition() },
@@ -613,8 +652,8 @@ const SubmissionDialog = ({
                       <Typography
                         variant="caption"
                         sx={{
-                          color: "rgb(33, 61, 112)",
-                          fontSize: "11px",
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
                           fontWeight: 600,
                           display: "block",
                           mb: 0.5,
@@ -624,8 +663,8 @@ const SubmissionDialog = ({
                       <Typography
                         variant="body2"
                         sx={{
-                          color: "#000",
-                          fontSize: "13px",
+                          color: "var(--text-primary)",
+                          fontSize: "0.8125rem",
                           lineHeight: 1.4,
                           wordBreak: "break-word",
                         }}>
@@ -635,7 +674,7 @@ const SubmissionDialog = ({
                   ))}
                 </Box>
 
-                <Box sx={{ display: "flex", gap: 6 }}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
                   {[
                     { label: "EXPECTED SALARY", value: getExpectedSalary() },
                     { label: "REQUISITION TYPE", value: getRequisitionType() },
@@ -655,8 +694,8 @@ const SubmissionDialog = ({
                       <Typography
                         variant="caption"
                         sx={{
-                          color: "rgb(33, 61, 112)",
-                          fontSize: "11px",
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
                           fontWeight: 600,
                           display: "block",
                           mb: 0.5,
@@ -666,8 +705,8 @@ const SubmissionDialog = ({
                       <Typography
                         variant="body2"
                         sx={{
-                          color: "#000",
-                          fontSize: "13px",
+                          color: "var(--text-primary)",
+                          fontSize: "0.8125rem",
                           lineHeight: 1.4,
                           wordBreak: "break-word",
                         }}>
@@ -680,8 +719,8 @@ const SubmissionDialog = ({
 
               <Box
                 sx={{
-                  backgroundColor: "#ffffff",
-                  border: "1px solid #dee2e6",
+                  backgroundColor: "var(--bg-paper)",
+                  border: "1px solid var(--border-color)",
                   borderRadius: 2,
                   p: 3,
                   mb: 2,
@@ -690,14 +729,14 @@ const SubmissionDialog = ({
                   variant="subtitle2"
                   sx={{
                     fontWeight: 600,
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     mb: 1.5,
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                   }}>
                   Justification & Remarks
                 </Typography>
 
-                <Box sx={{ display: "flex", gap: 10 }}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
                   {[
                     { label: "JUSTIFICATION", value: getJustification() },
                     { label: "REMARKS", value: getRemarks() },
@@ -713,8 +752,8 @@ const SubmissionDialog = ({
                       <Typography
                         variant="caption"
                         sx={{
-                          color: "rgb(33, 61, 112)",
-                          fontSize: "11px",
+                          color: "var(--accent-on-bg)",
+                          fontSize: "0.6875rem",
                           fontWeight: 600,
                           mb: 0.5,
                         }}>
@@ -723,8 +762,8 @@ const SubmissionDialog = ({
                       <Typography
                         variant="body2"
                         sx={{
-                          color: "#000",
-                          fontSize: "13px",
+                          color: "var(--text-primary)",
+                          fontSize: "0.8125rem",
                           lineHeight: 1.4,
                         }}>
                         {value}
@@ -736,8 +775,8 @@ const SubmissionDialog = ({
 
               <Box
                 sx={{
-                  backgroundColor: "#ffffff",
-                  border: "1px solid #dee2e6",
+                  backgroundColor: "var(--bg-paper)",
+                  border: "1px solid var(--border-color)",
                   borderRadius: 2,
                   p: 3,
                   mb: 2,
@@ -746,9 +785,9 @@ const SubmissionDialog = ({
                   variant="subtitle2"
                   sx={{
                     fontWeight: 600,
-                    color: "rgb(33, 61, 112)",
+                    color: "var(--accent-on-bg)",
                     mb: 1.5,
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                   }}>
                   Supporting Documents
                 </Typography>
@@ -760,10 +799,10 @@ const SubmissionDialog = ({
                       <Box
                         key={attachment.id}
                         sx={{
-                          border: "2px solid #ddd",
+                          border: "2px solid var(--border-color)",
                           borderRadius: 2,
                           p: 1.5,
-                          backgroundColor: "#fff",
+                          backgroundColor: "var(--bg-paper)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
@@ -775,20 +814,20 @@ const SubmissionDialog = ({
                             gap: 1.5,
                           }}>
                           <AttachFileIcon
-                            sx={{ color: "#1976d2", fontSize: 22 }}
+                            sx={{ color: "#1976d2", fontSize: "1.375rem" }}
                           />
                           <Box>
                             <Typography
                               sx={{
                                 fontWeight: 600,
-                                color: "rgb(33, 61, 112)",
+                                color: "var(--accent-on-bg)",
                                 fontSize: "0.85rem",
                               }}>
                               {attachment.filename}
                             </Typography>
                             <Typography
                               variant="caption"
-                              sx={{ color: "#666", fontSize: "11px" }}>
+                              sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
                               Click VIEW to preview the file
                             </Typography>
                           </Box>
@@ -802,7 +841,7 @@ const SubmissionDialog = ({
                             borderRadius: 1,
                             px: 1.5,
                             gap: 0.5,
-                            "&:hover": { backgroundColor: "#e3f2fd" },
+                            "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)" },
                           }}>
                           <VisibilityIcon fontSize="small" />
                           <Typography
@@ -821,15 +860,15 @@ const SubmissionDialog = ({
                       borderRadius: 2,
                       p: 3,
                       textAlign: "center",
-                      backgroundColor: "#fafafa",
+                      backgroundColor: "var(--bg-subtle)",
                     }}>
                     <AttachFileIcon
-                      sx={{ color: "#bbb", fontSize: 32, mb: 0.5 }}
+                      sx={{ color: "#bbb", fontSize: "2rem", mb: 0.5 }}
                     />
                     <Typography
                       sx={{
                         color: "#9ca3af",
-                        fontSize: "14px",
+                        fontSize: "0.875rem",
                         fontWeight: 500,
                       }}>
                       No supporting documents attached
@@ -858,8 +897,8 @@ const SubmissionDialog = ({
                       variant="subtitle2"
                       sx={{
                         fontWeight: 600,
-                        color: "rgb(33, 61, 112)",
-                        fontSize: "14px",
+                        color: "var(--accent-on-bg)",
+                        fontSize: "0.875rem",
                       }}>
                       MRF Filing Information
                     </Typography>
@@ -905,8 +944,8 @@ const SubmissionDialog = ({
               {!isProcessed && (
                 <Box
                   sx={{
-                    backgroundColor: "#ffffff",
-                    border: "1px solid #dee2e6",
+                    backgroundColor: "var(--bg-paper)",
+                    border: "1px solid var(--border-color)",
                     borderRadius: 2,
                     p: 3,
                     mb: 2,
@@ -915,9 +954,9 @@ const SubmissionDialog = ({
                     variant="subtitle2"
                     sx={{
                       fontWeight: 600,
-                      color: "rgb(33, 61, 112)",
+                      color: "var(--accent-on-bg)",
                       mb: 1.5,
-                      fontSize: "14px",
+                      fontSize: "0.875rem",
                     }}>
                     Hire Type
                   </Typography>
@@ -928,19 +967,19 @@ const SubmissionDialog = ({
                       sx={hireTypeCardSx("INTERNAL")}>
                       {hireType === "INTERNAL" ? (
                         <ReceiveIcon
-                          sx={{ color: "rgb(33, 61, 112)", fontSize: 22 }}
+                          sx={{ color: "var(--accent-on-bg)", fontSize: "1.375rem" }}
                         />
                       ) : (
                         <UnselectedIcon
-                          sx={{ color: "#9ca3af", fontSize: 22 }}
+                          sx={{ color: "#9ca3af", fontSize: "1.375rem" }}
                         />
                       )}
                       <Box>
                         <Typography
                           sx={{
                             fontWeight: 600,
-                            color: "rgb(33, 61, 112)",
-                            fontSize: "13px",
+                            color: "var(--accent-on-bg)",
+                            fontSize: "0.8125rem",
                             display: "flex",
                             alignItems: "center",
                             gap: 0.5,
@@ -949,7 +988,7 @@ const SubmissionDialog = ({
                         </Typography>
                         <Typography
                           variant="caption"
-                          sx={{ color: "#666", fontSize: "11px" }}>
+                          sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
                           Someone already known to the company: an employee
                           moving in, or a returning former employee
                         </Typography>
@@ -961,19 +1000,19 @@ const SubmissionDialog = ({
                       sx={hireTypeCardSx("EXTERNAL")}>
                       {hireType === "EXTERNAL" ? (
                         <ReceiveIcon
-                          sx={{ color: "rgb(33, 61, 112)", fontSize: 22 }}
+                          sx={{ color: "var(--accent-on-bg)", fontSize: "1.375rem" }}
                         />
                       ) : (
                         <UnselectedIcon
-                          sx={{ color: "#9ca3af", fontSize: 22 }}
+                          sx={{ color: "#9ca3af", fontSize: "1.375rem" }}
                         />
                       )}
                       <Box>
                         <Typography
                           sx={{
                             fontWeight: 600,
-                            color: "rgb(33, 61, 112)",
-                            fontSize: "13px",
+                            color: "var(--accent-on-bg)",
+                            fontSize: "0.8125rem",
                             display: "flex",
                             alignItems: "center",
                             gap: 0.5,
@@ -982,7 +1021,7 @@ const SubmissionDialog = ({
                         </Typography>
                         <Typography
                           variant="caption"
-                          sx={{ color: "#666", fontSize: "11px" }}>
+                          sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
                           New hire registered for this MRF
                         </Typography>
                       </Box>
@@ -1127,7 +1166,7 @@ const SubmissionDialog = ({
 
                           {selectedPrefix && nextIdNumber != null && (
                             <Typography
-                              sx={{ fontSize: "12px", color: "#666" }}>
+                              sx={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
                               Next available for{" "}
                               <Box component="span" sx={{ fontWeight: 700 }}>
                                 {getPrefixLabel(selectedPrefix)}
@@ -1147,7 +1186,7 @@ const SubmissionDialog = ({
                                 borderRadius: 1,
                                 px: 1.5,
                                 py: 1,
-                                fontSize: "13px",
+                                fontSize: "0.8125rem",
                                 color: "#1b5e43",
                               }}>
                               New employee code:{" "}
@@ -1180,13 +1219,13 @@ const SubmissionDialog = ({
                   sx={{
                     textAlign: "center",
                     py: 2,
-                    backgroundColor: "#ffffff",
+                    backgroundColor: "var(--bg-paper)",
                     borderRadius: 2,
                   }}>
                   <Typography
                     variant="h6"
                     color="text.secondary"
-                    sx={{ fontSize: "16px" }}>
+                    sx={{ fontSize: "1rem" }}>
                     {submission?.status === "RECEIVED"
                       ? "This submission has already been received"
                       : submission?.status === "RETURNED"
@@ -1217,7 +1256,7 @@ const SubmissionDialog = ({
                   color: "white",
                   minWidth: "100px",
                   height: "40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   borderRadius: 1,
@@ -1235,7 +1274,7 @@ const SubmissionDialog = ({
                   color: "white",
                   minWidth: "100px",
                   height: "40px",
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   fontWeight: 600,
                   textTransform: "uppercase",
                   borderRadius: 1,
@@ -1289,9 +1328,9 @@ const SubmissionDialog = ({
             borderBottom: 1,
             borderColor: "divider",
             padding: "12px 24px",
-            backgroundColor: "#f8f9fa",
+            backgroundColor: "var(--bg-subtle)",
           }}>
-          <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "16px" }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
             {selectedAttachment?.filename || "Attachment"}
           </Typography>
           <IconButton onClick={handleFileViewerClose} size="small">
@@ -1309,7 +1348,7 @@ const SubmissionDialog = ({
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
                 flexDirection: "column",
               }}>
               <CircularProgress size={48} />
@@ -1327,7 +1366,7 @@ const SubmissionDialog = ({
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
                 flexDirection: "column",
               }}>
               <Typography variant="h6" color="error" gutterBottom>
@@ -1342,7 +1381,7 @@ const SubmissionDialog = ({
               sx={{
                 width: "100%",
                 height: "100%",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               }}>
               <iframe
                 src={fileUrl}
@@ -1360,16 +1399,16 @@ const SubmissionDialog = ({
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               }}>
               <Box textAlign="center">
                 <AttachFileIcon
-                  sx={{ fontSize: 64, color: "text.secondary", mb: 2 }}
+                  sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }}
                 />
                 <Typography
                   variant="h6"
                   color="text.secondary"
-                  sx={{ fontSize: "18px" }}>
+                  sx={{ fontSize: "1.125rem" }}>
                   {selectedAttachment?.filename}
                 </Typography>
               </Box>
@@ -1437,7 +1476,8 @@ const ConfirmationDialog = ({
   const getSubmissionDisplayName = () =>
     submission?.form?.name || "Manpower Requisition Form";
 
-  const getSubmissionId = () => submission?.id || "N/A";
+  const getSubmissionReference = () =>
+    submission?.submittable?.reference_number || submission?.id || "N/A";
 
   const canConfirmReturn = action === "return" ? reason.trim() : true;
   const shouldShowReasonField = action === "return";
@@ -1456,13 +1496,13 @@ const ConfirmationDialog = ({
       }}>
       <DialogTitle sx={{ textAlign: "center", pt: 3 }}>
         <Box display="flex" justifyContent="center" alignItems="center" mb={2}>
-          <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+          <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
         </Box>
         <Typography
           variant="h6"
           fontWeight="bold"
           textAlign="center"
-          sx={{ color: "#213d70", fontSize: "18px" }}>
+          sx={{ color: "var(--accent-on-bg)", fontSize: "1.125rem" }}>
           {getConfirmationTitle()}
         </Typography>
       </DialogTitle>
@@ -1471,14 +1511,14 @@ const ConfirmationDialog = ({
         <Typography
           variant="body1"
           gutterBottom
-          sx={{ fontSize: "14px", mb: 2 }}>
+          sx={{ fontSize: "0.875rem", mb: 2 }}>
           {getConfirmationMessage()}
         </Typography>
         <Typography
           variant="body2"
           color="text.secondary"
-          sx={{ fontSize: "13px", mb: shouldShowReasonField ? 3 : 0 }}>
-          {getSubmissionDisplayName()} - ID: {getSubmissionId()}
+          sx={{ fontSize: "0.8125rem", mb: shouldShowReasonField ? 3 : 0 }}>
+          {getSubmissionDisplayName()} - {getSubmissionReference()}
         </Typography>
 
         {shouldShowReasonField && (

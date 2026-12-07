@@ -63,7 +63,7 @@ export const getFieldsEnabledForStatus = (status) => {
 export const getFullAttachmentUrl = (attachmentPath) => {
   if (!attachmentPath) return null;
   if (attachmentPath.startsWith("http")) return attachmentPath;
-  const baseUrl = process.env.REACT_APP_API_BASE_URL || window.location.origin;
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || window.location.origin;
   return `${baseUrl}/${attachmentPath}`;
 };
 

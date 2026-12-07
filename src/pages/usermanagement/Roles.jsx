@@ -76,17 +76,17 @@ const CustomSearchBar = ({
             height: "36px",
             border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
             borderRadius: "8px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             color: archivedIconColor,
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
           }}>
-          <ArchiveIcon sx={{ fontSize: "18px" }} />
+          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
         </IconButton>
       ) : (
         <FormControlLabel
@@ -114,18 +114,18 @@ const CustomSearchBar = ({
             paddingLeft: "8px",
             paddingRight: "12px",
             height: "36px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
               backgroundColor: showArchived
                 ? "rgba(211, 47, 47, 0.08)"
-                : "#f5f5f5",
-              borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+                : "var(--bg-subtle)",
+              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
             },
             "& .MuiFormControlLabel-label": {
-              fontSize: "12px",
+              fontSize: "0.75rem",
               fontWeight: 600,
-              color: showArchived ? "#d32f2f" : "#666",
+              color: showArchived ? "#d32f2f" : "var(--text-muted)",
               letterSpacing: "0.5px",
             },
           }}
@@ -136,7 +136,6 @@ const CustomSearchBar = ({
         placeholder={isVerySmall ? "Search..." : "Search Roles..."}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
@@ -348,17 +347,17 @@ const Roles = () => {
                   sx={{
                     width: "36px",
                     height: "36px",
-                    backgroundColor: "rgb(33, 61, 112)",
+                    backgroundColor: "var(--palette-primary)",
                     color: "white",
                     borderRadius: "8px",
                     "&:hover": {
-                      backgroundColor: "rgb(25, 45, 84)",
+                      backgroundColor: "var(--palette-primary-dark)",
                     },
                     "&:disabled": {
-                      backgroundColor: "#ccc",
+                      backgroundColor: "var(--bg-subtle)",
                     },
                   }}>
-                  <AddIcon sx={{ fontSize: "18px" }} />
+                  <AddIcon sx={{ fontSize: "1.125rem" }} />
                 </IconButton>
               ) : (
                 <Button
@@ -462,7 +461,7 @@ const Roles = () => {
                             size="small"
                             sx={styles.historyIconButton(theme)}
                             onClick={() => handleViewPermissionsClick(role)}>
-                            <VisibilityIcon sx={{ fontSize: "20px" }} />
+                            <VisibilityIcon sx={{ fontSize: "1.25rem" }} />
                           </IconButton>
                         </Tooltip>
                       </TableCell>
@@ -474,7 +473,7 @@ const Roles = () => {
                           onClick={(e) => handleMenuOpen(e, role)}
                           size="small"
                           sx={styles.actionIconButton(theme)}>
-                          <MoreVertIcon sx={{ fontSize: "20px" }} />
+                          <MoreVertIcon sx={{ fontSize: "1.25rem" }} />
                         </IconButton>
                       </TableCell>
                     </TableRow>

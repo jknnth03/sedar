@@ -47,6 +47,32 @@ const AttainmentFormFields = ({
 
   const { enqueueSnackbar } = useSnackbar();
 
+  // Live check: "To" must not be earlier than "From" (the backend enforces the same rule on save).
+  const YEAR_ORDER_MESSAGE =
+    "Academic Year To must not be earlier than Academic Year From";
+  // Live check: GPA must be 0 to 5.00 (same limit as the backend).
+  const GPA_RANGE_MESSAGE = "GPA must be between 0 and 5.00.";
+  // The checks run in a timeout so they apply after react-hook-form's own re-validation of the field
+  // (which would otherwise clear a manual error when the value changes from one bad value to another).
+  const checkGpaRange = (value) => setTimeout(() => {
+    const gpa = Number(value);
+    if (value !== "" && value !== null && (gpa < 0 || gpa > 5)) {
+      setError("gpa", { type: "manual", message: GPA_RANGE_MESSAGE });
+    } else if (errors.gpa?.message === GPA_RANGE_MESSAGE) {
+      clearErrors("gpa");
+    }
+  }, 0);
+  const checkYearOrder = (from, to) => setTimeout(() => {
+    if (from && to && Number(to) < Number(from)) {
+      setError("academic_year_to", {
+        type: "manual",
+        message: YEAR_ORDER_MESSAGE,
+      });
+    } else if (errors.academic_year_to?.message === YEAR_ORDER_MESSAGE) {
+      clearErrors("academic_year_to");
+    }
+  }, 0);
+
   const [fileViewerOpen, setFileViewerOpen] = useState(false);
   const [currentAttachmentId, setCurrentAttachmentId] = useState(null);
   const [currentFileName, setCurrentFileName] = useState("");
@@ -155,6 +181,7 @@ const AttainmentFormFields = ({
         setValue("existing_attachment_filename", null);
         setValue("attachment_url", null);
         setValue("existing_attachment_url", null);
+        setValue("remove_attainment_attachment", false);
         clearErrors("attainment_attachment");
 
         if (handleFileChange) {
@@ -165,6 +192,21 @@ const AttainmentFormFields = ({
     },
     [setValue, handleFileChange, setError, clearErrors, enqueueSnackbar]
   );
+
+  // Remove the attachment. A stored file is only deleted when the form is saved (the flag below is sent then);
+  // a file that was just picked and not saved yet is simply dropped.
+  const handleRemoveAttachment = () => {
+    setValue("attainment_attachment", null);
+    setValue("attachment_filename", null);
+    setValue("existing_attachment_filename", null);
+    setValue("existing_attachment_url", null);
+    setValue("attachment_url", null);
+    setValue(
+      "remove_attainment_attachment",
+      Boolean(watchedValues?.has_existing_attachment),
+    );
+    clearErrors("attainment_attachment");
+  };
 
   const handleFileViewerOpen = useCallback(() => {
     const attachmentData = getAttachmentData();
@@ -252,6 +294,8 @@ const AttainmentFormFields = ({
 
   const hasExistingFile = () => {
     if (watchedValues?.attainment_attachment instanceof File) return true;
+    // The stored file was removed (it is deleted when the form is saved).
+    if (watchedValues?.remove_attainment_attachment) return false;
 
     if (
       selectedAttainment?.attachment_url ||
@@ -346,14 +390,14 @@ const AttainmentFormFields = ({
       fullWidth={false}
       PaperProps={{
         sx: {
-          width: "77vw",
+          width: { xs: "96vw", md: "77vw" },
           height: "96vh",
-          maxWidth: "80vw",
+          maxWidth: { xs: "96vw", md: "80vw" },
           maxHeight: "96vh",
           margin: "0",
           position: "fixed",
           top: "2vh",
-          left: "320px",
+          left: { xs: "2vw", md: "320px" },
           transform: "none",
           borderRadius: 2,
           boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
@@ -372,7 +416,7 @@ const AttainmentFormFields = ({
           borderBottom: 1,
           borderColor: "divider",
           padding: "12px 24px",
-          backgroundColor: "#f8f9fa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           Attachment - {currentFileName}
@@ -417,7 +461,7 @@ const AttainmentFormFields = ({
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
-              backgroundColor: "#f5f5f5",
+              backgroundColor: "var(--bg-subtle)",
             }}>
             {fileUrl ? (
               <iframe
@@ -433,7 +477,7 @@ const AttainmentFormFields = ({
             ) : (
               <Box textAlign="center">
                 <AttachFile
-                  sx={{ fontSize: 64, color: "text.secondary", mb: 2 }}
+                  sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }}
                 />
                 <Typography variant="h6" color="text.secondary">
                   {currentFileName}
@@ -455,7 +499,7 @@ const AttainmentFormFields = ({
   return (
     <>
       <Grid container spacing={1} className="general-form__grid">
-        <Grid item xs={12} sm={3} sx={{ minWidth: "362px", maxWidth: "362px" }}>
+        <Grid item xs={12} sm={3} sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
           <Controller
             name="program_id"
             control={control}
@@ -489,11 +533,7 @@ const AttainmentFormFields = ({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label={
-                        <>
-                          Program <span style={{ color: "red" }}>*</span>
-                        </>
-                      }
+                      label="Program (Optional)"
                       error={!!errors.program_id}
                       helperText={errors.program_id?.message}
                       sx={{ borderRadius: 2 }}
@@ -509,7 +549,7 @@ const AttainmentFormFields = ({
           />
         </Grid>
 
-        <Grid item xs={12} sm={3} sx={{ minWidth: "362px", maxWidth: "362px" }}>
+        <Grid item xs={12} sm={3} sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
           <Controller
             name="degree_id"
             control={control}
@@ -543,11 +583,7 @@ const AttainmentFormFields = ({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label={
-                        <>
-                          Degree <span style={{ color: "red" }}>*</span>
-                        </>
-                      }
+                      label="Degree (Optional)"
                       error={!!errors.degree_id}
                       helperText={errors.degree_id?.message}
                       sx={{ borderRadius: 2 }}
@@ -563,7 +599,7 @@ const AttainmentFormFields = ({
           />
         </Grid>
 
-        <Grid item xs={12} sm={3} sx={{ minWidth: "362px", maxWidth: "362px" }}>
+        <Grid item xs={12} sm={3} sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
           <Controller
             name="honor_title_id"
             control={control}
@@ -597,11 +633,7 @@ const AttainmentFormFields = ({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label={
-                        <>
-                          Honor Title <span style={{ color: "red" }}>*</span>
-                        </>
-                      }
+                      label="Honor Title (Optional)"
                       error={!!errors.honor_title_id}
                       helperText={errors.honor_title_id?.message}
                       sx={{ borderRadius: 2 }}
@@ -617,7 +649,7 @@ const AttainmentFormFields = ({
           />
         </Grid>
 
-        <Grid item xs={12} sm={3} sx={{ minWidth: "362px", maxWidth: "362px" }}>
+        <Grid item xs={12} sm={3} sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
           <Controller
             name="attainment_id"
             control={control}
@@ -651,11 +683,7 @@ const AttainmentFormFields = ({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label={
-                        <>
-                          Attainment <span style={{ color: "red" }}>*</span>
-                        </>
-                      }
+                      label="Attainment (Optional)"
                       error={!!errors.attainment_id}
                       helperText={errors.attainment_id?.message}
                       sx={{ borderRadius: 2 }}
@@ -671,13 +699,20 @@ const AttainmentFormFields = ({
           />
         </Grid>
 
-        <Grid item xs={12} sm={3} sx={{ minWidth: "362px", maxWidth: "362px" }}>
+        <Grid item xs={12} sm={3} sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
           <Controller
             name="academic_year_from"
             control={control}
             render={({ field }) => (
               <TextField
                 {...field}
+                onChange={(e) => {
+                  field.onChange(e);
+                  checkYearOrder(
+                    e.target.value,
+                    watchedValues.academic_year_to,
+                  );
+                }}
                 label="Academic Year From (Optional)"
                 type="number"
                 variant="outlined"
@@ -696,13 +731,20 @@ const AttainmentFormFields = ({
           />
         </Grid>
 
-        <Grid item xs={12} sm={3} sx={{ minWidth: "362px", maxWidth: "362px" }}>
+        <Grid item xs={12} sm={3} sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
           <Controller
             name="academic_year_to"
             control={control}
             render={({ field }) => (
               <TextField
                 {...field}
+                onChange={(e) => {
+                  field.onChange(e);
+                  checkYearOrder(
+                    watchedValues.academic_year_from,
+                    e.target.value,
+                  );
+                }}
                 label="Academic Year To (Optional)"
                 type="number"
                 variant="outlined"
@@ -721,13 +763,17 @@ const AttainmentFormFields = ({
           />
         </Grid>
 
-        <Grid item xs={12} sm={3} sx={{ minWidth: "362px", maxWidth: "362px" }}>
+        <Grid item xs={12} sm={3} sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
           <Controller
             name="gpa"
             control={control}
             render={({ field }) => (
               <TextField
                 {...field}
+                onChange={(e) => {
+                  field.onChange(e);
+                  checkGpaRange(e.target.value);
+                }}
                 label="GPA (Optional)"
                 type="number"
                 variant="outlined"
@@ -747,7 +793,7 @@ const AttainmentFormFields = ({
           />
         </Grid>
 
-        <Grid item xs={12} sm={3} sx={{ minWidth: "732px", maxWidth: "732px" }}>
+        <Grid item xs={12} sm={3} sx={{ width: { xs: "100%", md: "732px" }, maxWidth: "100%" }}>
           <Controller
             name="institution"
             control={control}
@@ -773,7 +819,7 @@ const AttainmentFormFields = ({
           item
           xs={12}
           sm={3}
-          sx={{ minWidth: "1102px", maxWidth: "1102px" }}>
+          sx={{ width: "100%", maxWidth: "1102px" }}>
           <Controller
             name="attainment_remarks"
             control={control}
@@ -797,7 +843,7 @@ const AttainmentFormFields = ({
           item
           xs={12}
           sm={3}
-          sx={{ minWidth: "1102px", maxWidth: "1102px" }}>
+          sx={{ width: "100%", maxWidth: "1102px" }}>
           <Box sx={{ display: "flex", flexDirection: "column" }}>
             {!isReadOnly ? (
               <>
@@ -810,8 +856,11 @@ const AttainmentFormFields = ({
                         : "#1976d2",
                       borderRadius: 1,
                       p: 2,
-                      backgroundColor: "#f0f7ff",
-                      width: "1094px",
+                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+                      width: "100%",
+                      boxSizing: "border-box",
+                      flexWrap: "wrap",
+                      gap: 1,
                       minHeight: "60px",
                       display: "flex",
                       alignItems: "center",
@@ -865,12 +914,22 @@ const AttainmentFormFields = ({
                             px: 3,
                             "&:hover": {
                               borderColor: "#1565c0",
-                              backgroundColor: "#f0f7ff",
+                              backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
                             },
                           }}>
                           Replace File
                         </Button>
                       </label>
+
+                      <Button
+                        variant="outlined"
+                        size="medium"
+                        color="error"
+                        onClick={handleRemoveAttachment}
+                        disabled={isLoading}
+                        sx={{ textTransform: "none", fontWeight: 600, px: 3 }}>
+                        Remove
+                      </Button>
                     </Box>
                   </Box>
                 ) : (
@@ -883,14 +942,16 @@ const AttainmentFormFields = ({
                       onChange={handleInternalFileChange}
                       disabled={isLoading}
                     />
-                    <label htmlFor="attainment-file-input" style={{ flex: 1 }}>
+                    <label
+                      htmlFor="attainment-file-input"
+                      style={{ flex: 1, display: "block" }}>
                       <Button
                         variant="outlined"
                         component="span"
                         disabled={isLoading}
                         sx={{
                           height: "60px",
-                          width: "1094px",
+                          width: "100%",
                           borderRadius: 1,
                           borderWidth: 2,
                           borderStyle: "dashed",
@@ -900,7 +961,7 @@ const AttainmentFormFields = ({
                           color: errors.attainment_attachment
                             ? "error.main"
                             : "#1976d2",
-                          backgroundColor: "#fff",
+                          backgroundColor: "var(--bg-paper)",
                           textTransform: "none",
                           justifyContent: "flex-start",
                           padding: "0 20px",
@@ -908,7 +969,7 @@ const AttainmentFormFields = ({
                             borderColor: errors.attainment_attachment
                               ? "error.dark"
                               : "#1565c0",
-                            backgroundColor: "#f0f7ff",
+                            backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
                           },
                         }}>
                         <Box
@@ -931,7 +992,7 @@ const AttainmentFormFields = ({
                           <Typography
                             variant="body2"
                             sx={{
-                              color: "#666",
+                              color: "var(--text-muted)",
                               fontSize: "0.8rem",
                             }}>
                             Supported format: PDF only (Max: 10MB)
@@ -945,11 +1006,12 @@ const AttainmentFormFields = ({
             ) : (
               <Box
                 sx={{
-                  border: "2px solid #e0e0e0",
+                  border: "2px solid var(--border-color)",
                   borderRadius: 1,
                   p: 2,
-                  backgroundColor: "#fafafa",
-                  width: "1094px",
+                  backgroundColor: "var(--bg-subtle)",
+                  width: "100%",
+                  boxSizing: "border-box",
                   minHeight: "60px",
                   display: "flex",
                   alignItems: "center",
@@ -960,7 +1022,7 @@ const AttainmentFormFields = ({
                     <Typography
                       variant="body1"
                       sx={{
-                        color: "#666",
+                        color: "var(--text-muted)",
                         fontWeight: 600,
                         fontSize: "0.95rem",
                         flex: 1,
@@ -982,7 +1044,7 @@ const AttainmentFormFields = ({
                   <Typography
                     variant="body2"
                     sx={{
-                      color: "#999",
+                      color: "var(--text-muted)",
                       fontSize: "0.9rem",
                       fontWeight: 500,
                     }}>

@@ -36,7 +36,7 @@ const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flexShrink: 0,
   padding: "16px 24px",
   "& .MuiTypography-root": {
@@ -49,7 +49,7 @@ const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
 }));
 
 const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
-  backgroundColor: "#fff",
+  backgroundColor: "var(--bg-paper)",
   flex: 1,
   padding: "0px 10px",
   overflow: "auto",
@@ -57,7 +57,7 @@ const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
     width: "8px",
   },
   "&::-webkit-scrollbar-track": {
-    backgroundColor: "#f1f1f1",
+    backgroundColor: "var(--bg-subtle)",
     borderRadius: "4px",
   },
   "&::-webkit-scrollbar-thumb": {
@@ -241,7 +241,7 @@ const MDAForMDAProcessingModal = ({
       <StyledDialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <StyledDialogTitle>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <AssignmentIcon sx={{ color: "rgb(33, 61, 112)" }} />
+            <AssignmentIcon sx={{ color: "var(--accent-on-bg)" }} />
             <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
               VIEW DATA CHANGE
             </Typography>
@@ -252,11 +252,11 @@ const MDAForMDAProcessingModal = ({
               width: 32,
               height: 32,
               borderRadius: "50%",
-              backgroundColor: "#fff",
-              "&:hover": { backgroundColor: "#f5f5f5" },
+              backgroundColor: "var(--bg-paper)",
+              "&:hover": { backgroundColor: "var(--bg-subtle)" },
               transition: "all 0.2s ease-in-out",
             }}>
-            <CloseIcon sx={{ fontSize: "18px", color: "#333" }} />
+            <CloseIcon sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }} />
           </IconButton>
         </StyledDialogTitle>
 

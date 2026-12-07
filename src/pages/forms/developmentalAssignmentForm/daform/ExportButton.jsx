@@ -124,24 +124,24 @@ const ExportButton = ({ isLoading = false }) => {
           sx={{
             width: "36px",
             height: "36px",
-            border: "1px solid #ccc",
+            border: "1px solid var(--border-color)",
             borderRadius: "8px",
-            backgroundColor: "white",
-            color: "rgb(33, 61, 112)",
+            backgroundColor: "var(--bg-paper)",
+            color: "var(--accent-on-bg)",
             transition: "all 0.2s ease-in-out",
             "&:hover": {
-              backgroundColor: "#f5f5f5",
-              borderColor: "rgb(33, 61, 112)",
+              backgroundColor: "var(--bg-subtle)",
+              borderColor: "var(--accent-on-bg)",
             },
             "&:disabled": {
-              backgroundColor: "#f5f5f5",
-              borderColor: "#e0e0e0",
+              backgroundColor: "var(--bg-subtle)",
+              borderColor: "var(--border-color)",
             },
           }}>
           {isExporting ? (
-            <CircularProgress size={16} sx={{ color: "rgb(33, 61, 112)" }} />
+            <CircularProgress size={16} sx={{ color: "var(--accent-on-bg)" }} />
           ) : (
-            <FileDownloadIcon sx={{ fontSize: "18px" }} />
+            <FileDownloadIcon sx={{ fontSize: "1.125rem" }} />
           )}
         </IconButton>
 
@@ -165,14 +165,14 @@ const ExportButton = ({ isLoading = false }) => {
               }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                 <FileDownloadIcon
-                  sx={{ color: "rgb(33, 61, 112)", fontSize: "24px" }}
+                  sx={{ color: "var(--accent-on-bg)", fontSize: "1.5rem" }}
                 />
                 <Typography
                   variant="h6"
                   sx={{
                     fontWeight: 600,
-                    color: "rgb(33, 61, 112)",
-                    fontSize: "18px",
+                    color: "var(--accent-on-bg)",
+                    fontSize: "1.125rem",
                   }}>
                   EXPORT DATA
                 </Typography>
@@ -185,19 +185,19 @@ const ExportButton = ({ isLoading = false }) => {
                 sx={{
                   minWidth: "70px",
                   height: "32px",
-                  fontSize: "11px",
+                  fontSize: "0.6875rem",
                   fontWeight: 600,
                   textTransform: "none",
                   borderRadius: "6px",
-                  borderColor: "#ccc",
-                  color: "rgb(33, 61, 112)",
+                  borderColor: "var(--border-color)",
+                  color: "var(--accent-on-bg)",
                   "&:hover": {
-                    borderColor: "rgb(33, 61, 112)",
-                    backgroundColor: "#f5f5f5",
+                    borderColor: "var(--accent-on-bg)",
+                    backgroundColor: "var(--bg-subtle)",
                   },
                   "&:disabled": {
-                    borderColor: "#e0e0e0",
-                    color: "#999",
+                    borderColor: "var(--border-color)",
+                    color: "var(--text-muted)",
                   },
                 }}>
                 Clear All
@@ -247,13 +247,13 @@ const ExportButton = ({ isLoading = false }) => {
                   height: "40px",
                   textTransform: "none",
                   fontWeight: 600,
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   borderRadius: "8px",
-                  borderColor: "#ccc",
-                  color: "rgb(33, 61, 112)",
+                  borderColor: "var(--border-color)",
+                  color: "var(--accent-on-bg)",
                   "&:hover": {
-                    borderColor: "rgb(33, 61, 112)",
-                    backgroundColor: "#f5f5f5",
+                    borderColor: "var(--accent-on-bg)",
+                    backgroundColor: "var(--bg-subtle)",
                   },
                 }}>
                 CANCEL
@@ -267,14 +267,14 @@ const ExportButton = ({ isLoading = false }) => {
                   height: "40px",
                   textTransform: "none",
                   fontWeight: 600,
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   borderRadius: "8px",
-                  backgroundColor: "rgb(33, 61, 112)",
+                  backgroundColor: "var(--palette-primary)",
                   "&:hover": {
-                    backgroundColor: "rgb(25, 45, 84)",
+                    backgroundColor: "var(--palette-primary-dark)",
                   },
                   "&:disabled": {
-                    backgroundColor: "#ccc",
+                    backgroundColor: "var(--bg-subtle)",
                   },
                 }}>
                 {isExporting ? "EXPORTING..." : "EXPORT"}
@@ -294,7 +294,7 @@ const ExportButton = ({ isLoading = false }) => {
         disabled={isLoading || isExporting}
         startIcon={
           isExporting ? (
-            <CircularProgress size={16} sx={{ color: "rgb(33, 61, 112)" }} />
+            <CircularProgress size={16} sx={{ color: "var(--accent-on-bg)" }} />
           ) : (
             <FileDownloadIcon />
           )
@@ -302,11 +302,11 @@ const ExportButton = ({ isLoading = false }) => {
         sx={{
           height: "36px",
           minWidth: "100px",
-          border: "1px solid #ccc",
+          border: "1px solid var(--border-color)",
           borderRadius: "8px",
-          backgroundColor: "white",
-          color: "rgb(33, 61, 112)",
-          fontSize: "12px",
+          backgroundColor: "var(--bg-paper)",
+          color: "var(--accent-on-bg)",
+          fontSize: "0.75rem",
           fontWeight: 600,
           letterSpacing: "0.5px",
           textTransform: "none",
@@ -314,13 +314,13 @@ const ExportButton = ({ isLoading = false }) => {
           paddingRight: "12px",
           transition: "all 0.2s ease-in-out",
           "&:hover": {
-            backgroundColor: "#f5f5f5",
-            borderColor: "rgb(33, 61, 112)",
+            backgroundColor: "var(--bg-subtle)",
+            borderColor: "var(--accent-on-bg)",
           },
           "&:disabled": {
-            backgroundColor: "#f5f5f5",
-            borderColor: "#e0e0e0",
-            color: "#999",
+            backgroundColor: "var(--bg-subtle)",
+            borderColor: "var(--border-color)",
+            color: "var(--text-muted)",
           },
           "& .MuiButton-startIcon": {
             marginRight: "6px",
@@ -349,14 +349,14 @@ const ExportButton = ({ isLoading = false }) => {
             }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
               <FileDownloadIcon
-                sx={{ color: "rgb(33, 61, 112)", fontSize: "24px" }}
+                sx={{ color: "var(--accent-on-bg)", fontSize: "1.5rem" }}
               />
               <Typography
                 variant="h6"
                 sx={{
                   fontWeight: 600,
-                  color: "rgb(33, 61, 112)",
-                  fontSize: "18px",
+                  color: "var(--accent-on-bg)",
+                  fontSize: "1.125rem",
                 }}>
                 EXPORT DATA
               </Typography>
@@ -369,19 +369,19 @@ const ExportButton = ({ isLoading = false }) => {
               sx={{
                 minWidth: "70px",
                 height: "32px",
-                fontSize: "11px",
+                fontSize: "0.6875rem",
                 fontWeight: 600,
                 textTransform: "none",
                 borderRadius: "6px",
-                borderColor: "#ccc",
-                color: "rgb(33, 61, 112)",
+                borderColor: "var(--border-color)",
+                color: "var(--accent-on-bg)",
                 "&:hover": {
-                  borderColor: "rgb(33, 61, 112)",
-                  backgroundColor: "#f5f5f5",
+                  borderColor: "var(--accent-on-bg)",
+                  backgroundColor: "var(--bg-subtle)",
                 },
                 "&:disabled": {
-                  borderColor: "#e0e0e0",
-                  color: "#999",
+                  borderColor: "var(--border-color)",
+                  color: "var(--text-muted)",
                 },
               }}>
               Clear All
@@ -426,13 +426,13 @@ const ExportButton = ({ isLoading = false }) => {
                 height: "40px",
                 textTransform: "none",
                 fontWeight: 600,
-                fontSize: "14px",
+                fontSize: "0.875rem",
                 borderRadius: "8px",
-                borderColor: "#ccc",
-                color: "rgb(33, 61, 112)",
+                borderColor: "var(--border-color)",
+                color: "var(--accent-on-bg)",
                 "&:hover": {
-                  borderColor: "rgb(33, 61, 112)",
-                  backgroundColor: "#f5f5f5",
+                  borderColor: "var(--accent-on-bg)",
+                  backgroundColor: "var(--bg-subtle)",
                 },
               }}>
               CANCEL
@@ -446,14 +446,14 @@ const ExportButton = ({ isLoading = false }) => {
                 height: "40px",
                 textTransform: "none",
                 fontWeight: 600,
-                fontSize: "14px",
+                fontSize: "0.875rem",
                 borderRadius: "8px",
-                backgroundColor: "rgb(33, 61, 112)",
+                backgroundColor: "var(--palette-primary)",
                 "&:hover": {
-                  backgroundColor: "rgb(25, 45, 84)",
+                  backgroundColor: "var(--palette-primary-dark)",
                 },
                 "&:disabled": {
-                  backgroundColor: "#ccc",
+                  backgroundColor: "var(--bg-subtle)",
                 },
               }}>
               {isExporting ? "EXPORTING..." : "EXPORT"}

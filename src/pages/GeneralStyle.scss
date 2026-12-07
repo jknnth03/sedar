@@ -3,8 +3,8 @@
 
 /* ==================== TITLE OF MODULE ==================== */
 .header {
-  color: rgb(33, 61, 112) !important;
-  font-size: 28px !important;
+  color: var(--accent-on-bg) !important;
+  font-size: 1.75rem !important;
   font-family: "Anton", "Impact", "Poppins", "Roboto", sans-serif !important;
 }
 
@@ -19,7 +19,7 @@
   background-color: green !important;
   color: white !important;
   font-family: "Roboto", sans-serif !important;
-  font-size: 14px !important;
+  font-size: 0.875rem !important;
   font-weight: 500 !important;
   text-transform: uppercase !important;
   line-height: 1 !important;
@@ -37,14 +37,14 @@
 
 /* ==================== BUTTONS ==================== */
 .MuiButton-root.add-button {
-  background-color: rgb(33, 61, 112) !important;
+  background-color: var(--palette-primary) !important;
   color: white !important;
   height: 32px !important;
   width: 105px;
   padding: 10px 20px !important;
   border: none !important;
   border-radius: 4px !important;
-  font-size: 14px !important;
+  font-size: 0.875rem !important;
   text-transform: uppercase !important;
   font-family: "Roboto", sans-serif !important;
   font-weight: normal !important;
@@ -73,7 +73,7 @@ button.cancel_button.MuiButton-contained {
 
 .dialog_title {
   background-color: rgb(233, 246, 255) !important;
-  font-size: 20px !important;
+  font-size: 1.25rem !important;
   font-family: "Roboto", "Helvetica", "Arial", sans-serif !important;
   font-weight: bold !important;
 }

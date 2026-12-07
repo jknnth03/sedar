@@ -1,7 +1,6 @@
 import * as React from "react";
-import Box from "@mui/material/Box";
-import Toolbar from "@mui/material/Toolbar";
 import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 import MenuIcon from "@mui/icons-material/Menu";
 import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
 import AccountMenu from "../accountmenu/Accountmenu";
@@ -37,41 +36,27 @@ export default function Appbar({
     }
   };
 
-  const getToggleIcon = () => {
-    if (isMobile) {
-      return <MenuIcon />;
-    } else {
-      return open ? <KeyboardDoubleArrowLeftIcon /> : <MenuIcon />;
-    }
-  };
+  const showCollapseIcon = !isMobile && open;
 
   return (
-    <Toolbar
-      className="appbar"
-      sx={{
-        zIndex: 1100,
-        width: "100%",
-        boxShadow: "none",
-        overflow: "visible",
-        display: "flex",
-        alignItems: "center",
-        px: "16px",
-      }}>
-      <IconButton
-        size="large"
-        edge="start"
-        aria-label="menu"
-        onClick={handleToggle}
-        sx={{ color: "rgb(33, 61, 112)" }}
-        className="menu-toggle-btn">
-        {getToggleIcon()}
-      </IconButton>
+    <header className="appbar">
+      <Tooltip
+        title={showCollapseIcon ? "Collapse menu" : "Expand menu"}
+        placement="bottom">
+        <IconButton
+          size="small"
+          aria-label="Toggle menu"
+          onClick={handleToggle}
+          className="appbar__toggle">
+          {showCollapseIcon ? <KeyboardDoubleArrowLeftIcon /> : <MenuIcon />}
+        </IconButton>
+      </Tooltip>
 
-      <Box sx={{ flexGrow: 1 }} />
+      <div className="appbar__spacer" />
 
-      <Box className="account-menu" sx={{ zIndex: 2000, overflow: "visible" }}>
+      <div className="appbar__right">
         <AccountMenu />
-      </Box>
-    </Toolbar>
+      </div>
+    </header>
   );
 }

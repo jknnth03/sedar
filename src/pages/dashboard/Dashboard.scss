@@ -2,8 +2,8 @@
 
 .headerbox {
   .header {
-    color: rgb(33, 61, 112);
-    font-size: 25px;
+    color: var(--accent-on-bg);
+    font-size: 1.5625rem;
     font-family: "Anton", "Impact", "Poppins", "Roboto", sans-serif;
     margin-left: 26px;
     margin-bottom: 14px;
@@ -16,7 +16,7 @@
   background-color: skyblue;
   border-radius: 4px;
   padding: 10px;
-  color: black;
+  color: var(--text-primary);
   margin-left: 25px;
   width: 96%;
   height: 160px;
@@ -30,7 +30,7 @@
 }
 
 .dashboard_box .firstline {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 
 .welcome_img {
@@ -39,5 +39,5 @@
 }
 
 .dashboard_box .secondline {
-  font-size: 14px;
+  font-size: 0.875rem;
 }

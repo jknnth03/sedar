@@ -8,7 +8,7 @@ export const kpiModalStyles = {
     justifyContent: "space-between",
     alignItems: "center",
     pb: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
   },
   titleBox: {
     display: "flex",
@@ -16,7 +16,7 @@ export const kpiModalStyles = {
     gap: 1,
   },
   titleIcon: {
-    color: "rgb(33, 61, 112)",
+    color: "var(--accent-on-bg)",
   },
   titleText: {
     fontWeight: 600,
@@ -31,13 +31,13 @@ export const kpiModalStyles = {
     },
   },
   editIcon: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
     "& path": {
       fill: "rgba(0, 136, 32, 1)",
     },
   },
   editIconDisabled: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
     "& path": {
       fill: "rgba(0, 0, 0, 0.26)",
     },
@@ -52,7 +52,7 @@ export const kpiModalStyles = {
     },
   },
   cancelEditIcon: {
-    fontSize: "20px",
+    fontSize: "1.25rem",
     "& path": {
       fill: "rgba(235, 0, 0, 1)",
     },
@@ -66,24 +66,24 @@ export const kpiModalStyles = {
     width: 32,
     height: 32,
     borderRadius: "50%",
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
     "&:hover": {
-      backgroundColor: "#f5f5f5",
+      backgroundColor: "var(--bg-subtle)",
     },
     transition: "all 0.2s ease-in-out",
   },
   closeIcon: {
-    fontSize: "18px",
-    color: "#333",
+    fontSize: "1.125rem",
+    color: "var(--text-primary)",
   },
   dialogContent: {
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
     pt: 2,
   },
   infoBox: {
     mb: 3,
     p: 2,
-    backgroundColor: "#f8f9fa",
+    backgroundColor: "var(--bg-subtle)",
     borderRadius: 2,
   },
   infoSubtitle: {
@@ -119,32 +119,32 @@ export const kpiModalStyles = {
   },
   tableHeader: {
     fontWeight: 600,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "var(--bg-subtle)",
   },
   tableHeaderDistribution: {
     fontWeight: 600,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "var(--bg-subtle)",
     width: "140px",
     whiteSpace: "nowrap",
   },
   tableHeaderTarget: {
     fontWeight: 600,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "var(--bg-subtle)",
     width: "120px",
   },
   tableHeaderActions: {
     fontWeight: 600,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "var(--bg-subtle)",
     width: "80px",
   },
   selectField: (isReadOnly) => ({
-    backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+    backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
   }),
   textField: (isReadOnly) => ({
-    backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+    backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
   }),
   percentageField: (isReadOnly) => ({
-    backgroundColor: isReadOnly ? "#f5f5f5" : "white",
+    backgroundColor: isReadOnly ? "var(--bg-subtle)" : "var(--bg-paper)",
     "& .MuiInputBase-root": {
       paddingRight: "8px",
     },
@@ -158,17 +158,17 @@ export const kpiModalStyles = {
     justifyContent: "flex-start",
   },
   addButton: {
-    borderColor: "rgb(33, 61, 112)",
-    color: "rgb(33, 61, 112)",
+    borderColor: "var(--accent-on-bg)",
+    color: "var(--accent-on-bg)",
     "&:hover": {
-      borderColor: "rgb(33, 61, 112)",
-      backgroundColor: "rgba(33, 61, 112, 0.08)",
+      borderColor: "var(--accent-on-bg)",
+      backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
     },
   },
   dialogActions: {
     px: 3,
     py: 2,
-    backgroundColor: "#fff",
+    backgroundColor: "var(--bg-paper)",
   },
   saveButton: {
     backgroundColor: "#4CAF50 !important",
@@ -185,8 +185,8 @@ export const kpiModalStyles = {
       border: "none !important",
     },
     "&:disabled": {
-      backgroundColor: "#cccccc !important",
-      color: "#666666 !important",
+      backgroundColor: "var(--bg-subtle) !important",
+      color: "var(--text-muted) !important",
       border: "none !important",
     },
   },

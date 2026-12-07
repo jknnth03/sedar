@@ -1,3 +1,162 @@
-.logoutbutton.css-1uxdhl7-MuiAvatar-root {
-  background-color: red;
+@use "../../styles/mixins.scss" as mx;
+@use "../../styles/colors" as *;
+
+// Account button (upper right) and its menu — Aurora Store style, SEDAR colors.
+
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  font-family: "Poppins", sans-serif;
+  min-width: 0;
+  max-width: 320px;
+  transition: background 0.15s;
+
+  &:hover,
+  &--open {
+    background: alpha($primary-main, 8%);
+
+    .account-trigger__avatar {
+      animation: icon-jump 2s ease infinite;
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 0;
+    line-height: 1.25;
+
+    @include mx.xs {
+      display: none;
+    }
+  }
+
+  &__name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $accent-on-bg;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+
+  &__role {
+    font-size: 0.68rem;
+    color: $text-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+
+  &__avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: $secondary-main;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__arrow {
+    color: var(--text-appbar-icon);
+    font-size: calc(18px * var(--icon-scale, 1)) !important;
+    transition: transform 0.2s;
+    margin-left: -4px;
+
+    .account-trigger--open & {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.account-menu__paper {
+  min-width: 230px !important;
+  margin-top: 6px;
+  border-radius: 12px !important;
+  background-color: var(--bg-paper) !important;
+  box-shadow: 0 8px 24px var(--shadow) !important;
+  border: 1px solid var(--border-color) !important;
+  font-family: "Poppins", sans-serif !important;
+}
+
+.account-menu__item {
+  font-family: "Poppins", sans-serif !important;
+  font-size: 0.845rem !important;
+  color: var(--text-sidebar) !important;
+  padding: 10px 16px !important;
+  gap: 4px;
+  transition: background 0.15s !important;
+
+  .MuiListItemIcon-root {
+    min-width: 32px !important;
+    color: var(--text-sidebar-icon);
+  }
+
+  &:hover {
+    background: alpha($primary-main, 8%) !important;
+    color: $accent-on-bg !important;
+
+    .MuiListItemIcon-root {
+      color: $accent-on-bg;
+    }
+  }
+
+  &--logout {
+    border-top: 1px solid var(--border-color) !important;
+
+    &:hover {
+      background: alpha($status-error, 8%) !important;
+      color: $status-error !important;
+
+      .MuiListItemIcon-root {
+        color: $status-error;
+      }
+    }
+  }
+}
+
+.account-menu__switch {
+  margin-left: auto;
+  pointer-events: none;
+
+  .Mui-checked {
+    color: $secondary-main !important;
+  }
+
+  .Mui-checked + .MuiSwitch-track {
+    background-color: $secondary-main !important;
+  }
+}
+
+@keyframes icon-jump {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-6px);
+  }
+  60% {
+    transform: translateY(-2px);
+  }
+  80% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
 }

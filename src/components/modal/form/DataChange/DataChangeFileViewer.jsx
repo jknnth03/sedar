@@ -329,7 +329,7 @@ const DataChangeFileViewer = ({
           borderBottom: 1,
           borderColor: "divider",
           padding: "16px 24px",
-          backgroundColor: "#f8f9fa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Typography
           variant="h6"
@@ -339,7 +339,7 @@ const DataChangeFileViewer = ({
             alignItems: "center",
             gap: 1,
           }}>
-          <AttachFileIcon sx={{ color: "primary.main" }} />
+          <AttachFileIcon sx={{ color: "var(--accent-on-bg)" }} />
           {getDisplayFilename()}
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -348,7 +348,7 @@ const DataChangeFileViewer = ({
               onClick={handleFileDownload}
               size="small"
               sx={{
-                color: "primary.main",
+                color: "var(--accent-on-bg)",
                 "&:hover": {
                   backgroundColor: "rgba(25, 118, 210, 0.08)",
                 },
@@ -375,7 +375,7 @@ const DataChangeFileViewer = ({
           position: "relative",
           height: "calc(90vh - 80px)",
           overflow: "hidden",
-          backgroundColor: "#f5f5f5",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         {isLoading ? (
           <Box
@@ -427,7 +427,7 @@ const DataChangeFileViewer = ({
             height="100%"
             style={{
               border: "none",
-              backgroundColor: "#fff",
+              backgroundColor: "var(--bg-paper)",
             }}
             title="Data Change Attachment"
             onError={(e) => {
@@ -442,7 +442,7 @@ const DataChangeFileViewer = ({
             height="100%"
             flexDirection="column">
             <AttachFileIcon
-              sx={{ fontSize: 64, color: "text.secondary", mb: 2 }}
+              sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }}
             />
             <Typography variant="h6" color="text.secondary" gutterBottom>
               {getDisplayFilename()}

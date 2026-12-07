@@ -44,6 +44,7 @@ import {
   useDeleteApproverMutation,
 } from "../../features/api/approvalsetting/approverApi";
 
+import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
@@ -91,16 +92,16 @@ const CustomSearchBar = ({
           paddingLeft: "8px",
           paddingRight: "12px",
           height: "36px",
-          backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "white",
+          backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
           transition: "all 0.2s ease-in-out",
           "&:hover": {
             backgroundColor: showArchived
               ? "rgba(211, 47, 47, 0.08)"
-              : "#f5f5f5",
-            borderColor: showArchived ? "#d32f2f" : "rgb(33, 61, 112)",
+              : "var(--bg-subtle)",
+            borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
           },
           "& .MuiFormControlLabel-label": {
-            fontSize: "12px",
+            fontSize: "0.75rem",
             fontWeight: 600,
             color: labelColor,
             letterSpacing: "0.5px",
@@ -112,15 +113,14 @@ const CustomSearchBar = ({
         placeholder="Search Approvers..."
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
         size="small"
         InputProps={{
           startAdornment: (
             <SearchIcon
               sx={{
-                color: isLoading ? "#ccc" : "#666",
+                color: isLoading ? "#ccc" : "var(--text-muted)",
                 marginRight: 1,
-                fontSize: "20px",
+                fontSize: "1.25rem",
               }}
             />
           ),
@@ -130,30 +130,30 @@ const CustomSearchBar = ({
           sx: {
             height: "36px",
             width: "320px",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
             transition: "all 0.2s ease-in-out",
             "& .MuiOutlinedInput-root": {
               height: "36px",
               "& fieldset": {
-                borderColor: "#ccc",
+                borderColor: "var(--border-color)",
                 transition: "border-color 0.2s ease-in-out",
               },
               "&:hover fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "rgb(33, 61, 112)",
+                borderColor: "var(--accent-on-bg)",
                 borderWidth: "2px",
               },
               "&.Mui-disabled": {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "var(--bg-subtle)",
               },
             },
           },
         }}
         sx={{
           "& .MuiInputBase-input": {
-            fontSize: "14px",
+            fontSize: "0.875rem",
             "&::placeholder": {
               opacity: 0.7,
             },
@@ -439,7 +439,7 @@ const Approver = () => {
           color: isActive ? "#2e7d32" : "#ed6c02",
           border: `1px solid ${isActive ? "#4caf50" : "#ff9800"}`,
           fontWeight: 600,
-          fontSize: "11px",
+          fontSize: "0.6875rem",
           height: "24px",
           borderRadius: "12px",
           "& .MuiChip-label": {
@@ -486,7 +486,7 @@ const Approver = () => {
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          backgroundColor: "#fafafa",
+          backgroundColor: "var(--bg-subtle)",
         }}>
         <Box
           sx={{
@@ -496,8 +496,8 @@ const Approver = () => {
             flexShrink: 0,
             minHeight: "72px",
             padding: "16px 14px",
-            backgroundColor: "white",
-            borderBottom: "1px solid #e0e0e0",
+            backgroundColor: "var(--bg-paper)",
+            borderBottom: "1px solid var(--border-color)",
             boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
           }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.4 }}>
@@ -509,22 +509,22 @@ const Approver = () => {
                 startIcon={<AddIcon />}
                 disabled={isLoadingState}
                 sx={{
-                  backgroundColor: "rgb(33, 61, 112)",
+                  backgroundColor: "var(--palette-primary)",
                   height: "38px",
                   width: "200px",
                   textTransform: "none",
                   fontWeight: 600,
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                   borderRadius: "8px",
                   boxShadow: "0 2px 8px rgba(33, 61, 112, 0.2)",
                   transition: "all 0.2s ease-in-out",
                   "&:hover": {
-                    backgroundColor: "rgb(25, 45, 84)",
+                    backgroundColor: "var(--palette-primary-dark)",
                     boxShadow: "0 4px 12px rgba(33, 61, 112, 0.3)",
                     transform: "translateY(-1px)",
                   },
                   "&:disabled": {
-                    backgroundColor: "#ccc",
+                    backgroundColor: "var(--bg-subtle)",
                     boxShadow: "none",
                   },
                 }}>
@@ -548,21 +548,21 @@ const Approver = () => {
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "white",
+            backgroundColor: "var(--bg-paper)",
           }}>
           <TableContainer
             sx={{
               flex: 1,
               overflow: "auto",
-              backgroundColor: "#fafafa",
+              backgroundColor: "var(--bg-subtle)",
               "& .MuiTableCell-head": {
-                backgroundColor: "#f8f9fa",
+                backgroundColor: "var(--bg-subtle)",
                 fontWeight: 700,
-                fontSize: "18px",
-                color: "rgb(33, 61, 112)",
+                fontSize: "1.125rem",
+                color: "var(--accent-on-bg)",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",
-                borderBottom: "2px solid #e0e0e0",
+                borderBottom: "2px solid var(--border-color)",
                 position: "sticky",
                 top: 0,
                 zIndex: 10,
@@ -570,17 +570,17 @@ const Approver = () => {
                 padding: "8px 16px",
               },
               "& .MuiTableCell-body": {
-                fontSize: "16px",
-                color: "#333",
-                borderBottom: "1px solid #f0f0f0",
+                fontSize: "1rem",
+                color: "var(--text-primary)",
+                borderBottom: "1px solid var(--border-color)",
                 padding: "8px 16px",
                 height: "52px",
-                backgroundColor: "white",
+                backgroundColor: "var(--bg-paper)",
               },
               "& .MuiTableRow-root": {
                 transition: "background-color 0.2s ease-in-out",
                 "&:hover": {
-                  backgroundColor: "#f8f9fa",
+                  backgroundColor: "var(--bg-subtle)",
                   cursor: "pointer",
                   "& .MuiTableCell-root": {
                     backgroundColor: "transparent",
@@ -611,17 +611,7 @@ const Approver = () => {
               </TableHead>
               <TableBody>
                 {isLoadingState ? (
-                  <TableRow>
-                    <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
-                      <CircularProgress
-                        size={32}
-                        sx={{ color: "rgb(33, 61, 112)" }}
-                      />
-                      <Typography sx={{ mt: 1 }}>
-                        Loading approvers...
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
+                  <TableSkeletonRows columns={4} />
                 ) : error ? (
                   <TableRow>
                     <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
@@ -687,9 +677,9 @@ const Approver = () => {
                             onClick={(e) => handleMenuOpen(e, approver)}
                             size="small"
                             sx={{
-                              color: "rgb(33, 61, 112)",
+                              color: "var(--accent-on-bg)",
                               "&:hover": {
-                                backgroundColor: "rgba(33, 61, 112, 0.04)",
+                                backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                               },
                             }}>
                             <MoreVertIcon fontSize="small" />
@@ -747,8 +737,8 @@ const Approver = () => {
                       sx={{
                         py: 8,
                         borderBottom: "none",
-                        color: "#666",
-                        fontSize: "16px",
+                        color: "var(--text-muted)",
+                        fontSize: "1rem",
                       }}>
                       <Box
                         sx={{
@@ -784,23 +774,23 @@ const Approver = () => {
 
           <Box
             sx={{
-              borderTop: "1px solid #e0e0e0",
-              backgroundColor: "#f8f9fa",
+              borderTop: "1px solid var(--border-color)",
+              backgroundColor: "var(--bg-subtle)",
               flexShrink: 0,
               "& .MuiTablePagination-root": {
-                color: "#666",
+                color: "var(--text-muted)",
                 "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
                   {
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                     fontWeight: 500,
                   },
                 "& .MuiTablePagination-select": {
-                  fontSize: "14px",
+                  fontSize: "0.875rem",
                 },
                 "& .MuiIconButton-root": {
-                  color: "rgb(33, 61, 112)",
+                  color: "var(--accent-on-bg)",
                   "&:hover": {
-                    backgroundColor: "rgba(33, 61, 112, 0.04)",
+                    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                   },
                   "&.Mui-disabled": {
                     color: "#ccc",
@@ -840,7 +830,7 @@ const Approver = () => {
               justifyContent="center"
               alignItems="center"
               mb={1}>
-              <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
+              <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
             </Box>
             <Typography
               variant="h6"

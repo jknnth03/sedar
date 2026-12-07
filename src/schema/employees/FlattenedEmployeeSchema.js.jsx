@@ -253,6 +253,15 @@ const fieldSchemas = {
       }
       return value;
     }),
+  e_signature: yup
+    .mixed()
+    .nullable()
+    .test("required", "The e-signature is required.", function (value) {
+      const isRequired =
+        this.options.context?.mode === "create" ||
+        this.parent.e_signature_required;
+      return !isRequired || value instanceof File;
+    }),
   first_name: yup.string().required("First name is required."),
   middle_name: yup.string().nullable(),
   last_name: yup.string().required("Last Name is required."),
@@ -388,6 +397,24 @@ const fieldSchemas = {
     .transform(transformNumberValue)
     .required("Job Rate is required.")
     .min(0, "Job Rate must be greater than or equal to 0."),
+  salary_rate: yup
+    .number()
+    .transform(transformNumberValue)
+    .typeError("Salary Rate is required.")
+    .required("Salary Rate is required.")
+    .min(0, "Salary Rate must be greater than or equal to 0.")
+    .test(
+      "salary-rate-min-job-rate",
+      "Salary Rate must be greater than or equal to the Job Rate.",
+      function (value) {
+        const { job_rate } = this.parent || {};
+        if (value === undefined || value === null || isNaN(value)) return true;
+        if (job_rate === undefined || job_rate === null || isNaN(job_rate)) {
+          return true;
+        }
+        return value >= job_rate;
+      },
+    ),
   schedule_id: yup
     .object()
     .shape({ id: yup.string(), name: yup.string() })
@@ -415,11 +442,12 @@ const fieldSchemas = {
     .nullable()
     .transform(transformNumberValue)
     .min(0, "Allowance must be greater than or equal to 0."),
-  additional_rate: yup
+  da_allowance: yup
     .number()
     .nullable()
     .transform(transformNumberValue)
-    .min(0, "Additional Rate must be greater than or equal to 0."),
+    .min(0, "DA Allowance must be greater than or equal to 0."),
+  da_allowance_remarks: yup.string().nullable(),
   employment_types: yup
     .array()
     .of(employmentTypeSchema)
@@ -432,50 +460,10 @@ const fieldSchemas = {
   employment_start_date: yup.date().nullable().transform(transformDateValue),
   employment_end_date: yup.date().nullable().transform(transformDateValue),
   regularization_date: yup.date().nullable().transform(transformDateValue),
-  attainment_id: yup
-    .mixed()
-    .nullable()
-    .required("Educational Attainment is required.")
-    .test(
-      "is-valid-object",
-      "Educational Attainment is required.",
-      function (value) {
-        if (!value || typeof value !== "object" || !value.id) {
-          return false;
-        }
-        return true;
-      },
-    ),
-  program_id: yup
-    .mixed()
-    .nullable()
-    .required("Program is required.")
-    .test("is-valid-object", "Program is required.", function (value) {
-      if (!value || typeof value !== "object" || !value.id) {
-        return false;
-      }
-      return true;
-    }),
-  degree_id: yup
-    .mixed()
-    .nullable()
-    .required("Degree is required.")
-    .test("is-valid-object", "Degree is required.", function (value) {
-      if (!value || typeof value !== "object" || !value.id) {
-        return false;
-      }
-      return true;
-    }),
-  honor_title_id: yup
-    .mixed()
-    .nullable()
-    .required("Honor Title is required.")
-    .test("is-valid-object", "Honor Title is required.", function (value) {
-      if (!value || typeof value !== "object" || !value.id) {
-        return false;
-      }
-      return true;
-    }),
+  attainment_id: yup.mixed().nullable(),
+  program_id: yup.mixed().nullable(),
+  degree_id: yup.mixed().nullable(),
+  honor_title_id: yup.mixed().nullable(),
   academic_year_from: yup
     .string()
     .nullable()
@@ -498,7 +486,7 @@ const fieldSchemas = {
     .matches(/^\d{4}$/, "Academic Year must be a 4-digit year.")
     .test(
       "year-order",
-      "Academic Year To must be after Academic Year From",
+      "Academic Year To must not be earlier than Academic Year From",
       function (value) {
         const { academic_year_from } = this.parent || {};
         if (!value || !academic_year_from) return true;
@@ -515,9 +503,14 @@ const fieldSchemas = {
       return value;
     })
     .matches(
-      /^\d+(\.\d{1,2})?$/,
+      /^-?\d+(\.\d{1,2})?$/,
       "GPA must be a valid number with up to 2 decimal places.",
-    ),
+    )
+    .test("gpa-range", "GPA must be between 0 and 5.00.", (value) => {
+      if (value === null || value === undefined || value === "") return true;
+      const gpa = Number(value);
+      return !Number.isNaN(gpa) && gpa >= 0 && gpa <= 5;
+    }),
   institution: yup.string().nullable(),
   attainment_attachment: yup
     .mixed()
@@ -665,6 +658,7 @@ export const createFlattenedEmployeeSchema = () => {
 export const getStepValidationSchema = (stepIndex, mode) => {
   const stepFieldMap = {
     0: [
+      "e_signature",
       "submission_title",
       "first_name",
       "last_name",
@@ -697,8 +691,10 @@ export const getStepValidationSchema = (stepIndex, mode) => {
       "job_rate",
       "schedule_id",
       "job_level_id",
+      "salary_rate",
       "allowance",
-      "additional_rate",
+      "da_allowance",
+      "da_allowance_remarks",
     ],
     3: ["employment_types"],
     4: [
