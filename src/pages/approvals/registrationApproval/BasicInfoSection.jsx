@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { PreviewSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
+import { useState, useEffect, useCallback } from "react";
 import {
   Typography,
   Box,
@@ -6,7 +7,6 @@ import {
   DialogTitle,
   DialogContent,
   IconButton,
-  CircularProgress,
   Button,
 } from "@mui/material";
 import {
@@ -89,11 +89,6 @@ const BasicInfoSection = ({ submissionData }) => {
     );
   };
 
-  const getFileName = (fullFileName) => {
-    if (!fullFileName) return "";
-    const parts = fullFileName.split("/");
-    return parts[parts.length - 1];
-  };
 
   const getAttainmentFileId = (attainment) => {
     return attainment?.id;
@@ -115,7 +110,7 @@ const BasicInfoSection = ({ submissionData }) => {
         alert("Unable to open file: File ID not found");
       }
     },
-    []
+    [],
   );
 
   const handleFileViewerClose = () => {
@@ -248,7 +243,13 @@ const BasicInfoSection = ({ submissionData }) => {
   return (
     <>
       <SectionContainer title="GENERAL INFORMATION">
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: { xs: 2, md: 4 },
+            mb: 1.5,
+          }}>
           <InfoField
             label="EMPLOYEE CODE"
             value={getGeneralInfo().employee_code || "N/A"}
@@ -277,7 +278,13 @@ const BasicInfoSection = ({ submissionData }) => {
       </SectionContainer>
 
       <SectionContainer title="ADDRESS">
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: { xs: 2, md: 4 },
+            mb: 1.5,
+          }}>
           <InfoField
             label="REGION"
             value={getAddress().region?.name || "N/A"}
@@ -303,7 +310,13 @@ const BasicInfoSection = ({ submissionData }) => {
       </SectionContainer>
 
       <SectionContainer title="EMPLOYEE POSITION">
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: { xs: 2, md: 4 },
+            mb: 1.5,
+          }}>
           <InfoField
             label="POSITION"
             value={getPositionDetails().position?.name || "N/A"}
@@ -339,7 +352,8 @@ const BasicInfoSection = ({ submissionData }) => {
           <Box
             key={index}
             sx={{ mb: index < getEmploymentTypes().length - 1 ? 2 : 0 }}>
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
+            <Box
+              sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
               <InfoField
                 label="TYPE"
                 value={empType.employment_type_label || "N/A"}
@@ -347,7 +361,7 @@ const BasicInfoSection = ({ submissionData }) => {
               <InfoField
                 label="START DATE"
                 value={formatDate(
-                  empType.employment_start_date || empType.regularization_date
+                  empType.employment_start_date || empType.regularization_date,
                 )}
               />
               <InfoField
@@ -364,7 +378,13 @@ const BasicInfoSection = ({ submissionData }) => {
           <Box
             key={index}
             sx={{ mb: index < getAttainments().length - 1 ? 2 : 0 }}>
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: { xs: 2, md: 4 },
+                mb: 1.5,
+              }}>
               <InfoField
                 label="ATTAINMENT"
                 value={attainment.attainment?.name || "N/A"}
@@ -378,7 +398,13 @@ const BasicInfoSection = ({ submissionData }) => {
                 value={attainment.degree?.name || "N/A"}
               />
             </Box>
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 2 }}>
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: { xs: 2, md: 4 },
+                mb: 2,
+              }}>
               <InfoField
                 label="ACADEMIC YEAR"
                 value={
@@ -411,7 +437,9 @@ const BasicInfoSection = ({ submissionData }) => {
               <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <AttachFileIcon
                   sx={{
-                    color: hasAttainmentFile(attainment) ? "var(--text-muted)" : "var(--text-muted)",
+                    color: hasAttainmentFile(attainment)
+                      ? "var(--text-muted)"
+                      : "var(--text-muted)",
                     fontSize: "1.5rem",
                   }}
                 />
@@ -420,7 +448,9 @@ const BasicInfoSection = ({ submissionData }) => {
                     sx={{
                       fontSize: "0.875rem",
                       fontWeight: 500,
-                      color: hasAttainmentFile(attainment) ? "var(--text-primary)" : "var(--text-muted)",
+                      color: hasAttainmentFile(attainment)
+                        ? "var(--text-primary)"
+                        : "var(--text-muted)",
                       mb: 0.5,
                     }}>
                     {hasAttainmentFile(attainment)
@@ -446,14 +476,16 @@ const BasicInfoSection = ({ submissionData }) => {
                     handleFileViewerOpen(
                       getAttainmentFileId(attainment),
                       getDisplayFilename(attainment),
-                      "attainment"
+                      "attainment",
                     )
                   }
                   sx={{
                     backgroundColor: hasAttainmentFile(attainment)
                       ? "color-mix(in srgb, var(--palette-primary) 10%, transparent)"
                       : "var(--bg-subtle)",
-                    color: hasAttainmentFile(attainment) ? "#1976d2" : "var(--text-muted)",
+                    color: hasAttainmentFile(attainment)
+                      ? "#1976d2"
+                      : "var(--text-muted)",
                     "&:hover": {
                       backgroundColor: hasAttainmentFile(attainment)
                         ? "#bbdefb"
@@ -495,7 +527,13 @@ const BasicInfoSection = ({ submissionData }) => {
       </SectionContainer>
 
       <SectionContainer title="ACCOUNT">
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: { xs: 2, md: 4 },
+            mb: 1.5,
+          }}>
           <InfoField
             label="SSS NUMBER"
             value={getAccount().sss_number || "N/A"}
@@ -552,7 +590,9 @@ const BasicInfoSection = ({ submissionData }) => {
                   justifyContent: "space-between",
                 }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <AttachFileIcon sx={{ color: "var(--text-muted)", fontSize: "1.5rem" }} />
+                  <AttachFileIcon
+                    sx={{ color: "var(--text-muted)", fontSize: "1.5rem" }}
+                  />
                   <Box>
                     <Typography
                       sx={{
@@ -582,7 +622,8 @@ const BasicInfoSection = ({ submissionData }) => {
                       handleFileViewerOpen(file.id, file.file_name, "file")
                     }
                     sx={{
-                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+                      backgroundColor:
+                        "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
                       color: "#1976d2",
                       "&:hover": {
                         backgroundColor: "#bbdefb",
@@ -652,12 +693,7 @@ const BasicInfoSection = ({ submissionData }) => {
                 backgroundColor: "var(--bg-subtle)",
                 flexDirection: "column",
               }}>
-              <CircularProgress size={48} />
-              <Typography
-                variant="body1"
-                sx={{ mt: 2, color: "text.secondary" }}>
-                Loading attachment...
-              </Typography>
+              <PreviewSkeleton height={360} />
             </Box>
           ) : (
               fileType === "attainment" ? attachmentError : fileAttachmentError

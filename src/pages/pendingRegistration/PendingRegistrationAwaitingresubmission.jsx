@@ -1,12 +1,7 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
-  Paper,
-  Typography,
   TablePagination,
-  CircularProgress,
   Box,
-  TextField,
-  Button,
   useTheme,
 } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
@@ -185,10 +180,6 @@ const PendingRegistrationAwaitingresubmission = ({
     return editableStatuses.includes(currentStatus?.toLowerCase());
   }, []);
 
-  const handleSearchChange = useCallback((newSearchQuery) => {
-    setLocalSearchQuery(newSearchQuery);
-    setPage(1);
-  }, []);
 
   const handleEditEmployee = useCallback(
     (employee) => {

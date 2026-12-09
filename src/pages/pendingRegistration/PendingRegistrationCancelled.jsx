@@ -1,11 +1,9 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
-  Paper,
   Typography,
   TablePagination,
   CircularProgress,
   Box,
-  TextField,
   Button,
   Dialog,
   DialogTitle,
@@ -13,22 +11,19 @@ import {
   DialogActions,
   useTheme,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import { useDispatch } from "react-redux";
 import "../../pages/GeneralStyle.scss";
-import pendingApi, {
+import {
   useGetPendingEmployeesQuery,
   useUpdateFormSubmissionMutation,
 } from "../../features/api/employee/pendingApi";
-import mainApi, {
+import {
   useLazyGetSingleEmployeeQuery,
 } from "../../features/api/employee/mainApi";
 import PendingRegistrationTable from "./PendingRegistrationTable";
 import { styles } from "../forms/manpowerform/FormSubmissionStyles";
-import { format } from "date-fns";
-import moduleApi from "../../features/api/usermanagement/dashboardApi";
 
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -191,10 +186,6 @@ const PendingRegistrationCancelled = ({
     return editableStatuses.includes(currentStatus?.toLowerCase());
   }, []);
 
-  const handleSearchChange = useCallback((newSearchQuery) => {
-    setLocalSearchQuery(newSearchQuery);
-    setPage(1);
-  }, []);
 
   const handleEditEmployee = useCallback(
     (employee) => {
@@ -403,7 +394,7 @@ const PendingRegistrationCancelled = ({
       }
 
       refetch();
-    } catch (error) {
+    } catch  {
       let errorMessage = "Action failed. Please try again.";
 
       enqueueSnackbar(errorMessage, {

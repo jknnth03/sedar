@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -9,8 +9,8 @@ import {
 } from "../../../../features/api/forms/evaluationFormApi";
 import EvaluationFormTable from "./EvaluationFormTable";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
-import EvaluationFormModal from "../../../../components/modal/form/EvaluationForm/EvaluationFormModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import EvaluationFormModal from "./EvaluationFormModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const EvaluationFormCancelled = ({ searchQuery, dateFilters }) => {
   const { enqueueSnackbar } = useSnackbar();
@@ -52,7 +52,6 @@ const EvaluationFormCancelled = ({ searchQuery, dateFilters }) => {
     data: submissionsData,
     isLoading: queryLoading,
     isFetching,
-    refetch,
     error,
   } = useGetProbationaryEvaluationsQuery(apiQueryParams, {
     refetchOnMountOrArgChange: true,
@@ -62,7 +61,6 @@ const EvaluationFormCancelled = ({ searchQuery, dateFilters }) => {
   const {
     data: submissionDetails,
     isLoading: detailsLoading,
-    refetch: refetchDetails,
   } = useGetSingleProbationaryEvaluationQuery(selectedSubmissionId, {
     skip: !selectedSubmissionId,
     refetchOnMountOrArgChange: true,

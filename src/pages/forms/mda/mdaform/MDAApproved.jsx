@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../../pages/GeneralStyle.scss";
@@ -10,8 +10,8 @@ import {
 } from "../../../../features/api/forms/mdaApi";
 import MDAForApprovalTable from "./MDAForApprovalTable";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
-import MDAFormModal from "../../../../components/modal/form/MDAForm/MDAFormModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import MDAFormModal from "./MDAFormModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const MDAApproved = ({ searchQuery, dateFilters }) => {
   const theme = useTheme();
@@ -120,10 +120,8 @@ const MDAApproved = ({ searchQuery, dateFilters }) => {
   const handleSave = useCallback(
     async (formData, mode) => {
       try {
-        console.log("Saving MDA submission:", formData, mode);
-
         if (mode === "edit" && selectedSubmissionId) {
-          const response = await updateMdaSubmission({
+          await updateMdaSubmission({
             id: selectedSubmissionId,
             data: formData,
           }).unwrap();

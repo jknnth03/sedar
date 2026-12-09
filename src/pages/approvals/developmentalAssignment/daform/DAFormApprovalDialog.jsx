@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { PreviewSkeleton } from "../../../../reusable-components/skeletons/LoadingSkeletons";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -12,7 +13,6 @@ import {
   CircularProgress,
   Skeleton,
   Chip,
-  Divider,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
@@ -339,7 +339,9 @@ const DAFormApprovalDialog = ({
                       : "2px dashed var(--border-color)",
                     borderRadius: 2,
                     p: 2,
-                    backgroundColor: attachmentUrl ? "var(--bg-paper)" : "var(--bg-subtle)",
+                    backgroundColor: attachmentUrl
+                      ? "var(--bg-paper)"
+                      : "var(--bg-subtle)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -367,7 +369,10 @@ const DAFormApprovalDialog = ({
                           </Typography>
                           <Typography
                             variant="caption"
-                            sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
+                            sx={{
+                              color: "var(--text-muted)",
+                              fontSize: "0.6875rem",
+                            }}>
                             Click VIEW to preview the file
                           </Typography>
                         </>
@@ -393,7 +398,10 @@ const DAFormApprovalDialog = ({
                         borderRadius: 1,
                         px: 1.5,
                         gap: 0.5,
-                        "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)" },
+                        "&:hover": {
+                          backgroundColor:
+                            "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+                        },
                       }}>
                       <VisibilityIcon fontSize="small" />
                       <Typography variant="caption" sx={{ fontWeight: 600 }}>
@@ -740,10 +748,7 @@ const DAFormApprovalDialog = ({
               height="100%"
               flexDirection="column"
               gap={2}>
-              <CircularProgress size={48} />
-              <Typography variant="body1" color="text.secondary">
-                Loading attachment...
-              </Typography>
+              <PreviewSkeleton height={360} />
             </Box>
           ) : attachmentFetchError ? (
             <Box
@@ -776,7 +781,9 @@ const DAFormApprovalDialog = ({
               height="100%"
               flexDirection="column"
               gap={1}>
-              <AttachFileIcon sx={{ fontSize: "4rem", color: "text.secondary" }} />
+              <AttachFileIcon
+                sx={{ fontSize: "4rem", color: "text.secondary" }}
+              />
               <Typography variant="h6" color="text.secondary">
                 {attachmentFilename}
               </Typography>

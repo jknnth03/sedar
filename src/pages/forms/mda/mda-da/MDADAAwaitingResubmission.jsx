@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box, useTheme } from "@mui/material";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../../pages/GeneralStyle.scss";
@@ -11,7 +11,7 @@ import {
 } from "../../../../features/api/forms/mdaDaApi";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import MDADATable from "./MDADATable";
-import MDADAModal from "../../../../components/modal/form/MDADAForm/MDADAModal";
+import MDADAModal from "./MDADAModal";
 
 const MDADAAwaitingResubmission = ({ searchQuery, dateFilters, onCancel }) => {
   const theme = useTheme();

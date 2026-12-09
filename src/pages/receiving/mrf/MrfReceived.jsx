@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -9,7 +9,7 @@ import {
 } from "../../../features/api/receiving/receivingApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import MrfReceivingTable from "./MrfReceivingTable";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import ReceivingDialog from "./ReceivingDialog";
 
 const MrfReceived = ({
@@ -49,7 +49,6 @@ const MrfReceived = ({
     data: submissionsData,
     isLoading: queryLoading,
     isFetching,
-    refetch,
     error,
   } = useGetReceiverHistoryQuery(apiQueryParams, {
     refetchOnMountOrArgChange: true,

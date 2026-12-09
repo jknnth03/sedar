@@ -3,7 +3,7 @@ import FormatSizeIcon from "@mui/icons-material/FormatSize";
 import HomeIcon from "@mui/icons-material/Home";
 import SettingsIcon from "@mui/icons-material/Settings";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import AppModal from "../app-modal/AppModal";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import {
   TEXT_SIZES,
   ICON_SIZES,

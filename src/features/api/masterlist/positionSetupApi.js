@@ -4,7 +4,7 @@ const downloadFileHandler = async (response) => {
   if (!response.ok) {
     try {
       return await response.json();
-    } catch (error) {
+    } catch  {
       return null;
     }
   }

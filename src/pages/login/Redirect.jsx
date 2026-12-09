@@ -24,7 +24,7 @@ const Redirect = () => {
             roleId: data.user.role.id,
             roleName: data.user.role.name,
             accessPermissions: data.user.role.access_permissions || [],
-          })
+          }),
         );
       }
 
@@ -32,7 +32,7 @@ const Redirect = () => {
         setCredentials({
           user: data.user,
           token: data.token,
-        })
+        }),
       );
 
       //   setShouldFetchDashboard(true);
@@ -47,7 +47,7 @@ const Redirect = () => {
       });
       navigate("/");
     } catch (e) {
-      console.log("error", e);
+      console.error("error", e);
       window.location.href = `https://one.rdfmis.com/`;
     }
   }, [rawData]);

@@ -286,7 +286,7 @@ const dataChangeApi = sedarApi
             dispatch(
               dashboardApi.util.invalidateTags(["Dashboard", "Notifications"])
             );
-          } catch (err) {}
+          } catch  {}
         },
       }),
 
@@ -318,7 +318,7 @@ const dataChangeApi = sedarApi
             dispatch(
               dashboardApi.util.invalidateTags(["Dashboard", "Notifications"])
             );
-          } catch (err) {}
+          } catch  {}
         },
       }),
 
@@ -334,7 +334,7 @@ const dataChangeApi = sedarApi
             dispatch(
               dashboardApi.util.invalidateTags(["Dashboard", "Notifications"])
             );
-          } catch (err) {}
+          } catch  {}
         },
       }),
     }),

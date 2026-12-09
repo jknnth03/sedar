@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -10,7 +10,7 @@ import {
 import { useShowDashboardQuery } from "../../../features/api/usermanagement/dashboardApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import PdpTwoTable from "./PdpTwoTable";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 
 const PdpTwoForAssessment = ({

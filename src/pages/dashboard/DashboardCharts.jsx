@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import dayjs from "dayjs";
 import { EmptyText } from "./DashboardCard";
-import { BLUE, MUTED, NAVY, ORANGE } from "./dashboardStyles";
+import { BLUE, MUTED, ORANGE } from "./dashboardStyles";
 
 const Swatch = ({ color }) => (
   <Box

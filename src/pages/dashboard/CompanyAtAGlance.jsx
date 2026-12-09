@@ -10,7 +10,6 @@ import {
   BORDER,
   CARD_GRID,
   MUTED,
-  NAVY,
   ORANGE,
   OTHERS_COLOR,
   OVERDUE,

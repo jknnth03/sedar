@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -10,8 +10,8 @@ import {
 } from "../../../../features/api/forms/evaluationRecommendationApi";
 import EvaluationRecommendationTable from "./EvaluationRecommendationTable";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
-import EvaluationRecommendationModal from "../../../../components/modal/form/EvaluationRecommendation/EvaluationRecommendationModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import EvaluationRecommendationModal from "./EvaluationRecommendationModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const EvaluationRecommendationRejected = ({ searchQuery, dateFilters }) => {
   const theme = useTheme();
@@ -102,17 +102,11 @@ const EvaluationRecommendationRejected = ({ searchQuery, dateFilters }) => {
     methods.reset();
   }, [methods]);
 
-  const handleRefreshDetails = useCallback(() => {
-    if (selectedSubmissionId) {
-      triggerGetSubmission(selectedSubmissionId);
-    }
-  }, [selectedSubmissionId, triggerGetSubmission]);
-
   const handleSubmitForRecommendation = useCallback(
     async (formattedData, entryId) => {
       setModalLoading(true);
       try {
-        const response = await submitEvaluationRecommendation({
+        await submitEvaluationRecommendation({
           id: entryId,
           body: formattedData,
         }).unwrap();
@@ -148,7 +142,7 @@ const EvaluationRecommendationRejected = ({ searchQuery, dateFilters }) => {
     async (formattedData, mode, entryId) => {
       setModalLoading(true);
       try {
-        const response = await submitEvaluationRecommendation({
+        await submitEvaluationRecommendation({
           id: entryId,
           body: formattedData,
         }).unwrap();

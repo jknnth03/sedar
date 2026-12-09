@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -8,7 +8,7 @@ import {
   useGetSingleMrfQuery,
 } from "../../../features/api/receiving/receivingApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import MrfReceivingTable from "./MrfReceivingTable";
 import ReceivingDialog from "./ReceivingDialog";
 

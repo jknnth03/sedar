@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -10,8 +10,8 @@ import {
 import { useUpdateMdaEvaluationMutation } from "../../../../features/api/forms/mdaEvaluationRecommendationApi";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import MDAEvaluationRecommendationTable from "./MDAEvaluationRecommendationTable";
-import MDAEvaluationRecommendationModal from "../../../../components/modal/form/MDAEvaluationRecommendationModal/MDAEvaluationRecommendationModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import MDAEvaluationRecommendationModal from "./MDAEvaluationRecommendationModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const MDAEvaluationApproved = ({ searchQuery, dateFilters, onCancel }) => {
   const { enqueueSnackbar } = useSnackbar();

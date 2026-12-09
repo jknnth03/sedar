@@ -1,17 +1,11 @@
+import SearchBar from "../../../../reusable-components/table-search/TableSearch";
 import AddIcon from "@mui/icons-material/Add";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import SearchIcon from "@mui/icons-material/Search";
 import {
   Badge,
   Box,
   Button,
-  Checkbox,
-  CircularProgress,
   Fade,
-  FormControlLabel,
   IconButton,
-  TextField,
-  Tooltip,
   Typography,
   useMediaQuery,
 } from "@mui/material";
@@ -26,14 +20,14 @@ import { format } from "date-fns";
 import useDebounce from "../../../../hooks/useDebounce";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 
-import DAFormModal from "../../../../components/modal/form/DAForm/DAFormModal";
+import DAFormModal from "./DaFormModal";
 import { useCancelFormSubmissionMutation } from "../../../../features/api/approvalsetting/formSubmissionApi";
 import {
   useCreateDaMutation,
   useUpdateDaMutation,
 } from "../../../../features/api/forms/daformApi";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
-import DateFilterDialog from "../../../zzzreusable/DateFilterDialog";
+import DateFilterDialog from "../../../../reusable-components/date-filter/DateFilterDialog";
 import {
   StyledTab,
   StyledTabs,
@@ -67,194 +61,11 @@ const TabPanel = ({ children, value, index, ...other }) => {
   );
 };
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  dateFilters,
-  onFilterClick,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-  const hasActiveFilters = dateFilters.startDate || dateFilters.endDate;
-
-  const getFilterLabel = () => {
-    if (dateFilters.startDate && dateFilters.endDate) {
-      return `${format(dateFilters.startDate, "MMM dd")} - ${format(
-        dateFilters.endDate,
-        "MMM dd",
-      )}`;
-    }
-    if (dateFilters.startDate) {
-      return `From ${format(dateFilters.startDate, "MMM dd, yyyy")}`;
-    }
-    if (dateFilters.endDate) {
-      return `Until ${format(dateFilters.endDate, "MMM dd, yyyy")}`;
-    }
-    return "FILTER";
-  };
-
-  const iconColor = hasActiveFilters
-    ? "rgba(0, 133, 49, 1)"
-    : "rgb(33, 61, 112)";
-
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
-  };
-
-  return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-      <ExportButton isLoading={isLoading} />
-
-      {isVerySmall ? (
-        <IconButton
-          onClick={onFilterClick}
-          disabled={isLoading}
-          size="small"
-          sx={{
-            width: "36px",
-            height: "36px",
-            border: `1px solid ${
-              hasActiveFilters ? "rgba(0, 133, 49, 1)" : "#ccc"
-            }`,
-            borderRadius: "8px",
-            backgroundColor: hasActiveFilters
-              ? "rgba(0, 133, 49, 0.04)"
-              : "var(--bg-paper)",
-            color: iconColor,
-            position: "relative",
-            transition: "all 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: hasActiveFilters
-                ? "rgba(0, 133, 49, 0.08)"
-                : "var(--bg-subtle)",
-              borderColor: hasActiveFilters
-                ? "rgba(0, 133, 49, 1)"
-                : "var(--accent-on-bg)",
-            },
-          }}>
-          <CalendarTodayIcon sx={{ fontSize: "1.125rem" }} />
-          {hasActiveFilters && (
-            <Box
-              sx={{
-                position: "absolute",
-                top: "-6px",
-                right: "-6px",
-                backgroundColor: "rgba(0, 133, 49, 1)",
-                color: "white",
-                borderRadius: "50%",
-                width: "16px",
-                height: "16px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "0.625rem",
-                fontWeight: 600,
-              }}>
-              1
-            </Box>
-          )}
-        </IconButton>
-      ) : (
-        <Tooltip title="Click here to filter by date range" arrow>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={hasActiveFilters}
-                onChange={onFilterClick}
-                disabled={isLoading}
-                icon={<CalendarTodayIcon sx={{ color: iconColor }} />}
-                checkedIcon={<CalendarTodayIcon sx={{ color: iconColor }} />}
-                size="small"
-              />
-            }
-            label={
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                <span>{getFilterLabel()}</span>
-              </Box>
-            }
-            sx={{
-              margin: 0,
-              border: `1px solid ${hasActiveFilters ? "#4caf50" : "#ccc"}`,
-              borderRadius: "8px",
-              paddingLeft: "8px",
-              paddingRight: "12px",
-              height: "36px",
-              backgroundColor: hasActiveFilters
-                ? "rgba(76, 175, 80, 0.04)"
-                : "var(--bg-paper)",
-              transition: "all 0.2s ease-in-out",
-              "&:hover": {
-                backgroundColor: hasActiveFilters
-                  ? "rgba(76, 175, 80, 0.08)"
-                  : "var(--bg-subtle)",
-                borderColor: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
-              },
-              "& .MuiFormControlLabel-label": {
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                color: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
-                letterSpacing: "0.5px",
-              },
-            }}
-          />
-        </Tooltip>
-      )}
-
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search DA Form..."}
-        value={searchQuery}
-        onChange={handleSearchChange}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon
-              sx={{
-                color: isLoading ? "#ccc" : "var(--text-muted)",
-                marginRight: 1,
-                fontSize: "1.25rem",
-              }}
-            />
-          ),
-          endAdornment: isLoading && (
-            <CircularProgress size={16} sx={{ marginLeft: 1 }} />
-          ),
-          sx: {
-            height: "36px",
-            width: "320px",
-            backgroundColor: "var(--bg-paper)",
-            transition: "all 0.2s ease-in-out",
-            "& .MuiOutlinedInput-root": {
-              height: "36px",
-              "& fieldset": {
-                borderColor: "var(--border-color)",
-                transition: "border-color 0.2s ease-in-out",
-              },
-              "&:hover fieldset": {
-                borderColor: "var(--accent-on-bg)",
-              },
-              "&.Mui-focused fieldset": {
-                borderColor: "var(--accent-on-bg)",
-                borderWidth: "2px",
-              },
-              "&.Mui-disabled": {
-                backgroundColor: "var(--bg-subtle)",
-              },
-            },
-          },
-        }}
-        sx={{
-          "& .MuiInputBase-input": {
-            fontSize: "0.875rem",
-            "&::placeholder": {
-              opacity: 0.7,
-            },
-          },
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search DA Form...">
+    <ExportButton isLoading={props.isLoading} />
+  </SearchBar>
+);
 
 const DAForm = () => {
   const theme = useTheme();

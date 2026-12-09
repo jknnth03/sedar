@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -12,10 +12,10 @@ import {
 } from "../../../features/api/forms/mrfApi";
 import { useShowDashboardQuery } from "../../../features/api/usermanagement/dashboardApi";
 import MrfTable from "./MrfTable";
-import FormSubmissionModal from "../../../components/modal/form/ManpowerForm/FormSubmissionModal";
-import { getMrfErrorMessage } from "../../../components/modal/form/ManpowerForm/formSubmissionUtils";
+import FormSubmissionModal from "./FormSubmissionModal";
+import { getMrfErrorMessage } from "./formSubmissionUtils";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const MrfRejected = ({
   searchQuery,

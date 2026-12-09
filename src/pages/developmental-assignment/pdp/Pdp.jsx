@@ -1,21 +1,9 @@
-import React, { useState, useCallback, useMemo } from "react";
-import {
-  Box,
-  Badge,
-  Typography,
-  TextField,
-  Checkbox,
-  FormControlLabel,
-  Tooltip,
-  CircularProgress,
-  IconButton,
-  useMediaQuery,
-} from "@mui/material";
+import SearchBar from "../../../reusable-components/table-search/TableSearch";
+import { useState, useCallback, useMemo } from "react";
+import { Box, Badge, Typography, useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import SearchIcon from "@mui/icons-material/Search";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import {
@@ -36,9 +24,9 @@ import PdpReturned from "./PdpReturned";
 import PdpApproved from "./PdpApproved";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import useDebounce from "../../../hooks/useDebounce";
-import PdpModal from "../../../components/modal/da-task/PdpModal";
+import PdpModal from "./PdpModal";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
-import DateFilterDialog from "../../zzzreusable/DateFilterDialog";
+import DateFilterDialog from "../../../reusable-components/date-filter/DateFilterDialog";
 
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
@@ -60,189 +48,9 @@ const TabPanel = ({ children, value, index, ...other }) => {
   );
 };
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  dateFilters,
-  onFilterClick,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-  const hasActiveFilters = dateFilters.start_date || dateFilters.end_date;
-
-  const getFilterLabel = () => {
-    if (dateFilters.start_date && dateFilters.end_date) {
-      return `${dateFilters.start_date} - ${dateFilters.end_date}`;
-    }
-    if (dateFilters.start_date) {
-      return `From ${dateFilters.start_date}`;
-    }
-    if (dateFilters.end_date) {
-      return `Until ${dateFilters.end_date}`;
-    }
-    return "FILTER";
-  };
-
-  const iconColor = hasActiveFilters
-    ? "rgba(0, 133, 49, 1)"
-    : "rgb(33, 61, 112)";
-
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
-  };
-
-  return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-      {isVerySmall ? (
-        <IconButton
-          onClick={onFilterClick}
-          disabled={isLoading}
-          size="small"
-          sx={{
-            width: "36px",
-            height: "36px",
-            border: `1px solid ${
-              hasActiveFilters ? "rgba(0, 133, 49, 1)" : "#ccc"
-            }`,
-            borderRadius: "8px",
-            backgroundColor: hasActiveFilters
-              ? "rgba(0, 133, 49, 0.04)"
-              : "var(--bg-paper)",
-            color: iconColor,
-            position: "relative",
-            transition: "all 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: hasActiveFilters
-                ? "rgba(0, 133, 49, 0.08)"
-                : "var(--bg-subtle)",
-              borderColor: hasActiveFilters
-                ? "rgba(0, 133, 49, 1)"
-                : "var(--accent-on-bg)",
-            },
-          }}>
-          <CalendarTodayIcon sx={{ fontSize: "1.125rem" }} />
-          {hasActiveFilters && (
-            <Box
-              sx={{
-                position: "absolute",
-                top: "-6px",
-                right: "-6px",
-                backgroundColor: "rgba(0, 133, 49, 1)",
-                color: "white",
-                borderRadius: "50%",
-                width: "16px",
-                height: "16px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "0.625rem",
-                fontWeight: 600,
-              }}>
-              1
-            </Box>
-          )}
-        </IconButton>
-      ) : (
-        <Tooltip title="Click here to filter by date range" arrow>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={hasActiveFilters}
-                onChange={onFilterClick}
-                disabled={isLoading}
-                icon={<CalendarTodayIcon sx={{ color: iconColor }} />}
-                checkedIcon={<CalendarTodayIcon sx={{ color: iconColor }} />}
-                size="small"
-              />
-            }
-            label={
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                <span>{getFilterLabel()}</span>
-              </Box>
-            }
-            sx={{
-              margin: 0,
-              border: `1px solid ${hasActiveFilters ? "#4caf50" : "#ccc"}`,
-              borderRadius: "8px",
-              paddingLeft: "8px",
-              paddingRight: "12px",
-              height: "36px",
-              backgroundColor: hasActiveFilters
-                ? "rgba(76, 175, 80, 0.04)"
-                : "var(--bg-paper)",
-              transition: "all 0.2s ease-in-out",
-              "&:hover": {
-                backgroundColor: hasActiveFilters
-                  ? "rgba(76, 175, 80, 0.08)"
-                  : "var(--bg-subtle)",
-                borderColor: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
-              },
-              "& .MuiFormControlLabel-label": {
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                color: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
-                letterSpacing: "0.5px",
-              },
-            }}
-          />
-        </Tooltip>
-      )}
-
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search PDP..."}
-        value={searchQuery}
-        onChange={handleSearchChange}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon
-              sx={{
-                color: isLoading ? "#ccc" : "var(--text-muted)",
-                marginRight: 1,
-                fontSize: "1.25rem",
-              }}
-            />
-          ),
-          endAdornment: isLoading && (
-            <CircularProgress size={16} sx={{ marginLeft: 1 }} />
-          ),
-          sx: {
-            height: "36px",
-            width: "320px",
-            backgroundColor: "var(--bg-paper)",
-            transition: "all 0.2s ease-in-out",
-            "& .MuiOutlinedInput-root": {
-              height: "36px",
-              "& fieldset": {
-                borderColor: "var(--border-color)",
-                transition: "border-color 0.2s ease-in-out",
-              },
-              "&:hover fieldset": {
-                borderColor: "var(--accent-on-bg)",
-              },
-              "&.Mui-focused fieldset": {
-                borderColor: "var(--accent-on-bg)",
-                borderWidth: "2px",
-              },
-              "&.Mui-disabled": {
-                backgroundColor: "var(--bg-subtle)",
-              },
-            },
-          },
-        }}
-        sx={{
-          "& .MuiInputBase-input": {
-            fontSize: "0.875rem",
-            "&::placeholder": {
-              opacity: 0.7,
-            },
-          },
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search PDP..." />
+);
 
 const Pdp = () => {
   const theme = useTheme();
@@ -321,7 +129,8 @@ const Pdp = () => {
       dashboardData?.result?.da_tasks?.pdp?.for_assessment_overdue || 0,
     forSubmission:
       dashboardData?.result?.da_tasks?.pdp?.for_submission_overdue || 0,
-    forApproval: dashboardData?.result?.da_tasks?.pdp?.for_approval_overdue || 0,
+    forApproval:
+      dashboardData?.result?.da_tasks?.pdp?.for_approval_overdue || 0,
     returned: dashboardData?.result?.da_tasks?.pdp?.returned_overdue || 0,
     approved: 0,
   };
@@ -389,15 +198,6 @@ const Pdp = () => {
     return false;
   }, []);
 
-  const handleConfirmationRequest = useCallback(
-    (action, itemName, formData) => {
-      setConfirmAction(action);
-      setConfirmItemName(itemName);
-      setPendingFormData(formData);
-      setConfirmOpen(true);
-    },
-    [],
-  );
 
   const handleActionConfirm = async () => {
     if (!confirmAction || !pendingFormData) return;
@@ -494,7 +294,7 @@ const Pdp = () => {
       try {
         handleRefreshDetails();
         return true;
-      } catch (error) {
+      } catch  {
         return false;
       }
     },
@@ -506,7 +306,7 @@ const Pdp = () => {
       try {
         handleRefreshDetails();
         return true;
-      } catch (error) {
+      } catch  {
         return false;
       }
     },

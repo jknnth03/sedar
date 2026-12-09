@@ -1,15 +1,15 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
-import DataChangeMonitoringModal from "../../../components/modal/monitoring/DataChangeMonitoringModal";
+import DataChangeMonitoringModal from "./DataChangeMonitoringModal";
 import DataChangeMonitoringTable from "./DataChangeMonitoringTable";
 import {
   useGetDataChangeMonitoringQuery,
   useGetDataChangeMonitoringByIdQuery,
 } from "../../../features/api/monitoring/dataChangeMonitoringApi";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const DataChangeMonitoringForMDAProcessing = ({
   searchQuery,
@@ -59,7 +59,6 @@ const DataChangeMonitoringForMDAProcessing = ({
     data: submissionsData,
     isLoading: queryLoading,
     isFetching,
-    refetch,
     error,
   } = useGetDataChangeMonitoringQuery(queryParams, {
     refetchOnMountOrArgChange: true,

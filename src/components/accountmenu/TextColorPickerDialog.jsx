@@ -4,7 +4,7 @@ import AddIcon from "@mui/icons-material/Add";
 import CheckIcon from "@mui/icons-material/Check";
 import TextFormatIcon from "@mui/icons-material/TextFormat";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
-import AppModal from "../app-modal/AppModal";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import ColorPicker from "./ColorPicker";
 import "./TextColorPickerDialog.scss";
 

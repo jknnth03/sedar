@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, TablePagination, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { TablePagination, Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
@@ -9,7 +9,7 @@ import {
 } from "../../../features/api/receiving/daFormReceivingApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import DaFormReceivingTable from "./DaFormReceivingTable";
-import DaFormReceivingModal from "../../../components/modal/receiving/DaFormReceivingModal";
+import DaFormReceivingModal from "./DaFormReceivingModal";
 
 const DaFormReceivingForAssessment = ({
   searchQuery,

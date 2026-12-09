@@ -1,3 +1,4 @@
+import ConfirmDialog from "../../../../reusable-components/confirm-dialog/ConfirmDialog";
 import React from "react";
 import {
   Table,
@@ -15,21 +16,15 @@ import {
   Tooltip,
   Skeleton,
   useTheme,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  CircularProgress,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import RestoreIcon from "@mui/icons-material/Restore";
 import EditIcon from "@mui/icons-material/Edit";
 import CancelIcon from "@mui/icons-material/Cancel";
 import dayjs from "dayjs";
-import NoDataFound from "../../../NoDataFound";
+import NoDataFound from "../../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../manpowerform/formSubmissionStyles";
-import ActivityHistoryDialog from "../../../zzzreusable/ActivityHistoryDialog";
+import ActivityHistoryDialog from "../../../../reusable-components/activity-history/ActivityHistoryDialog";
 
 const EvaluationForMDAProcessingTable = ({
   submissionsList,
@@ -208,17 +203,11 @@ const EvaluationForMDAProcessingTable = ({
         setIsCancelling(false);
         handleCancelDialogClose();
       }
-    } catch (error) {
+    } catch  {
       setIsCancelling(false);
     }
   };
 
-  const handleCreateMDAClick = (e, submission) => {
-    e.stopPropagation();
-    if (onCreateMDA) {
-      onCreateMDA(submission);
-    }
-  };
 
   const canEditSubmission = (submission) => {
     return submission?.actions?.can_edit === true;
@@ -526,131 +515,23 @@ const EvaluationForMDAProcessingTable = ({
         type="evaluation"
         title="Activity Logs"
       />
-      <Dialog
+      <ConfirmDialog
         open={cancelDialogOpen}
         onClose={handleCancelDialogClose}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: 3,
-            padding: 2,
-            boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-            textAlign: "center",
-          },
-        }}>
-        <DialogTitle sx={{ padding: 0, marginBottom: 2 }}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              marginBottom: 2,
-            }}>
-            <Box
-              sx={{
-                width: 60,
-                height: 60,
-                borderRadius: "50%",
-                backgroundColor: "#ff4400",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}>
-              <Typography
-                sx={{
-                  color: "white",
-                  fontSize: "1.875rem",
-                  fontWeight: "normal",
-                }}>
-                ?
-              </Typography>
-            </Box>
-          </Box>
-          <Typography
-            variant="h5"
-            sx={{
-              fontWeight: 600,
-              color: "var(--accent-on-bg)",
-              marginBottom: 0,
-            }}>
-            Confirmation
-          </Typography>
-        </DialogTitle>
-        <DialogContent sx={{ padding: 0, textAlign: "center" }}>
-          <Typography
-            variant="body1"
-            sx={{
-              marginBottom: 2,
-              fontSize: "1rem",
-              color: "var(--text-primary)",
-              fontWeight: 400,
-            }}>
+        onConfirm={handleConfirmCancel}
+        tone="danger"
+        message={
+          <>
             Are you sure you want to <strong>Cancel</strong> this Evaluation
             Request?
-          </Typography>
-          {selectedSubmissionToCancel && (
-            <Typography
-              variant="body2"
-              sx={{
-                fontSize: "0.875rem",
-                color: "var(--text-muted)",
-                fontWeight: 500,
-                textTransform: "uppercase",
-                letterSpacing: "0.5px",
-              }}>
-              {selectedSubmissionToCancel?.reference_number}
-            </Typography>
-          )}
-        </DialogContent>
-        <DialogActions
-          sx={{
-            justifyContent: "center",
-            padding: 0,
-            marginTop: 3,
-            gap: 2,
-          }}>
-          <Button
-            onClick={handleCancelDialogClose}
-            variant="outlined"
-            sx={{
-              textTransform: "uppercase",
-              fontWeight: 600,
-              borderColor: "#f44336",
-              color: "#f44336",
-              paddingX: 3,
-              paddingY: 1,
-              borderRadius: 2,
-              "&:hover": {
-                borderColor: "#d32f2f",
-                backgroundColor: "rgba(244, 67, 54, 0.04)",
-              },
-            }}
-            disabled={isCancelling}>
-            CANCEL
-          </Button>
-          <Button
-            onClick={handleConfirmCancel}
-            variant="contained"
-            sx={{
-              textTransform: "uppercase",
-              fontWeight: 600,
-              backgroundColor: "#4caf50",
-              paddingX: 3,
-              paddingY: 1,
-              borderRadius: 2,
-              "&:hover": {
-                backgroundColor: "#388e3c",
-              },
-            }}
-            disabled={isCancelling}>
-            {isCancelling ? (
-              <CircularProgress size={20} color="inherit" />
-            ) : (
-              "CONFIRM"
-            )}
-          </Button>
-        </DialogActions>
-      </Dialog>
+          </>
+        }
+        detail={
+          selectedSubmissionToCancel &&
+          selectedSubmissionToCancel?.reference_number
+        }
+        loading={!!isCancelling}
+      />
     </>
   );
 };

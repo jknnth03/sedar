@@ -1,0 +1,144 @@
+@use "../../styles/colors" as *;
+@use "../../styles/mixins" as mx;
+
+// Page frame — Aurora Store layout in SEDAR colors.
+// The header bar is the palette color; controls inside it use the
+// translucent "on-header" look through the --ctl-* variables.
+
+.page-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: $bg-paper;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px var(--shadow);
+  font-family: "Poppins", sans-serif;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    min-height: 52px;
+    background: $primary-main;
+    color: #fff;
+    flex-shrink: 0;
+    --ctl-fg: #fff;
+    --ctl-bg: rgba(255, 255, 255, 0.16);
+    --ctl-bg-hover: rgba(255, 255, 255, 0.28);
+    --ctl-border: rgba(255, 255, 255, 0.32);
+    --ctl-border-hover: rgba(255, 255, 255, 0.55);
+    --ctl-muted: rgba(255, 255, 255, 0.75);
+    flex-wrap: wrap;
+
+    [data-theme="dark"] & {
+      background: var(--palette-primary-dark);
+    }
+
+    @include mx.sm {
+      padding: 8px 14px;
+      gap: 8px;
+    }
+  }
+
+  &__header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex-shrink: 1;
+
+    @include mx.sm {
+      gap: 8px;
+    }
+  }
+
+  &__title {
+    font-family: "Poppins", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    letter-spacing: 0.2px;
+  }
+
+  &__title-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__title-icon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    svg {
+      font-size: calc(18px * var(--icon-scale, 1)) !important;
+      color: #fff;
+    }
+  }
+
+  &__subtitle {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.75);
+    margin: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex: 1;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-left: auto;
+
+    @include mx.sm {
+      gap: 6px;
+    }
+  }
+
+  &__tabs {
+    flex-shrink: 0;
+    background: $bg-paper;
+    border-bottom: 1px solid $border-color;
+  }
+
+  &__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+    min-width: 0;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: $primary-main;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  }
+
+  &__pagination {
+    flex-shrink: 0;
+  }
+}

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -32,7 +32,6 @@ import {
 import { getErrorMessage, getResult, getRowErrors } from "./positionSetupUtils";
 
 const NAVY = "rgb(33, 61, 112)";
-const NAVY_HOVER = "rgb(25, 45, 84)";
 
 const SUMMARY_FIELDS = [
   { key: "changed", label: "Changed" },

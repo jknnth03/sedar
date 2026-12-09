@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useEffect } from "react";
+import { PreviewSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
+import { useState, useCallback, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -6,7 +7,6 @@ import {
   Typography,
   IconButton,
   Box,
-  CircularProgress,
   List,
   ListItem,
   ListItemText,
@@ -79,7 +79,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
         const urlParts = position.position_attachment.split("/");
         const filename = urlParts[urlParts.length - 1];
         return decodeURIComponent(filename.split("?")[0]);
-      } catch (error) {
+      } catch  {
         return position.position_attachment;
       }
     }
@@ -166,7 +166,9 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
               key={index}
               sx={{
                 borderBottom:
-                  index < requestors.length - 1 ? "1px solid var(--border-color)" : "none",
+                  index < requestors.length - 1
+                    ? "1px solid var(--border-color)"
+                    : "none",
               }}>
               <ListItemText
                 primary={requestor}
@@ -187,7 +189,9 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
             key={requestor?.id || index}
             sx={{
               borderBottom:
-                index < requestors.length - 1 ? "1px solid var(--border-color)" : "none",
+                index < requestors.length - 1
+                  ? "1px solid var(--border-color)"
+                  : "none",
               flexDirection: "column",
               alignItems: "flex-start",
             }}>
@@ -246,10 +250,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
           alignItems="center"
           height="100%"
           flexDirection="column">
-          <CircularProgress size={48} />
-          <Typography variant="body1" sx={{ mt: 2, color: "text.secondary" }}>
-            Loading attachment...
-          </Typography>
+          <PreviewSkeleton height={360} />
         </Box>
       );
     }
@@ -312,7 +313,9 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
           />
         ) : (
           <Box textAlign="center">
-            <AttachFile sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }} />
+            <AttachFile
+              sx={{ fontSize: "4rem", color: "text.secondary", mb: 2 }}
+            />
             <Typography variant="h6" color="text.secondary">
               {currentFileName}
             </Typography>

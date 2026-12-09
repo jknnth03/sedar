@@ -1,5 +1,3 @@
-import React from "react";
-import { useDispatch } from "react-redux";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import SummarizeIcon from "@mui/icons-material/Summarize";
 import WorkHistoryIcon from "@mui/icons-material/WorkHistory";

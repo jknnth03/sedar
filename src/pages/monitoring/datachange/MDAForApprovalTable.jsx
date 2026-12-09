@@ -11,16 +11,15 @@ import {
   IconButton,
   Chip,
   Tooltip,
-  CircularProgress,
   useTheme,
 } from "@mui/material";
 import RestoreIcon from "@mui/icons-material/Restore";
 import dayjs from "dayjs";
 import { CONSTANT } from "../../../config/router";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
-import ActivityHistoryDialog from "../../zzzreusable/ActivityHistoryDialog";
+import ActivityHistoryDialog from "../../../reusable-components/activity-history/ActivityHistoryDialog";
 
-import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../../reusable-components/skeletons/LoadingSkeletons";
 const MDAForApprovalTable = ({
   submissionsList,
   isLoadingState,

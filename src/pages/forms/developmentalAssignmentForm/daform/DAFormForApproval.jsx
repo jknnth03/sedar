@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -10,9 +10,9 @@ import {
 } from "../../../../features/api/forms/daformApi";
 import DAFormTable from "./DAFormTable";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
-import DAFormModal from "../../../../components/modal/form/DAForm/DAFormModal";
+import DAFormModal from "./DaFormModal";
 import { useResubmitFormSubmissionMutation } from "../../../../features/api/approvalsetting/formSubmissionApi";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
 
 const DAFormForApproval = ({ searchQuery, dateFilters, onCancel }) => {

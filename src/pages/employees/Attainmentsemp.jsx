@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Paper,
   Typography,
@@ -7,7 +7,6 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  CircularProgress,
   TableRow,
   Box,
   Chip,
@@ -29,13 +28,13 @@ import {
 import "../../pages/GeneralStyle.scss";
 import "../../pages/GeneralTable.scss";
 import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
-import EmployeeWizardForm from "../../components/modal/employee/multiFormModal/EmployeeWizardForm";
+import EmployeeWizardForm from "./employee-wizard/EmployeeWizardForm";
 import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainApi";
 import AttainmentDialog from "./AttainmentDialog";
-import CustomTablePagination from "../zzzreusable/CustomTablePagination";
-import NoDataFound from "../NoDataFound";
+import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
+import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
 
-import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../reusable-components/skeletons/LoadingSkeletons";
 const Attainmentsemp = ({
   searchQuery: parentSearchQuery,
   debounceValue: parentDebounceValue,
@@ -60,11 +59,9 @@ const Attainmentsemp = ({
   const debounceValue =
     parentDebounceValue !== undefined ? parentDebounceValue : searchQuery;
 
-  const [menuAnchor, setMenuAnchor] = useState({});
   const [getSingleEmployee] = useLazyGetSingleEmployeeQuery();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectedAttainment, setSelectedAttainment] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
 
   const [attainmentDialogOpen, setAttainmentDialogOpen] = useState(false);
 
@@ -183,47 +180,13 @@ const Attainmentsemp = ({
         const urlParts = attainment.attainment_attachment.split("/");
         const filename = urlParts[urlParts.length - 1];
         return decodeURIComponent(filename);
-      } catch (error) {
+      } catch {
         return attainment.attainment_attachment;
       }
     }
 
     return null;
   };
-
-  const handleSearchChange = useCallback(
-    (event) => {
-      const value = event.target.value;
-
-      if (onSearchChange) {
-        onSearchChange(value);
-      }
-
-      setPage(1);
-    },
-    [onSearchChange],
-  );
-
-  const handleMenuOpen = useCallback((event, attainmentId) => {
-    event.stopPropagation();
-    setMenuAnchor((prev) => ({ ...prev, [attainmentId]: event.currentTarget }));
-  }, []);
-
-  const handleMenuClose = useCallback((attainmentId) => {
-    setMenuAnchor((prev) => ({ ...prev, [attainmentId]: null }));
-  }, []);
-
-  const handleArchiveRestoreClick = useCallback(
-    (attainment, event) => {
-      if (event) {
-        event.stopPropagation();
-      }
-      setSelectedAttainment(attainment);
-      setConfirmOpen(true);
-      handleMenuClose(attainment.id);
-    },
-    [handleMenuClose],
-  );
 
   const handleArchiveRestoreConfirm = async () => {
     if (!selectedAttainment) return;
@@ -271,24 +234,6 @@ const Attainmentsemp = ({
     [getSingleEmployee, enqueueSnackbar],
   );
 
-  const handleViewEmployee = useCallback(
-    async (attainment, event) => {
-      if (event) event.stopPropagation();
-      handleMenuClose(attainment.id);
-      await openWizard(attainment, "view");
-    },
-    [handleMenuClose, openWizard],
-  );
-
-  const handleEditEmployee = useCallback(
-    async (attainment, event) => {
-      if (event) event.stopPropagation();
-      handleMenuClose(attainment.id);
-      await openWizard(attainment, "edit");
-    },
-    [handleMenuClose, openWizard],
-  );
-
   const handleRowClick = useCallback(
     async (attainment) => {
       await openWizard(attainment, "view");
@@ -312,21 +257,6 @@ const Attainmentsemp = ({
     },
     [refetch, enqueueSnackbar],
   );
-
-  const handleAddAttainment = () => {
-    setSelectedAttainment(null);
-    setModalOpen(true);
-  };
-
-  const handleModalClose = () => {
-    setModalOpen(false);
-    setSelectedAttainment(null);
-  };
-
-  const handleModalSuccess = () => {
-    refetch();
-    handleModalClose();
-  };
 
   const handleOpenAttainmentDialog = (attainment) => {
     setSelectedAttainment(attainment);

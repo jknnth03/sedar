@@ -1,4 +1,4 @@
-import { alpha } from "@mui/material";
+import { auroraPageSx, auroraHeaderSx } from "../../../styles/auroraSx";
 
 export const createSubmissionApprovalStyles = (
   theme,
@@ -13,6 +13,7 @@ export const createSubmissionApprovalStyles = (
     flexDirection: "column",
     overflow: "hidden",
     backgroundColor: "var(--bg-paper)",
+    ...auroraPageSx,
   },
 
   headerContainer: {
@@ -27,6 +28,7 @@ export const createSubmissionApprovalStyles = (
     borderBottom: "1px solid var(--border-color)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: isMobile || isTablet ? "16px" : "0",
+    ...auroraHeaderSx,
   },
 
   headerLeft: {

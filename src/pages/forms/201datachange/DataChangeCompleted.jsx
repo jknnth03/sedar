@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
@@ -8,8 +8,8 @@ import {
   useGetDataChangeSubmissionDetailsQuery,
 } from "../../../features/api/forms/datachangeApi";
 import DataChangeForapprovalTable from "./DataChangeForapprovalTable";
-import DataChangeModal from "../../../components/modal/form/DataChange/DataChangeModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import DataChangeModal from "./DataChangeModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const DataChangeCompleted = ({
   searchQuery,
@@ -68,7 +68,6 @@ const DataChangeCompleted = ({
     data: submissionsData,
     isLoading: queryLoading,
     isFetching,
-    refetch,
     error,
   } = useGetDataChangeSubmissionsQuery(queryParams, {
     refetchOnMountOrArgChange: true,

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   Typography,
   IconButton,
@@ -20,7 +20,7 @@ import {
 import PositionSetupTable from "./PositionSetupTable";
 import PositionSetupFileDialog from "./PositionSetupFileDialog";
 import PositionSetupDetail from "./PositionSetupDetail";
-import CustomTablePagination from "../../../pages/zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 import {
   getApplyReminderText,
@@ -29,8 +29,6 @@ import {
 } from "./positionSetupUtils";
 import "../../../pages/GeneralStyle.scss";
 
-const NAVY = "rgb(33, 61, 112)";
-const NAVY_HOVER = "rgb(25, 45, 84)";
 
 const PositionSetup = () => {
   const theme = useTheme();

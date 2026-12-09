@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import {
   Autocomplete,
   Typography,
@@ -47,8 +47,8 @@ import { useGetAllOneRdfQuery } from "../../../features/api/masterlist/realonerd
 import { useGetAllJobLevelsQuery } from "../../../features/api/masterlist/joblevelsApi";
 import PositionSetupFileDialog from "./PositionSetupFileDialog";
 import PositionSetupEditDialog from "./PositionSetupEditDialog";
-import CustomTablePagination from "../../../pages/zzzreusable/CustomTablePagination";
-import NoDataFound from "../../../pages/NoDataFound";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 import {
   formatDate,
@@ -60,8 +60,6 @@ import {
   SETUP_STATUS_CHIP,
 } from "./positionSetupUtils";
 
-const NAVY = "rgb(33, 61, 112)";
-const NAVY_HOVER = "rgb(25, 45, 84)";
 
 const primaryButtonSx = {
   backgroundColor: "var(--palette-primary)",

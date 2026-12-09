@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Dialog,
   DialogTitle,
@@ -43,14 +42,10 @@ const FilterStatusDialog = ({
   ];
 
   const handleStatusToggle = (status) => {
-    console.log("Toggle status:", status);
-    console.log("Current selected statuses:", selectedStatuses);
-
     const updatedStatuses = selectedStatuses.includes(status)
       ? selectedStatuses.filter((s) => s !== status)
       : [...selectedStatuses, status];
 
-    console.log("Updated statuses:", updatedStatuses);
     onStatusChange(updatedStatuses);
   };
 
@@ -62,15 +57,7 @@ const FilterStatusDialog = ({
     }
   };
 
-  const handleCancel = () => {
-    onClose();
-  };
-
   const handleApply = () => {
-    console.log(
-      "Apply button clicked with selected statuses:",
-      selectedStatuses
-    );
     onApplyFilters();
   };
 
@@ -146,7 +133,8 @@ const FilterStatusDialog = ({
               borderRadius: "8px",
               "&:hover": {
                 borderColor: "var(--accent-on-bg)",
-                backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+                backgroundColor:
+                  "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
               },
             }}>
             {isAllSelected ? "Deselect All" : "Select All"}
@@ -196,7 +184,8 @@ const FilterStatusDialog = ({
                       color: "var(--accent-on-bg)",
                     },
                     "&:hover": {
-                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+                      backgroundColor:
+                        "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                     },
                   }}
                 />
@@ -208,7 +197,8 @@ const FilterStatusDialog = ({
                 borderRadius: "8px",
                 transition: "all 0.2s ease-in-out",
                 "&:hover": {
-                  backgroundColor: "color-mix(in srgb, var(--palette-primary) 2%, transparent)",
+                  backgroundColor:
+                    "color-mix(in srgb, var(--palette-primary) 2%, transparent)",
                 },
                 "& .MuiFormControlLabel-label": {
                   fontSize: "0.875rem",

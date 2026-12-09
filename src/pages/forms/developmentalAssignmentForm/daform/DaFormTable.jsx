@@ -21,9 +21,9 @@ import {
 import dayjs from "dayjs";
 import React from "react";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import NoDataFound from "../../../NoDataFound";
+import NoDataFound from "../../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../manpowerform/FormSubmissionStyles";
-import ActivityHistoryDialog from "../../../zzzreusable/ActivityHistoryDialog";
+import ActivityHistoryDialog from "../../../../reusable-components/activity-history/ActivityHistoryDialog";
 
 const DAFormTable = ({
   submissionsList,

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import {
   Table,
   TableBody,
@@ -8,7 +8,6 @@ import {
   TableRow,
   Box,
   Chip,
-  CircularProgress,
   Typography,
   useTheme,
   alpha,
@@ -16,9 +15,9 @@ import {
   Tooltip,
 } from "@mui/material";
 import FilterListIcon from "@mui/icons-material/FilterList";
-import NoDataFound from "../NoDataFound";
+import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
 
-import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../reusable-components/skeletons/LoadingSkeletons";
 const StatusesTable = ({
   employeeStatusList,
   isFetching,
@@ -73,7 +72,7 @@ const StatusesTable = ({
         return null;
       }
       return dateString;
-    } catch (error) {
+    } catch  {
       return null;
     }
   }, []);
@@ -171,7 +170,7 @@ const StatusesTable = ({
         month: "short",
         day: "numeric",
       });
-    } catch (error) {
+    } catch  {
       return "N/A";
     }
   }, []);
@@ -230,7 +229,8 @@ const StatusesTable = ({
         };
       case "extended":
         return {
-          backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+          backgroundColor:
+            "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
           color: "#1565C0",
           "&:hover": { backgroundColor: "#BBDEFB" },
         };
@@ -333,7 +333,8 @@ const StatusesTable = ({
                         ? "color-mix(in srgb, var(--palette-primary) 10%, transparent)"
                         : "transparent",
                       "&:hover": {
-                        backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+                        backgroundColor:
+                          "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
                         color: "var(--accent-on-bg)",
                       },
                       transition: "all 0.2s ease-in-out",

@@ -1,9 +1,9 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, TablePagination, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { TablePagination, Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
-import DataChangeMonitoringModal from "../../../components/modal/monitoring/DataChangeMonitoringModal";
+import DataChangeMonitoringModal from "./DataChangeMonitoringModal";
 import DataChangeMonitoringTable from "./DataChangeMonitoringTable";
 import {
   useGetDataChangeMonitoringQuery,
@@ -59,7 +59,6 @@ const DataChangeMonitoringCompleted = ({
     data: submissionsData,
     isLoading: queryLoading,
     isFetching,
-    refetch,
     error,
   } = useGetDataChangeMonitoringQuery(queryParams, {
     refetchOnMountOrArgChange: true,

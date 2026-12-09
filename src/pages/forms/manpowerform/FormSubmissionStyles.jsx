@@ -1,3 +1,4 @@
+import { auroraPageSx, auroraHeaderSx } from "../../../styles/auroraSx";
 import { alpha, styled } from "@mui/material";
 import { Tabs, Tab } from "@mui/material";
 
@@ -46,6 +47,7 @@ export const styles = {
     backgroundColor: "var(--bg-subtle)",
     overflow: "hidden",
     minWidth: 0,
+    ...auroraPageSx,
   },
 
   contentContainer: {
@@ -67,6 +69,7 @@ export const styles = {
     backgroundColor: "var(--bg-paper)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: "0",
+    ...auroraHeaderSx,
   },
 
   headerContainerMobile: {

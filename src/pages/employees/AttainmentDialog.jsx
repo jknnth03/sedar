@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useEffect } from "react";
+import { PreviewSkeleton } from "../../reusable-components/skeletons/LoadingSkeletons";
+import { useState, useCallback, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -6,7 +7,6 @@ import {
   Typography,
   IconButton,
   Box,
-  CircularProgress,
 } from "@mui/material";
 import { Close, AttachFile } from "@mui/icons-material";
 
@@ -80,7 +80,7 @@ const AttainmentDialog = ({ open, onClose, attainment }) => {
         const urlParts = attainment.attainment_attachment.split("/");
         const filename = urlParts[urlParts.length - 1];
         return decodeURIComponent(filename);
-      } catch (error) {
+      } catch  {
         return attainment.attainment_attachment;
       }
     }
@@ -169,10 +169,7 @@ const AttainmentDialog = ({ open, onClose, attainment }) => {
             alignItems="center"
             height="100%"
             flexDirection="column">
-            <CircularProgress size={48} />
-            <Typography variant="body1" sx={{ mt: 2, color: "text.secondary" }}>
-              Loading attachment...
-            </Typography>
+            <PreviewSkeleton height={360} />
           </Box>
         ) : attachmentError ? (
           <Box
@@ -224,7 +221,7 @@ const AttainmentDialog = ({ open, onClose, attainment }) => {
                   // If iframe fails to load, show fallback
                   console.error(
                     "Failed to load attachment:",
-                    attainment.attainment_attachment
+                    attainment.attainment_attachment,
                   );
                 }}
               />

@@ -2,10 +2,10 @@ import React, { useState, useMemo, useCallback } from "react";
 import { Paper, Box, useTheme } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useGetFilteredStatusesQuery } from "../../features/api/employee/statusApi";
-import StatusModal from "../../components/modal/employee/multiFormModal/status/StatusModal";
+import StatusModal from "./employee-wizard/status/StatusModal";
 import FilterStatusDialog from "./FilterStatusDialog";
 import StatusesTable from "./StatusesTable";
-import CustomTablePagination from "../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
 import "../../pages/GeneralStyle.scss";
 import "../../pages/GeneralTable.scss";
 
@@ -21,7 +21,6 @@ const Status = ({
 
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [menuAnchor, setMenuAnchor] = useState({});
 
   const [selectedStatuses, setSelectedStatuses] = useState([]);
   const [selectedStatusTypes, setSelectedStatusTypes] = useState([]);
@@ -131,7 +130,7 @@ const Status = ({
         return null;
       }
       return dateString;
-    } catch (error) {
+    } catch {
       return null;
     }
   }, []);
@@ -174,13 +173,13 @@ const Status = ({
         employee_status_label: latestStatus.employee_status_label || "N/A",
         employee_status: latestStatus.employee_status || "active",
         employee_status_start_date: validateDate(
-          latestStatus.employee_status_start_date
+          latestStatus.employee_status_start_date,
         ),
         employee_status_end_date: validateDate(
-          latestStatus.employee_status_end_date
+          latestStatus.employee_status_end_date,
         ),
         employee_status_effectivity_date: validateDate(
-          latestStatus.employee_status_effectivity_date
+          latestStatus.employee_status_effectivity_date,
         ),
         employee_status_attachment: latestStatus.employee_status_attachment
           ? `${getBaseUrl()}/${latestStatus.employee_status_attachment}`
@@ -210,10 +209,6 @@ const Status = ({
     setFilterDialogOpen(false);
   }, []);
 
-  const handleStatusChange = useCallback((statuses) => {
-    setTempSelectedStatuses(statuses);
-  }, []);
-
   const handleStatusTypeChange = useCallback((statusTypes) => {
     setTempSelectedStatusTypes(statusTypes);
   }, []);
@@ -233,57 +228,17 @@ const Status = ({
     setPage(1);
   }, []);
 
-  const handleMenuClose = useCallback((statusId) => {
-    setMenuAnchor((prev) => ({ ...prev, [statusId]: null }));
-  }, []);
-
   const openStatusModal = useCallback((employeeStatus, mode) => {
     setSelectedEmployeeStatus(employeeStatus);
     setStatusModalMode(mode);
     setStatusModalOpen(true);
   }, []);
 
-  const handleDownloadAttachment = useCallback(
-    (employeeStatus, event) => {
-      if (event) event.stopPropagation();
-      handleMenuClose(employeeStatus.id);
-
-      if (employeeStatus.employee_status_attachment) {
-        try {
-          const link = document.createElement("a");
-          link.href = employeeStatus.employee_status_attachment;
-          link.download = `employee_${employeeStatus.employee_id}_status_attachment`;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-
-          enqueueSnackbar("Attachment downloaded successfully!", {
-            variant: "success",
-            autoHideDuration: 3000,
-          });
-        } catch (error) {
-          enqueueSnackbar("Failed to download attachment", {
-            variant: "error",
-            autoHideDuration: 3000,
-          });
-        }
-      } else {
-        enqueueSnackbar("No attachment available", {
-          variant: "warning",
-          autoHideDuration: 3000,
-        });
-      }
-    },
-    [handleMenuClose, enqueueSnackbar]
-  );
-
   const handleRowClick = useCallback(
     (employeeStatus) => {
       openStatusModal(employeeStatus, "view");
     },
-    [openStatusModal]
+    [openStatusModal],
   );
 
   const handleStatusModalClose = useCallback(() => {
@@ -299,42 +254,42 @@ const Status = ({
       data.status_entries.forEach((entry, index) => {
         formData.append(
           `status_entries[${index}][employee_id]`,
-          entry.employee_id || ""
+          entry.employee_id || "",
         );
         formData.append(
           `status_entries[${index}][employee_status_label]`,
-          entry.employee_status_label || ""
+          entry.employee_status_label || "",
         );
         formData.append(
           `status_entries[${index}][employee_status]`,
-          entry.employee_status || "active"
+          entry.employee_status || "active",
         );
         formData.append(
           `status_entries[${index}][employee_status_start_date]`,
-          entry.employee_status_start_date || ""
+          entry.employee_status_start_date || "",
         );
         formData.append(
           `status_entries[${index}][employee_status_end_date]`,
-          entry.employee_status_end_date || ""
+          entry.employee_status_end_date || "",
         );
         formData.append(
           `status_entries[${index}][employee_status_effectivity_date]`,
-          entry.employee_status_effectivity_date || ""
+          entry.employee_status_effectivity_date || "",
         );
         formData.append(
           `status_entries[${index}][employee_status_remarks]`,
-          entry.employee_status_remarks || ""
+          entry.employee_status_remarks || "",
         );
         formData.append(
           `status_entries[${index}][is_current]`,
-          entry.is_current ? "1" : "0"
+          entry.is_current ? "1" : "0",
         );
 
         if (entry.employee_status_attachment) {
           if (entry.employee_status_attachment instanceof File) {
             formData.append(
               `status_entries[${index}][employee_status_attachment]`,
-              entry.employee_status_attachment
+              entry.employee_status_attachment,
             );
           } else if (
             entry.employee_status_attachment instanceof FileList &&
@@ -342,7 +297,7 @@ const Status = ({
           ) {
             formData.append(
               `status_entries[${index}][employee_status_attachment]`,
-              entry.employee_status_attachment[0]
+              entry.employee_status_attachment[0],
             );
           }
         }
@@ -351,24 +306,24 @@ const Status = ({
       formData.append("employee_id", data.employee_id || "");
       formData.append(
         "employee_status_label",
-        data.employee_status_label || ""
+        data.employee_status_label || "",
       );
       formData.append("employee_status", data.employee_status || "active");
       formData.append(
         "employee_status_start_date",
-        data.employee_status_start_date || ""
+        data.employee_status_start_date || "",
       );
       formData.append(
         "employee_status_end_date",
-        data.employee_status_end_date || ""
+        data.employee_status_end_date || "",
       );
       formData.append(
         "employee_status_effectivity_date",
-        data.employee_status_effectivity_date || ""
+        data.employee_status_effectivity_date || "",
       );
       formData.append(
         "employee_status_remarks",
-        data.employee_status_remarks || ""
+        data.employee_status_remarks || "",
       );
       formData.append("is_current", data.is_current ? "1" : "0");
 
@@ -376,7 +331,7 @@ const Status = ({
         if (data.employee_status_attachment instanceof File) {
           formData.append(
             "employee_status_attachment",
-            data.employee_status_attachment
+            data.employee_status_attachment,
           );
         } else if (
           data.employee_status_attachment instanceof FileList &&
@@ -384,7 +339,7 @@ const Status = ({
         ) {
           formData.append(
             "employee_status_attachment",
-            data.employee_status_attachment[0]
+            data.employee_status_attachment[0],
           );
         }
       }
@@ -406,7 +361,7 @@ const Status = ({
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(
-            errorData.message || "Failed to update employee status"
+            errorData.message || "Failed to update employee status",
           );
         }
 
@@ -423,7 +378,7 @@ const Status = ({
         throw error;
       }
     },
-    [createFormData, refetch, enqueueSnackbar]
+    [createFormData, refetch, enqueueSnackbar],
   );
 
   const getNoDataMessage = useCallback(() => {
@@ -453,7 +408,7 @@ const Status = ({
       event.stopPropagation();
       handleFilterDialogOpen();
     },
-    [handleFilterDialogOpen]
+    [handleFilterDialogOpen],
   );
 
   const hasActiveFilters = useMemo(() => {

@@ -1,26 +1,21 @@
-import React, { useState, useCallback, useEffect } from "react";
+import SearchBar from "../../../reusable-components/table-search/TableSearch";
+import { useState, useCallback, useEffect } from "react";
 import {
   Box,
   Badge,
   Typography,
   Button,
   TextField,
-  Checkbox,
-  FormControlLabel,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  Tooltip,
-  CircularProgress,
-  IconButton,
   useMediaQuery,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import SearchIcon from "@mui/icons-material/Search";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import { FormProvider, useForm } from "react-hook-form";
 import {
@@ -29,7 +24,7 @@ import {
   StyledTab,
 } from "../../forms/manpowerform/FormSubmissionStyles";
 import { mdaMonitoringStyles } from "./MdaMonitoringStyles";
-import { format, parseISO, isWithinInterval } from "date-fns";
+import { parseISO, isWithinInterval } from "date-fns";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import useDebounce from "../../../hooks/useDebounce";
 import ForMDAProcessingMonitoring from "../datachange/DataChangeMonitoringForMDAProcessing";
@@ -93,7 +88,7 @@ const filterDataBySearch = (data, searchQuery) => {
       item.reference_number.toLowerCase().includes(query) ||
       item.employee_name.toLowerCase().includes(query) ||
       item.employee_code.toLowerCase().includes(query) ||
-      item.action_type.toLowerCase().includes(query)
+      item.action_type.toLowerCase().includes(query),
   );
 };
 
@@ -204,129 +199,9 @@ const DateFilterDialog = ({
   );
 };
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  dateFilters,
-  onFilterClick,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-  const hasActiveFilters = dateFilters.startDate || dateFilters.endDate;
-
-  const getFilterLabel = () => {
-    if (dateFilters.startDate && dateFilters.endDate) {
-      return `${format(dateFilters.startDate, "MMM dd")} - ${format(
-        dateFilters.endDate,
-        "MMM dd"
-      )}`;
-    }
-    if (dateFilters.startDate) {
-      return `From ${format(dateFilters.startDate, "MMM dd, yyyy")}`;
-    }
-    if (dateFilters.endDate) {
-      return `Until ${format(dateFilters.endDate, "MMM dd, yyyy")}`;
-    }
-    return "FILTER";
-  };
-
-  const iconColor = hasActiveFilters
-    ? "rgba(0, 133, 49, 1)"
-    : "rgb(33, 61, 112)";
-
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
-  };
-
-  return (
-    <Box
-      sx={{
-        ...mdaMonitoringStyles.searchBarContainer,
-        ...(isVerySmall && mdaMonitoringStyles.searchBarContainerVerySmall),
-      }}>
-      {isVerySmall ? (
-        <IconButton
-          onClick={onFilterClick}
-          disabled={isLoading}
-          size="small"
-          sx={{
-            ...mdaMonitoringStyles.filterButton,
-            ...(hasActiveFilters
-              ? mdaMonitoringStyles.filterButtonActive
-              : mdaMonitoringStyles.filterButtonInactive),
-            color: iconColor,
-          }}>
-          <CalendarTodayIcon sx={mdaMonitoringStyles.filterIcon} />
-          {hasActiveFilters && (
-            <Box sx={mdaMonitoringStyles.filterBadge}>1</Box>
-          )}
-        </IconButton>
-      ) : (
-        <Tooltip title="Click here to filter by date range" arrow>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={hasActiveFilters}
-                onChange={onFilterClick}
-                disabled={isLoading}
-                icon={<CalendarTodayIcon sx={{ color: iconColor }} />}
-                checkedIcon={<CalendarTodayIcon sx={{ color: iconColor }} />}
-                size="small"
-              />
-            }
-            label={
-              <Box sx={mdaMonitoringStyles.filterLabelBox}>
-                <span>{getFilterLabel()}</span>
-              </Box>
-            }
-            sx={{
-              ...mdaMonitoringStyles.filterFormControlLabel,
-              ...(hasActiveFilters
-                ? mdaMonitoringStyles.filterFormControlLabelActive
-                : mdaMonitoringStyles.filterFormControlLabelInactive),
-            }}
-          />
-        </Tooltip>
-      )}
-
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search MDA..."}
-        value={searchQuery}
-        onChange={handleSearchChange}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon
-              sx={{
-                ...(isLoading
-                  ? mdaMonitoringStyles.searchIconDisabled
-                  : mdaMonitoringStyles.searchIcon),
-                ...(isVerySmall && mdaMonitoringStyles.searchIconVerySmall),
-              }}
-            />
-          ),
-          endAdornment: isLoading && (
-            <CircularProgress
-              size={16}
-              sx={mdaMonitoringStyles.searchProgress}
-            />
-          ),
-          sx: {
-            ...mdaMonitoringStyles.searchTextFieldInput,
-            ...(isVerySmall &&
-              mdaMonitoringStyles.searchTextFieldInputVerySmall),
-          },
-        }}
-        sx={{
-          ...(isVerySmall
-            ? mdaMonitoringStyles.searchTextFieldVerySmall
-            : mdaMonitoringStyles.searchTextField),
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search MDA..." />
+);
 
 const MDAMonitoring = () => {
   const theme = useTheme();
@@ -356,7 +231,7 @@ const MDAMonitoring = () => {
   };
 
   const [activeTab, setActiveTab] = useState(
-    reverseTabMap[currentParams?.tab] ?? 0
+    reverseTabMap[currentParams?.tab] ?? 0,
   );
   const [searchQuery, setSearchQuery] = useState(currentParams?.q ?? "");
   const [dateFilters, setDateFilters] = useState({
@@ -376,10 +251,10 @@ const MDAMonitoring = () => {
           tab: tabMap[newValue],
           q: searchQuery,
         },
-        { retain: true }
+        { retain: true },
       );
     },
-    [setQueryParams, searchQuery, tabMap]
+    [setQueryParams, searchQuery, tabMap],
   );
 
   const handleSearchChange = useCallback(
@@ -390,10 +265,10 @@ const MDAMonitoring = () => {
           tab: tabMap[activeTab],
           q: newSearchQuery,
         },
-        { retain: true }
+        { retain: true },
       );
     },
-    [setQueryParams, activeTab, tabMap]
+    [setQueryParams, activeTab, tabMap],
   );
 
   const handleFilterClick = useCallback(() => {

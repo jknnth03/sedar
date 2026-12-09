@@ -1,11 +1,11 @@
+import { auroraPageSx, auroraHeaderSx } from "../../../styles/auroraSx";
 export const kpiStyles = {
   container: {
     width: "100%",
-    height: "100vh",
     display: "flex",
     flexDirection: "column",
     overflow: "hidden",
-    backgroundColor: "var(--bg-paper)",
+    ...auroraPageSx,
   },
 
   header: (isMobile, isTablet) => ({
@@ -20,6 +20,7 @@ export const kpiStyles = {
     borderBottom: "none",
     boxShadow: "none",
     gap: isMobile || isTablet ? "16px" : "0",
+    ...auroraHeaderSx,
   }),
 
   headerContent: (isMobile, isTablet, isVerySmall) => ({

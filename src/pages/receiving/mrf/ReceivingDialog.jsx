@@ -1,4 +1,8 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import {
+  FormSkeleton,
+  PreviewSkeleton,
+} from "../../../reusable-components/skeletons/LoadingSkeletons";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -71,7 +75,8 @@ const renderHireOption = (props, option) => {
           {getHireOptionLabel(option)}
         </Typography>
         {subtitleParts && (
-          <Typography sx={{ fontSize: "0.6875rem", color: "var(--text-muted)" }}>
+          <Typography
+            sx={{ fontSize: "0.6875rem", color: "var(--text-muted)" }}>
             {subtitleParts}
           </Typography>
         )}
@@ -179,7 +184,11 @@ const FilingField = ({ label, value, caption }) => (
     {caption && (
       <Typography
         variant="caption"
-        sx={{ color: "var(--text-muted)", fontSize: "0.75rem", wordBreak: "break-word" }}>
+        sx={{
+          color: "var(--text-muted)",
+          fontSize: "0.75rem",
+          wordBreak: "break-word",
+        }}>
         {caption}
       </Typography>
     )}
@@ -440,7 +449,7 @@ const SubmissionDialog = ({
     if (onReceive) {
       try {
         await onReceive(submission, hireData);
-      } catch (error) {}
+      } catch  {}
     }
     setConfirmationOpen(false);
     handleClose();
@@ -450,7 +459,7 @@ const SubmissionDialog = ({
     if (onReturn) {
       try {
         await onReturn(submission, reason);
-      } catch (error) {}
+      } catch  {}
     }
     setConfirmationOpen(false);
     handleClose();
@@ -523,8 +532,12 @@ const SubmissionDialog = ({
     cursor: "pointer",
     borderRadius: 2,
     border: "2px solid",
-    borderColor: hireType === type ? "var(--accent-on-bg)" : "var(--border-color)",
-    backgroundColor: hireType === type ? "color-mix(in srgb, var(--palette-primary) 6%, transparent)" : "var(--bg-paper)",
+    borderColor:
+      hireType === type ? "var(--accent-on-bg)" : "var(--border-color)",
+    backgroundColor:
+      hireType === type
+        ? "color-mix(in srgb, var(--palette-primary) 6%, transparent)"
+        : "var(--bg-paper)",
     p: 2,
     display: "flex",
     alignItems: "flex-start",
@@ -539,12 +552,18 @@ const SubmissionDialog = ({
     fontSize: "0.75rem",
     fontWeight: 600,
     border: "1px solid",
-    borderColor: internalMode === mode ? "var(--accent-on-bg)" : "var(--border-color)",
-    backgroundColor: internalMode === mode ? "color-mix(in srgb, var(--palette-primary) 10%, transparent)" : "var(--bg-paper)",
+    borderColor:
+      internalMode === mode ? "var(--accent-on-bg)" : "var(--border-color)",
+    backgroundColor:
+      internalMode === mode
+        ? "color-mix(in srgb, var(--palette-primary) 10%, transparent)"
+        : "var(--bg-paper)",
     color: "var(--accent-on-bg)",
     "&:hover": {
       backgroundColor:
-        internalMode === mode ? "color-mix(in srgb, var(--palette-primary) 15%, transparent)" : "#f5f6f8",
+        internalMode === mode
+          ? "color-mix(in srgb, var(--palette-primary) 15%, transparent)"
+          : "#f5f6f8",
     },
   });
 
@@ -597,10 +616,7 @@ const SubmissionDialog = ({
                 flexDirection: "column",
                 gap: 2,
               }}>
-              <CircularProgress size={40} />
-              <Typography variant="body2" color="text.secondary">
-                Loading form details...
-              </Typography>
+              <FormSkeleton fields={6} />
             </Box>
           ) : !submission ? (
             <Box
@@ -635,7 +651,13 @@ const SubmissionDialog = ({
                   Request Information
                 </Typography>
 
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: { xs: 2, md: 4 },
+                    mb: 1.5,
+                  }}>
                   {[
                     { label: "FORM TYPE", value: getFormType() },
                     { label: "POSITION", value: getPosition() },
@@ -674,7 +696,12 @@ const SubmissionDialog = ({
                   ))}
                 </Box>
 
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: { xs: 2, md: 4 },
+                  }}>
                   {[
                     { label: "EXPECTED SALARY", value: getExpectedSalary() },
                     { label: "REQUISITION TYPE", value: getRequisitionType() },
@@ -736,7 +763,12 @@ const SubmissionDialog = ({
                   Justification & Remarks
                 </Typography>
 
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 } }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: { xs: 2, md: 4 },
+                  }}>
                   {[
                     { label: "JUSTIFICATION", value: getJustification() },
                     { label: "REMARKS", value: getRemarks() },
@@ -827,7 +859,10 @@ const SubmissionDialog = ({
                             </Typography>
                             <Typography
                               variant="caption"
-                              sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
+                              sx={{
+                                color: "var(--text-muted)",
+                                fontSize: "0.6875rem",
+                              }}>
                               Click VIEW to preview the file
                             </Typography>
                           </Box>
@@ -841,7 +876,10 @@ const SubmissionDialog = ({
                             borderRadius: 1,
                             px: 1.5,
                             gap: 0.5,
-                            "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)" },
+                            "&:hover": {
+                              backgroundColor:
+                                "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+                            },
                           }}>
                           <VisibilityIcon fontSize="small" />
                           <Typography
@@ -967,7 +1005,10 @@ const SubmissionDialog = ({
                       sx={hireTypeCardSx("INTERNAL")}>
                       {hireType === "INTERNAL" ? (
                         <ReceiveIcon
-                          sx={{ color: "var(--accent-on-bg)", fontSize: "1.375rem" }}
+                          sx={{
+                            color: "var(--accent-on-bg)",
+                            fontSize: "1.375rem",
+                          }}
                         />
                       ) : (
                         <UnselectedIcon
@@ -988,7 +1029,10 @@ const SubmissionDialog = ({
                         </Typography>
                         <Typography
                           variant="caption"
-                          sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
+                          sx={{
+                            color: "var(--text-muted)",
+                            fontSize: "0.6875rem",
+                          }}>
                           Someone already known to the company: an employee
                           moving in, or a returning former employee
                         </Typography>
@@ -1000,7 +1044,10 @@ const SubmissionDialog = ({
                       sx={hireTypeCardSx("EXTERNAL")}>
                       {hireType === "EXTERNAL" ? (
                         <ReceiveIcon
-                          sx={{ color: "var(--accent-on-bg)", fontSize: "1.375rem" }}
+                          sx={{
+                            color: "var(--accent-on-bg)",
+                            fontSize: "1.375rem",
+                          }}
                         />
                       ) : (
                         <UnselectedIcon
@@ -1021,7 +1068,10 @@ const SubmissionDialog = ({
                         </Typography>
                         <Typography
                           variant="caption"
-                          sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
+                          sx={{
+                            color: "var(--text-muted)",
+                            fontSize: "0.6875rem",
+                          }}>
                           New hire registered for this MRF
                         </Typography>
                       </Box>
@@ -1166,7 +1216,10 @@ const SubmissionDialog = ({
 
                           {selectedPrefix && nextIdNumber != null && (
                             <Typography
-                              sx={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                              sx={{
+                                fontSize: "0.75rem",
+                                color: "var(--text-muted)",
+                              }}>
                               Next available for{" "}
                               <Box component="span" sx={{ fontWeight: 700 }}>
                                 {getPrefixLabel(selectedPrefix)}
@@ -1351,12 +1404,7 @@ const SubmissionDialog = ({
                 backgroundColor: "var(--bg-subtle)",
                 flexDirection: "column",
               }}>
-              <CircularProgress size={48} />
-              <Typography
-                variant="body1"
-                sx={{ mt: 2, color: "text.secondary" }}>
-                Loading attachment...
-              </Typography>
+              <PreviewSkeleton height={360} />
             </Box>
           ) : attachmentError ? (
             <Box

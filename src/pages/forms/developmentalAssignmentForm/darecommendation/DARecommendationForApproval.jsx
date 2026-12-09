@@ -3,7 +3,7 @@ import { useSnackbar } from "notistack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import dayjs from "dayjs";
-import DARecommendationModal from "../../../../components/modal/form/DARecommendation/DARecommendationModal";
+import DARecommendationModal from "./DARecommendationModal";
 import {
   useCancelDaSubmissionMutation,
   useGetDaSubmissionsQuery,
@@ -14,7 +14,7 @@ import {
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import "../../../../pages/GeneralStyle.scss";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import DARecommendationTable from "./DARecommendationTable";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
 
@@ -130,8 +130,6 @@ const DARecommendationForApproval = ({
 
   const handleSave = useCallback(
     async (formData, entryId) => {
-      console.log("handleSave called with:", { formData, entryId });
-
       if (!entryId) {
         enqueueSnackbar("Submission ID not found. Please try again.", {
           variant: "error",
@@ -139,8 +137,6 @@ const DARecommendationForApproval = ({
         });
         return;
       }
-
-      console.log("Using submission ID:", entryId);
 
       if (formData.objectives && formData.objectives.length > 0) {
         const allHaveActualPerformance = formData.objectives.every(
@@ -160,8 +156,6 @@ const DARecommendationForApproval = ({
 
         try {
           setModalLoading(true);
-
-          console.log("Sending to API:", { id: entryId, body: formData });
 
           await submitDaRecommendation({
             id: entryId,
@@ -250,8 +244,6 @@ const DARecommendationForApproval = ({
 
       try {
         setModalLoading(true);
-
-        console.log("Sending to API:", { id: entryId, body: payload });
 
         await submitDaRecommendation({ id: entryId, body: payload }).unwrap();
 

@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { useSnackbar } from "notistack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import DARecommendationModal from "../../../../components/modal/form/DARecommendation/DARecommendationModal";
+import DARecommendationModal from "./DARecommendationModal";
 import {
   useCancelDaSubmissionMutation,
   useGetDaSubmissionsQuery,
@@ -14,7 +14,7 @@ import {
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import "../../../../pages/GeneralStyle.scss";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import DARecommendationTable from "./DARecommendationTable";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
 
@@ -106,7 +106,7 @@ const DARecommendationRejected = ({ searchQuery, dateFilters, onCancel }) => {
 
       try {
         await triggerGetSubmission(submission.id);
-      } catch (error) {
+      } catch  {
         enqueueSnackbar("Error fetching submission details", {
           variant: "error",
           autoHideDuration: 2000,

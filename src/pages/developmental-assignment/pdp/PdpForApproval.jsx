@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -10,7 +10,7 @@ import {
 import { useShowDashboardQuery } from "../../../features/api/usermanagement/dashboardApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import PdpTable from "./PdpTable";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 
 const PdpForApproval = ({
@@ -119,39 +119,7 @@ const PdpForApproval = ({
     [onRowClick],
   );
 
-  const handleApproveSubmission = useCallback(
-    async (submissionId) => {
-      const submission = submissionsData.find((sub) => sub.id === submissionId);
-      if (submission) {
-        setSelectedSubmissionForAction(submission);
-        setConfirmAction("approve");
-        setConfirmOpen(true);
-      } else {
-        enqueueSnackbar("Submission not found. Please try again.", {
-          variant: "error",
-          autoHideDuration: 2000,
-        });
-      }
-    },
-    [submissionsData, enqueueSnackbar],
-  );
 
-  const handleRejectSubmission = useCallback(
-    async (submissionId) => {
-      const submission = submissionsData.find((sub) => sub.id === submissionId);
-      if (submission) {
-        setSelectedSubmissionForAction(submission);
-        setConfirmAction("reject");
-        setConfirmOpen(true);
-      } else {
-        enqueueSnackbar("Submission not found. Please try again.", {
-          variant: "error",
-          autoHideDuration: 2000,
-        });
-      }
-    },
-    [submissionsData, enqueueSnackbar],
-  );
 
   const handleMenuOpen = useCallback((event, submission) => {
     event.stopPropagation();

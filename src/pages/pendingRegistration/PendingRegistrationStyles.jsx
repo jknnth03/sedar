@@ -1,3 +1,4 @@
+import { auroraPageSx, auroraHeaderSx } from "../../styles/auroraSx";
 import { styled } from "@mui/material/styles";
 import { Tabs, Tab } from "@mui/material";
 
@@ -46,6 +47,7 @@ export const pendingRegistrationStyles = {
     backgroundColor: "var(--bg-subtle)",
     overflow: "hidden",
     minWidth: 0,
+    ...auroraPageSx,
   },
 
   contentContainer: {
@@ -68,6 +70,7 @@ export const pendingRegistrationStyles = {
     borderBottom: "1px solid var(--border-color)",
     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
     gap: "0",
+    ...auroraHeaderSx,
   },
 
   headerContainerMobile: {

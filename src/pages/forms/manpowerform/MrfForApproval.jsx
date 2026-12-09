@@ -1,9 +1,8 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
-import { styles } from "../manpowerform/FormSubmissionStyles";
 import {
   useGetMrfSubmissionsQuery,
   useGetSingleMrfSubmissionQuery,
@@ -12,10 +11,10 @@ import {
   useResubmitMrfSubmissionMutation,
 } from "../../../features/api/forms/mrfApi";
 import MrfTable from "./MrfTable";
-import FormSubmissionModal from "../../../components/modal/form/ManpowerForm/FormSubmissionModal";
-import { getMrfErrorMessage } from "../../../components/modal/form/ManpowerForm/formSubmissionUtils";
+import FormSubmissionModal from "./FormSubmissionModal";
+import { getMrfErrorMessage } from "./formSubmissionUtils";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const MrfForApproval = ({
   searchQuery,
@@ -29,7 +28,7 @@ const MrfForApproval = ({
 
   const [page, setPage] = useState(parseInt(currentParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(currentParams?.rowsPerPage) || 10
+    parseInt(currentParams?.rowsPerPage) || 10,
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState("view");
@@ -198,7 +197,7 @@ const MrfForApproval = ({
       } catch (error) {
         const errorMessage = getMrfErrorMessage(
           error,
-          "Failed to save submission. Please try again."
+          "Failed to save submission. Please try again.",
         );
         enqueueSnackbar(errorMessage, {
           variant: "error",
@@ -213,7 +212,7 @@ const MrfForApproval = ({
       submissionDetails,
       filteredSubmissions,
       resubmitMrfSubmission,
-    ]
+    ],
   );
 
   const handleMenuOpen = useCallback((event, submission) => {
@@ -240,11 +239,11 @@ const MrfForApproval = ({
             page: targetPage,
             rowsPerPage: rowsPerPage,
           },
-          { retain: false }
+          { retain: false },
         );
       }
     },
-    [setQueryParams, rowsPerPage, currentParams]
+    [setQueryParams, rowsPerPage, currentParams],
   );
 
   const handleRowsPerPageChange = useCallback(
@@ -260,11 +259,11 @@ const MrfForApproval = ({
             page: newPage,
             rowsPerPage: newRowsPerPage,
           },
-          { retain: false }
+          { retain: false },
         );
       }
     },
-    [setQueryParams, currentParams]
+    [setQueryParams, currentParams],
   );
 
   const handleModeChange = useCallback((newMode) => {
@@ -280,7 +279,7 @@ const MrfForApproval = ({
 
     try {
       if (confirmAction === "create" && pendingFormData) {
-        const result = await createMrfSubmission(pendingFormData).unwrap();
+        await createMrfSubmission(pendingFormData).unwrap();
 
         enqueueSnackbar("MRF submission created successfully!", {
           variant: "success",
@@ -293,7 +292,7 @@ const MrfForApproval = ({
         pendingFormData &&
         selectedSubmissionForAction
       ) {
-        const result = await updateMrfSubmission({
+        await updateMrfSubmission({
           id: selectedSubmissionForAction.id,
           body: pendingFormData,
         }).unwrap();
@@ -309,7 +308,7 @@ const MrfForApproval = ({
         pendingFormData &&
         selectedSubmissionForAction
       ) {
-        const result = await resubmitMrfSubmission({
+        await resubmitMrfSubmission({
           id: selectedSubmissionForAction.id,
           data: pendingFormData,
         }).unwrap();
@@ -327,7 +326,7 @@ const MrfForApproval = ({
     } catch (error) {
       const errorMessage = getMrfErrorMessage(
         error,
-        `Failed to ${confirmAction} submission. Please try again.`
+        `Failed to ${confirmAction} submission. Please try again.`,
       );
       enqueueSnackbar(errorMessage, {
         variant: "error",

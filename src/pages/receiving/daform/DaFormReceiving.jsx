@@ -1,21 +1,9 @@
-import React, { useState, useCallback, useMemo } from "react";
-import {
-  Box,
-  Badge,
-  Typography,
-  TextField,
-  Checkbox,
-  FormControlLabel,
-  Tooltip,
-  CircularProgress,
-  IconButton,
-  useMediaQuery,
-} from "@mui/material";
+import SearchBar from "../../../reusable-components/table-search/TableSearch";
+import { useState, useCallback, useMemo } from "react";
+import { Box, Badge, Typography, useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import SearchIcon from "@mui/icons-material/Search";
-import FilterListIcon from "@mui/icons-material/FilterList";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import {
@@ -30,7 +18,7 @@ import DaFormForReceiving from "./DaFormForReceiving";
 import DaFormReceivingForAssessment from "./DaFormReceivingForAssessment";
 import DaFormReceivingCompleted from "./DaFormReceivingCompleted";
 import { useStartDaSubmissionMutation } from "../../../features/api/receiving/daFormReceivingApi";
-import DaFormReceivingModal from "../../../components/modal/receiving/DaFormReceivingModal";
+import DaFormReceivingModal from "./DaFormReceivingModal";
 import FilterDaFormsDialog from "./FilterDaFormsDialog";
 
 const EMPTY_FILTERS = {
@@ -100,193 +88,9 @@ const filterDataBySearch = (data, searchQuery) => {
   );
 };
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  activeFilterCount,
-  onFilterClick,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-  const hasActiveFilters = activeFilterCount > 0;
-
-  const iconColor = hasActiveFilters
-    ? "rgba(0, 133, 49, 1)"
-    : "rgb(33, 61, 112)";
-
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
-  };
-
-  return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-      {isVerySmall ? (
-        <IconButton
-          onClick={onFilterClick}
-          disabled={isLoading}
-          size="small"
-          sx={{
-            width: "36px",
-            height: "36px",
-            border: `1px solid ${
-              hasActiveFilters ? "rgba(0, 133, 49, 1)" : "#ccc"
-            }`,
-            borderRadius: "8px",
-            backgroundColor: hasActiveFilters
-              ? "rgba(0, 133, 49, 0.04)"
-              : "var(--bg-paper)",
-            color: iconColor,
-            position: "relative",
-            transition: "all 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: hasActiveFilters
-                ? "rgba(0, 133, 49, 0.08)"
-                : "var(--bg-subtle)",
-              borderColor: hasActiveFilters
-                ? "rgba(0, 133, 49, 1)"
-                : "var(--accent-on-bg)",
-            },
-          }}>
-          <FilterListIcon sx={{ fontSize: "1.125rem" }} />
-          {hasActiveFilters && (
-            <Box
-              sx={{
-                position: "absolute",
-                top: "-6px",
-                right: "-6px",
-                backgroundColor: "rgba(0, 133, 49, 1)",
-                color: "white",
-                borderRadius: "50%",
-                width: "16px",
-                height: "16px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "0.625rem",
-                fontWeight: 600,
-              }}>
-              {activeFilterCount}
-            </Box>
-          )}
-        </IconButton>
-      ) : (
-        <Tooltip title="Click here to filter DA forms" arrow>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={hasActiveFilters}
-                onChange={onFilterClick}
-                disabled={isLoading}
-                icon={<FilterListIcon sx={{ color: iconColor }} />}
-                checkedIcon={<FilterListIcon sx={{ color: iconColor }} />}
-                size="small"
-              />
-            }
-            label={
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                <span>FILTER</span>
-                {hasActiveFilters && (
-                  <Box
-                    sx={{
-                      backgroundColor: "rgba(0, 133, 49, 1)",
-                      color: "white",
-                      borderRadius: "50%",
-                      width: "18px",
-                      height: "18px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: "0.625rem",
-                      fontWeight: 700,
-                    }}>
-                    {activeFilterCount}
-                  </Box>
-                )}
-              </Box>
-            }
-            sx={{
-              margin: 0,
-              border: `1px solid ${hasActiveFilters ? "#4caf50" : "#ccc"}`,
-              borderRadius: "8px",
-              paddingLeft: "8px",
-              paddingRight: "12px",
-              height: "36px",
-              backgroundColor: hasActiveFilters
-                ? "rgba(76, 175, 80, 0.04)"
-                : "var(--bg-paper)",
-              transition: "all 0.2s ease-in-out",
-              "&:hover": {
-                backgroundColor: hasActiveFilters
-                  ? "rgba(76, 175, 80, 0.08)"
-                  : "var(--bg-subtle)",
-                borderColor: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
-              },
-              "& .MuiFormControlLabel-label": {
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                color: hasActiveFilters ? "#4caf50" : "var(--accent-on-bg)",
-                letterSpacing: "0.5px",
-              },
-            }}
-          />
-        </Tooltip>
-      )}
-
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search DA Forms..."}
-        value={searchQuery}
-        onChange={handleSearchChange}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon
-              sx={{
-                color: isLoading ? "#ccc" : "var(--text-muted)",
-                marginRight: 1,
-                fontSize: "1.25rem",
-              }}
-            />
-          ),
-          endAdornment: isLoading && (
-            <CircularProgress size={16} sx={{ marginLeft: 1 }} />
-          ),
-          sx: {
-            height: "36px",
-            width: "320px",
-            backgroundColor: "var(--bg-paper)",
-            transition: "all 0.2s ease-in-out",
-            "& .MuiOutlinedInput-root": {
-              height: "36px",
-              "& fieldset": {
-                borderColor: "var(--border-color)",
-                transition: "border-color 0.2s ease-in-out",
-              },
-              "&:hover fieldset": {
-                borderColor: "var(--accent-on-bg)",
-              },
-              "&.Mui-focused fieldset": {
-                borderColor: "var(--accent-on-bg)",
-                borderWidth: "2px",
-              },
-              "&.Mui-disabled": {
-                backgroundColor: "var(--bg-subtle)",
-              },
-            },
-          },
-        }}
-        sx={{
-          "& .MuiInputBase-input": {
-            fontSize: "0.875rem",
-            "&::placeholder": {
-              opacity: 0.7,
-            },
-          },
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search DA Forms..." />
+);
 
 const DaFormReceiving = () => {
   const theme = useTheme();

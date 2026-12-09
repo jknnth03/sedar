@@ -11,8 +11,8 @@ import {
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import "../../../../pages/GeneralStyle.scss";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import DARecommendationModal from "../../../../components/modal/form/DARecommendation/DARecommendationModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import DARecommendationModal from "./DARecommendationModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import DARecommendationTable from "./DARecommendationTable";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
 

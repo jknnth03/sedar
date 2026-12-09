@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Paper,
   Typography,
@@ -7,7 +7,6 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  CircularProgress,
   TableRow,
   Chip,
   Box,
@@ -30,14 +29,14 @@ import {
   useDeleteFileTypesEmpMutation,
 } from "../../features/api/employee/filesempApi";
 import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainApi";
-import EmployeeWizardForm from "../../components/modal/employee/multiFormModal/EmployeeWizardForm";
+import EmployeeWizardForm from "./employee-wizard/EmployeeWizardForm";
 import "../../pages/GeneralStyle.scss";
 import "../../pages/GeneralTable.scss";
 import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
-import CustomTablePagination from "../zzzreusable/CustomTablePagination";
-import NoDataFound from "../NoDataFound";
+import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
+import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
 
-import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../reusable-components/skeletons/LoadingSkeletons";
 const Files = ({
   searchQuery,
   showArchived,
@@ -56,10 +55,6 @@ const Files = ({
   const [employeeDetails, setEmployeeDetails] = useState(null);
 
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
-
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [editEmployeeData, setEditEmployeeData] = useState(null);
-  const [initialStep, setInitialStep] = useState(0);
 
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardMode, setWizardMode] = useState("view");
@@ -212,7 +207,7 @@ const Files = ({
         setWizardInitialData(response?.result);
         setWizardMode(mode);
         setWizardOpen(true);
-      } catch (error) {
+      } catch {
         enqueueSnackbar("Failed to load employee details", {
           variant: "error",
           autoHideDuration: 2000,
@@ -247,14 +242,6 @@ const Files = ({
     [enqueueSnackbar],
   );
 
-  const handleEditEmployee = useCallback((employeeData, editStep = 8) => {
-    setSelectedEmployeeId(null);
-
-    setIsEditMode(true);
-    setEditEmployeeData(employeeData);
-    setInitialStep(editStep);
-  }, []);
-
   const handleWizardClose = useCallback(() => {
     setWizardOpen(false);
     setSelectedEmployeeId(null);
@@ -271,7 +258,7 @@ const Files = ({
         });
         refetch();
         handleWizardClose();
-      } catch (error) {
+      } catch {
         enqueueSnackbar("Failed to update employee. Please try again.", {
           variant: "error",
           autoHideDuration: 3000,
@@ -312,7 +299,7 @@ const Files = ({
         variant: "success",
         autoHideDuration: 2000,
       });
-    } catch (error) {
+    } catch {
       enqueueSnackbar("Failed to download file. Please try again.", {
         variant: "error",
         autoHideDuration: 3000,
@@ -686,7 +673,10 @@ const Files = ({
                     {employeeDetails.files.map((file, index) => (
                       <Box
                         key={file.id || index}
-                        sx={{ border: "1px solid var(--border-color)", borderRadius: 1 }}>
+                        sx={{
+                          border: "1px solid var(--border-color)",
+                          borderRadius: 1,
+                        }}>
                         <Box
                           sx={{
                             backgroundColor: "var(--bg-subtle)",

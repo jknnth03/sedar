@@ -1,0 +1,113 @@
+@use "../../styles/colors" as *;
+@use "../../styles/mixins" as mx;
+
+.ubtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+
+  &__icon {
+    display: inline-flex;
+
+    svg {
+      font-size: calc(1rem * var(--icon-scale, 1)) !important;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  // On the navy page header
+  &--header {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.32);
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+  }
+
+  &--primary {
+    color: #fff;
+    background: $primary-main;
+    border-color: $primary-main;
+
+    &:hover:not(:disabled) {
+      background: var(--palette-primary-dark);
+      box-shadow: 0 4px 12px alpha($primary-main, 30%);
+    }
+
+    [data-theme="dark"] & {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  &--accent {
+    color: #fff;
+    background: $secondary-main;
+    border-color: $secondary-main;
+
+    &:hover:not(:disabled) {
+      background: #f57c00;
+    }
+  }
+
+  &--danger {
+    color: #fff;
+    background: $status-error;
+    border-color: $status-error;
+
+    &:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+  }
+
+  &--outline {
+    color: $text-muted;
+    background: transparent;
+    border: 1.5px solid $border-color;
+
+    &:hover:not(:disabled) {
+      color: $accent-on-bg;
+      border-color: $accent-on-bg;
+    }
+  }
+
+  &__tip {
+    display: inline-flex;
+  }
+
+  &__label--short {
+    display: none;
+  }
+
+  @include mx.sm {
+    &__label--full {
+      display: none;
+    }
+
+    &__label--short {
+      display: inline;
+    }
+  }
+}

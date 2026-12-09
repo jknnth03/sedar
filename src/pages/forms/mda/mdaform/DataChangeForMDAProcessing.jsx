@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Typography, Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -14,11 +14,11 @@ import {
   useCreateMdaMutation,
   useUpdateMdaMutation,
 } from "../../../../features/api/forms/mdaApi";
-import DataChangeModal from "../../../../components/modal/form/DataChange/DataChangeModal";
+import DataChangeModal from "../../201datachange/DataChangeModal";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
-import MDAFormModal from "../../../../components/modal/form/MDAForm/MDAFormModal";
+import MDAFormModal from "./MDAFormModal";
 import DataChangeForApprovalTable from "../../201datachange/DataChangeForapprovalTable";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import {
   Dialog,
   DialogTitle,
@@ -253,7 +253,7 @@ const DataChangeForMDAProcessing = ({
     async (data, mode) => {
       try {
         if (mode === "create") {
-          const result = await createMda(data).unwrap();
+          await createMda(data).unwrap();
           enqueueSnackbar("MDA created successfully!", {
             variant: "success",
             autoHideDuration: 3000,
@@ -262,7 +262,7 @@ const DataChangeForMDAProcessing = ({
           mdaFormMethods.reset();
           refetch();
         } else if (mode === "edit") {
-          const result = await updateMda({
+          await updateMda({
             id: selectedMdaSubmission.id,
             data: data,
           }).unwrap();

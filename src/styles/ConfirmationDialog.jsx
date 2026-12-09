@@ -1,15 +1,6 @@
-import React, { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  Box,
-  CircularProgress,
-  TextField,
-} from "@mui/material";
+import { useState } from "react";
+import { TextField } from "@mui/material";
+import ConfirmDialog from "../reusable-components/confirm-dialog/ConfirmDialog";
 import { useCancelFormSubmissionMutation } from "../features/api/approvalsetting/formSubmissionApi";
 import { useSnackbar } from "notistack";
 
@@ -39,29 +30,29 @@ const ConfirmationDialog = ({
   const getActionConfig = () => {
     switch (action) {
       case "approve":
-        return { text: "Approve", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Approve", tone: "success" };
       case "reject":
-        return { text: "Reject", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Reject", tone: "danger" };
       case "update":
-        return { text: "Update", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Update", tone: "primary" };
       case "resubmit":
-        return { text: "Resubmit", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Resubmit", tone: "primary" };
       case "cancel":
-        return { text: "Cancel", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Cancel", tone: "danger" };
       case "delete":
-        return { text: "Delete", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Delete", tone: "danger" };
       case "archive":
-        return { text: "Archive", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Archive", tone: "danger" };
       case "restore":
-        return { text: "Restore", icon: "?", iconColor: "#4caf50" };
+        return { text: "Restore", tone: "restore" };
       case "submit":
-        return { text: "Submit", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Submit", tone: "primary" };
       case "draft":
-        return { text: "Save as Draft", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Save as Draft", tone: "primary" };
       case "create":
-        return { text: "Create", icon: "?", iconColor: "#ff6b35" };
+        return { text: "Create", tone: "primary" };
       default:
-        return { text: "proceed with", icon: "?", iconColor: "#ff6b35" };
+        return { text: "proceed with", tone: "warning" };
     }
   };
 
@@ -133,160 +124,44 @@ const ConfirmationDialog = ({
   const isProcessing = isLoading || isCancelling;
 
   return (
-    <Dialog
+    <ConfirmDialog
       open={open}
       onClose={handleClose}
-      maxWidth="xs"
-      fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-          padding: 2,
-          boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-          textAlign: "center",
-        },
-      }}>
-      <DialogTitle sx={{ padding: 0, marginBottom: 2 }}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            marginBottom: 2,
-          }}>
-          <Box
-            sx={{
-              width: 60,
-              height: 60,
-              borderRadius: "50%",
-              backgroundColor: actionConfig.iconColor,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}>
-            <Typography
-              sx={{
-                color: "white",
-                fontSize: "1.875rem",
-                fontWeight: "normal",
-              }}>
-              {actionConfig.icon}
-            </Typography>
-          </Box>
-        </Box>
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: 600,
-            color: "var(--accent-on-bg)",
-            marginBottom: 0,
-          }}>
-          Confirmation
-        </Typography>
-      </DialogTitle>
-      <DialogContent sx={{ padding: 0, textAlign: "center" }}>
-        <Typography
-          variant="body1"
-          sx={{
-            marginBottom: 2,
-            fontSize: "1rem",
-            color: "var(--text-primary)",
-            fontWeight: 400,
-          }}>
+      onConfirm={handleConfirm}
+      tone={actionConfig.tone}
+      title="Confirmation"
+      message={
+        <>
           Are you sure you want to <b>{actionConfig.text.toLowerCase()}</b> this{" "}
           {module}?
-        </Typography>
-        {itemName && (
-          <Typography
-            variant="body2"
-            sx={{
-              fontSize: "0.875rem",
-              color: "var(--text-muted)",
-              fontWeight: 500,
-              textTransform: "uppercase",
-              letterSpacing: "0.5px",
-              marginBottom: showRemarks ? 2 : 0,
-            }}>
-            {itemName}
-          </Typography>
-        )}
-        {showRemarks && (
-          <TextField
-            fullWidth
-            multiline
-            rows={3}
-            label={remarksLabel}
-            placeholder={remarksPlaceholder}
-            value={remarks}
-            onChange={(e) => handleRemarksChange(e.target.value)}
-            required={remarksRequired}
-            error={!!remarksError || hasRemarksError}
-            helperText={
-              remarksError ||
-              (hasRemarksError && remarksMinLength > 0
-                ? `Remarks must be at least ${remarksMinLength} characters`
-                : hasRemarksError
-                  ? "Remarks are required"
-                  : `${remarks.length} characters`)
-            }
-            disabled={isProcessing}
-            sx={{
-              marginTop: 2,
-              "& .MuiOutlinedInput-root": {
-                borderRadius: 2,
-              },
-            }}
-          />
-        )}
-      </DialogContent>
-      <DialogActions
-        sx={{
-          justifyContent: "center",
-          padding: 0,
-          marginTop: 3,
-          gap: 2,
-        }}>
-        <Button
-          onClick={handleClose}
-          variant="outlined"
-          sx={{
-            textTransform: "uppercase",
-            fontWeight: 600,
-            borderColor: "#f44336",
-            color: "#f44336",
-            paddingX: 3,
-            paddingY: 1,
-            borderRadius: 2,
-            "&:hover": {
-              borderColor: "#d32f2f",
-              backgroundColor: "rgba(244, 67, 54, 0.04)",
-            },
-          }}
-          disabled={isProcessing}>
-          CANCEL
-        </Button>
-        <Button
-          onClick={handleConfirm}
-          variant="contained"
-          sx={{
-            textTransform: "uppercase",
-            fontWeight: 600,
-            backgroundColor: "#4caf50",
-            paddingX: 3,
-            paddingY: 1,
-            borderRadius: 2,
-            "&:hover": {
-              backgroundColor: "#388e3c",
-            },
-          }}
-          disabled={isProcessing || hasRemarksError}>
-          {isProcessing ? (
-            <CircularProgress size={20} color="inherit" />
-          ) : (
-            "CONFIRM"
-          )}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        </>
+      }
+      detail={itemName || undefined}
+      loading={isProcessing}
+      confirmDisabled={hasRemarksError}>
+      {showRemarks && (
+        <TextField
+          fullWidth
+          multiline
+          rows={3}
+          label={remarksLabel}
+          placeholder={remarksPlaceholder}
+          value={remarks}
+          onChange={(e) => handleRemarksChange(e.target.value)}
+          required={remarksRequired}
+          error={!!remarksError || hasRemarksError}
+          helperText={
+            remarksError ||
+            (hasRemarksError && remarksMinLength > 0
+              ? `Remarks must be at least ${remarksMinLength} characters`
+              : hasRemarksError
+                ? "Remarks are required"
+                : `${remarks.length} characters`)
+          }
+          disabled={isProcessing}
+        />
+      )}
+    </ConfirmDialog>
   );
 };
 

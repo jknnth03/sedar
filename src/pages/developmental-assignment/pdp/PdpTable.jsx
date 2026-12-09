@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   Table,
   TableBody,
@@ -6,28 +6,21 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
   Box,
   Typography,
   Chip,
-  IconButton,
-  Menu,
-  MenuItem,
-  CircularProgress,
   useMediaQuery,
   useTheme,
   Button,
 } from "@mui/material";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { format, parseISO } from "date-fns";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
-import NoDataFound from "../../NoDataFound";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import Overdue from "../../../assets/clock-alert.svg";
 
-import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../../reusable-components/skeletons/LoadingSkeletons";
 const PdpTable = ({
   submissionsList = [],
   isLoadingState = false,
@@ -81,7 +74,11 @@ const PdpTable = ({
       APPROVED: { bg: "#e8f5e9", color: "#2e7d32", label: "APPROVED" },
       REJECTED: { bg: "#ffebee", color: "#d32f2f", label: "RETURNED" },
       RETURNED: { bg: "#ffebee", color: "#d32f2f", label: "RETURNED" },
-      CANCELLED: { bg: "var(--bg-subtle)", color: "var(--text-muted)", label: "CANCELLED" },
+      CANCELLED: {
+        bg: "var(--bg-subtle)",
+        color: "var(--text-muted)",
+        label: "CANCELLED",
+      },
       AWAITING_RESUBMISSION: {
         bg: "#f3e5f5",
         color: "#9c27b0",
@@ -121,7 +118,7 @@ const PdpTable = ({
     if (!dateString) return "N/A";
     try {
       return format(parseISO(dateString), "MMM dd, yyyy");
-    } catch (error) {
+    } catch  {
       return "Invalid Date";
     }
   };

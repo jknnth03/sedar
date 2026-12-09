@@ -19,12 +19,10 @@ import {
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import RestoreIcon from "@mui/icons-material/Restore";
 import CancelIcon from "@mui/icons-material/Cancel";
-import EditIcon from "@mui/icons-material/Edit";
-import dayjs from "dayjs";
 import { styles } from "../manpowerform/FormSubmissionStyles";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
-import NoDataFound from "../../NoDataFound";
-import ActivityHistoryDialog from "../../zzzreusable/ActivityHistoryDialog";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
+import ActivityHistoryDialog from "../../../reusable-components/activity-history/ActivityHistoryDialog";
 
 const MrfTable = ({
   submissionsList,
@@ -170,19 +168,7 @@ const MrfTable = ({
     }
   };
 
-  const handleUpdateClick = (submission) => {
-    if (onUpdate) {
-      onUpdate(submission);
-    }
-    handleMenuClose(submission.id);
-  };
 
-  const handleResubmitClick = (submission) => {
-    if (onResubmit) {
-      onResubmit(submission);
-    }
-    handleMenuClose(submission.id);
-  };
 
   const canCancelSubmission = (submission) => {
     const status = submission?.status?.toUpperCase() || "";

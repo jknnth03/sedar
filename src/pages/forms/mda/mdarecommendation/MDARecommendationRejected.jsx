@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../../pages/GeneralStyle.scss";
@@ -9,8 +9,8 @@ import {
 } from "../../../../features/api/forms/mdaRecommendationApi";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import MDARecommendationTable from "./MDARecommendationTable";
-import MDARecommendationModal from "../../../../components/modal/form/MDARecommendation/MDARecommendationModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import MDARecommendationModal from "./MDARecommendationModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const MDARecommendationRejected = ({ searchQuery, dateFilters, onCancel }) => {
   const theme = useTheme();

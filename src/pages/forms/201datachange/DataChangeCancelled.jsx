@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Typography,
   Box,
@@ -21,8 +21,8 @@ import {
   useResubmitDataChangeSubmissionMutation,
 } from "../../../features/api/forms/datachangeApi";
 import DataChangeForapprovalTable from "./DataChangeForapprovalTable";
-import DataChangeModal from "../../../components/modal/form/DataChange/DataChangeModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import DataChangeModal from "./DataChangeModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 
 const DataChangeCancelled = ({ searchQuery, dateFilters }) => {

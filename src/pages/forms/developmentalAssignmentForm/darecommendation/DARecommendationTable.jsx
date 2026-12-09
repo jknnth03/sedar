@@ -17,8 +17,8 @@ import {
 import RestoreIcon from "@mui/icons-material/Restore";
 import dayjs from "dayjs";
 import { styles } from "../../manpowerform/FormSubmissionStyles";
-import NoDataFound from "../../../NoDataFound";
-import ActivityHistoryDialog from "../../../zzzreusable/ActivityHistoryDialog";
+import NoDataFound from "../../../../reusable-components/nodatafound/NoDataFound";
+import ActivityHistoryDialog from "../../../../reusable-components/activity-history/ActivityHistoryDialog";
 
 const DARecommendationTable = ({
   submissionsList,

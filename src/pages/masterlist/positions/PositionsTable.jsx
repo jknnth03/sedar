@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -22,12 +22,11 @@ import RestoreIcon from "@mui/icons-material/Restore";
 import ShareLocationIcon from "@mui/icons-material/ShareLocation";
 import HomeRepairServiceIcon from "@mui/icons-material/HomeRepairService";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
-import NoDataFound from "../../../pages/NoDataFound";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import HeadcountPill from "./HeadcountPill";
 import JobRateToggle, { HIDDEN_JOB_RATE } from "./JobRateToggle";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 
-const ICON_BLUE = "rgb(33, 61, 112)";
 
 const HEADCOUNT_CELL_WIDTH = 110;
 

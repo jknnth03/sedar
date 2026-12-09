@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, TablePagination, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { TablePagination, Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import "../../../pages/GeneralStyle.scss";
 import {
@@ -8,7 +8,7 @@ import {
 } from "../../../features/api/monitoring/mdaMonitoringApi";
 import MDAForApprovalTable from "./MDAForApprovalTable";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
-import MDAMonitoringModal from "../../../components/modal/monitoring/MDAMonitoringModal";
+import MDAMonitoringModal from "../MDA/MDAMonitoringModal";
 
 const MDAForApproval = ({
   searchQuery,

@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Table,
   TableBody,
@@ -12,7 +11,7 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import NoDataFound from "../../../pages/NoDataFound";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 import {
   formatDate,

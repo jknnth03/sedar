@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { useDispatch } from "react-redux";
 import {
   Table,
@@ -31,8 +31,8 @@ import mainApi from "../../features/api/employee/mainApi";
 import moduleApi from "../../features/api/usermanagement/dashboardApi";
 import dayjs from "dayjs";
 import { styles } from "../forms/manpowerform/FormSubmissionStyles";
-import NoDataFound from "../NoDataFound";
-import ActivityHistoryDialog from "../zzzreusable/ActivityHistoryDialog";
+import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
+import ActivityHistoryDialog from "../../reusable-components/activity-history/ActivityHistoryDialog";
 
 const PendingRegistrationTable = ({
   pendingList = [],

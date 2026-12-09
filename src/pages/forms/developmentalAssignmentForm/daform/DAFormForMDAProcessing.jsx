@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -14,8 +14,8 @@ import {
   useResubmitFormSubmissionMutation,
   useCancelFormSubmissionMutation,
 } from "../../../../features/api/approvalsetting/formSubmissionApi";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
-import DAFormModal from "../../../../components/modal/form/DAForm/DAFormModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
+import DAFormModal from "./DaFormModal";
 
 const DAFormMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
   const { enqueueSnackbar } = useSnackbar();

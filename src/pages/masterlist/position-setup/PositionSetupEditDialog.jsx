@@ -23,8 +23,6 @@ import { useGetSuperiorOptionsQuery } from "../../../features/api/masterlist/pos
 import { useUpdatePositionSetupItemMutation } from "../../../features/api/masterlist/positionSetupApi";
 import { getErrorMessage, getResult } from "./positionSetupUtils";
 
-const NAVY = "rgb(33, 61, 112)";
-const NAVY_HOVER = "rgb(25, 45, 84)";
 
 const toList = (data) => {
   const result = getResult(data);

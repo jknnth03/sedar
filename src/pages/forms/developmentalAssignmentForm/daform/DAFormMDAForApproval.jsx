@@ -1,10 +1,4 @@
-import React, {
-  useState,
-  useMemo,
-  useCallback,
-  useEffect,
-  useRef,
-} from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -16,12 +10,12 @@ import {
 } from "../../../../features/api/forms/daformApi";
 import DAFormTable from "./DAFormTable";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
-import DAFormModal from "../../../../components/modal/form/DAForm/DaFormModal";
+import DAFormModal from "./DaFormModal";
 import {
   useResubmitFormSubmissionMutation,
   useCancelFormSubmissionMutation,
 } from "../../../../features/api/approvalsetting/formSubmissionApi";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const DAFormMDAForApproval = ({ searchQuery, dateFilters, onCancel }) => {
   const { enqueueSnackbar } = useSnackbar();
@@ -123,7 +117,6 @@ const DAFormMDAForApproval = ({ searchQuery, dateFilters, onCancel }) => {
   const handleSave = useCallback(
     async (formData, mode) => {
       if (isSubmittingRef.current) {
-        console.log("⚠️ Already submitting, ignoring duplicate call");
         return;
       }
 
@@ -132,7 +125,7 @@ const DAFormMDAForApproval = ({ searchQuery, dateFilters, onCancel }) => {
         setIsUpdating(true);
 
         if (mode === "edit" && selectedSubmissionId) {
-          const result = await updateDaSubmission({
+          await updateDaSubmission({
             id: selectedSubmissionId,
             data: formData,
           }).unwrap();

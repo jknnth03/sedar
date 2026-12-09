@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { PreviewSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -46,7 +47,7 @@ const DataChangeApprovalDialog = ({
     attachmentParams || { submissionId: null, attachmentId: null },
     {
       skip: !fileViewerOpen || !attachmentParams,
-    }
+    },
   );
 
   const handleApprove = () => {
@@ -127,7 +128,7 @@ const DataChangeApprovalDialog = ({
     const submissionData = approval?.submission || approval;
     const attachments = submissionData?.form_details?.attachments || [];
     const currentAttachment = attachments.find(
-      (att) => att.id === attachmentParams.attachmentId
+      (att) => att.id === attachmentParams.attachmentId,
     );
     return currentAttachment?.original_filename || "attachment.pdf";
   };
@@ -580,10 +581,7 @@ const DataChangeApprovalDialog = ({
         <DialogContent sx={styles.fileViewerContentStyles}>
           {isLoadingAttachment ? (
             <Box sx={styles.loadingBoxStyles}>
-              <CircularProgress size={48} />
-              <Typography variant="body1" sx={styles.loadingTextStyles}>
-                Loading attachment...
-              </Typography>
+              <PreviewSkeleton height={360} />
             </Box>
           ) : attachmentError ? (
             <Box sx={styles.loadingBoxStyles}>

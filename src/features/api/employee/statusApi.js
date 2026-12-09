@@ -172,7 +172,7 @@ const statusApi = sedarApi
           if (response && response.data) {
             if (Array.isArray(response.data)) {
               const status = response.data.find(
-                (item) => item.id == statusId || item.status_id == statusId
+                (item) => item.id == statusId || item.status_id == statusId,
               );
               return status ? { data: status } : null;
             } else if (
@@ -180,7 +180,7 @@ const statusApi = sedarApi
               Array.isArray(response.data.data)
             ) {
               const status = response.data.data.find(
-                (item) => item.id == statusId || item.status_id == statusId
+                (item) => item.id == statusId || item.status_id == statusId,
               );
               return status ? { data: status } : null;
             } else if (
@@ -239,7 +239,6 @@ const statusApi = sedarApi
           }
 
           if (formData) {
-            console.log("Using provided FormData");
             return {
               url: `employees/${employeeId}/statuses`,
               method: "POST",
@@ -253,7 +252,7 @@ const statusApi = sedarApi
           const hasNewFiles =
             statusEntries &&
             statusEntries.some(
-              (entry) => entry.employee_status_attachment instanceof File
+              (entry) => entry.employee_status_attachment instanceof File,
             );
 
           if (hasNewFiles || hasAttachmentFile) {
@@ -281,7 +280,7 @@ const statusApi = sedarApi
             if (otherFields.employee_status_attachment instanceof File) {
               formData.append(
                 "employee_status_attachment",
-                otherFields.employee_status_attachment
+                otherFields.employee_status_attachment,
               );
             }
 
@@ -292,13 +291,9 @@ const statusApi = sedarApi
                     key === "employee_status_attachment" &&
                     entry[key] instanceof File
                   ) {
-                    console.log(
-                      `Adding new file for entry ${index}:`,
-                      entry[key].name
-                    );
                     formData.append(
                       `status_entries[${index}][${key}]`,
-                      entry[key]
+                      entry[key],
                     );
                   } else if (
                     entry[key] !== undefined &&
@@ -309,28 +304,20 @@ const statusApi = sedarApi
                     key !== "canRemove" &&
                     key !== "isEditable"
                   ) {
-                    console.log(
-                      `Adding field ${key} for entry ${index}:`,
-                      entry[key]
-                    );
                     if (typeof entry[key] === "object" && entry[key] !== null) {
                       formData.append(
                         `status_entries[${index}][${key}]`,
-                        JSON.stringify(entry[key])
+                        JSON.stringify(entry[key]),
                       );
                     } else {
                       formData.append(
                         `status_entries[${index}][${key}]`,
-                        entry[key]
+                        entry[key],
                       );
                     }
                   }
                 });
               });
-            }
-
-            for (let [key, value] of formData.entries()) {
-              console.log(`${key}:`, value);
             }
 
             return {
@@ -412,7 +399,7 @@ const statusApi = sedarApi
                   ) {
                     formData.append(
                       `files[${index}][${fileKey}]`,
-                      file[fileKey]
+                      file[fileKey],
                     );
                   } else if (
                     file[fileKey] !== undefined &&
@@ -420,7 +407,7 @@ const statusApi = sedarApi
                   ) {
                     formData.append(
                       `files[${index}][${fileKey}]`,
-                      file[fileKey]
+                      file[fileKey],
                     );
                   }
                 });
@@ -430,7 +417,7 @@ const statusApi = sedarApi
             if (data.employee_status_attachment instanceof File) {
               formData.append(
                 "employee_status_attachment",
-                data.employee_status_attachment
+                data.employee_status_attachment,
               );
             }
 

@@ -1,3 +1,4 @@
+import { FormSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
 import { useState } from "react";
 import {
   Alert,
@@ -17,16 +18,15 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
-import { PdpSummary } from "../../../components/modal/da-task/PdpContent";
-import PdpView from "../../../components/modal/da-task/PdpView";
+import { PdpSummary } from "../../developmental-assignment/pdp/PdpContent";
+import PdpView from "../../developmental-assignment/pdp/PdpView";
 import {
   StyledDialog,
   StyledDialogActions,
   StyledDialogContent,
   StyledDialogTitle,
-} from "../../../components/modal/da-task/PdpModalStyles";
+} from "../../developmental-assignment/pdp/PdpModalStyles";
 
-const NAVY = "rgb(33, 61, 112)";
 
 // Used by the PDP and PDP 2 approvals. `approval` is empty until its details are loaded.
 const PdpApprovalDialog = ({
@@ -118,7 +118,7 @@ const PdpApprovalDialog = ({
             </Alert>
           ) : (
             <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-              <CircularProgress size={40} sx={{ color: "var(--accent-on-bg)" }} />
+              <FormSkeleton fields={6} />
             </Box>
           )}
         </StyledDialogContent>

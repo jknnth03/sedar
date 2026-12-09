@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Table,
   TableBody,
@@ -14,7 +13,7 @@ import {
 } from "@mui/material";
 import dayjs from "dayjs";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
-import NoDataFound from "../../NoDataFound";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 
 const MrfReceivingTable = ({
   submissionsList,

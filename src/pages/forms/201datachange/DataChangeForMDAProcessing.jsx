@@ -1,14 +1,7 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
-  Typography,
   Box,
   useTheme,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  CircularProgress,
 } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -20,10 +13,10 @@ import {
   useCreateMdaMutation,
   useUpdateMdaMutation,
 } from "../../../features/api/forms/mdaApi";
-import DataChangeModal from "../../../components/modal/form/DataChange/DataChangeModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import DataChangeModal from "./DataChangeModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
-import MDAFormModal from "../../../components/modal/form/MDAForm/MDAFormModal";
+import MDAFormModal from "../mda/mdaform/MDAFormModal";
 import DataChangeForApprovalTable from "../201datachange/DataChangeForapprovalTable";
 
 const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
@@ -137,7 +130,7 @@ const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
         if (data) {
           setSelectedSubmission(data);
         }
-      } catch (error) {
+      } catch  {
         enqueueSnackbar("Failed to load submission details", {
           variant: "error",
           autoHideDuration: 2000,
@@ -162,7 +155,7 @@ const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
         if (data) {
           setSelectedSubmission(data);
         }
-      } catch (error) {
+      } catch  {
         enqueueSnackbar("Failed to load submission details", {
           variant: "error",
           autoHideDuration: 2000,
@@ -187,7 +180,7 @@ const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
         if (data) {
           setSelectedSubmission(data);
         }
-      } catch (error) {
+      } catch  {
         enqueueSnackbar("Failed to load submission details", {
           variant: "error",
           autoHideDuration: 2000,

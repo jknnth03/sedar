@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -12,7 +12,6 @@ import {
   CircularProgress,
   Skeleton,
   Chip,
-  Divider,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
@@ -83,7 +82,6 @@ const EvaluationApprovalDialog = ({
   const formDetails = approval?.form_details || {};
   const objectives = formDetails.objectives || [];
   const recommendation = formDetails.recommendation || {};
-  const approvalHistory = approval?.approval_history || [];
   const status = approval?.status?.toLowerCase() || "pending";
   const isProcessed = status === "approved" || status === "rejected";
 

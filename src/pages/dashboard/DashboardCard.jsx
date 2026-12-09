@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { Box, Typography } from "@mui/material";
-import { BORDER, MUTED, NAVY } from "./dashboardStyles";
+import { BORDER, MUTED } from "./dashboardStyles";
 
 export const SectionTitle = ({ children }) => (
   <Typography

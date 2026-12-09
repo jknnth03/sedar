@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -33,7 +33,6 @@ const RegistrationApprovalDialog = ({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
 
-  const isReasonRequired = actionType === "reject";
   const canProceed =
     actionType === "approve" || (actionType === "reject" && comments.trim());
 
@@ -101,9 +100,6 @@ const RegistrationApprovalDialog = ({
     return submissionData.id || "N/A";
   };
 
-  const getConfirmButtonColor = () => {
-    return confirmAction === "approve" ? "success" : "error";
-  };
 
   const getConfirmButtonText = () => {
     return confirmAction === "approve" ? "APPROVE" : "REJECT";

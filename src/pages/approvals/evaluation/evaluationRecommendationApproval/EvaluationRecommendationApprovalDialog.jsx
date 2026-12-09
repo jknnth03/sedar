@@ -11,7 +11,6 @@ import {
   Box,
   CircularProgress,
   Skeleton,
-  Divider,
   Chip,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -85,8 +84,6 @@ const EvaluationRecommendationApprovalDialog = ({
   const formDetails = approval?.form_details || {};
   const objectives = formDetails?.objectives || [];
   const recommendation = formDetails?.recommendation || {};
-  const approvalHistory = approval?.approval_history || [];
-  const activityLog = approval?.activity_log || [];
   const status = approval?.status?.toLowerCase() || "pending";
   const isProcessed = status === "approved" || status === "rejected";
 

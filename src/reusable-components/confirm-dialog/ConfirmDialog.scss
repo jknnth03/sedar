@@ -1,0 +1,161 @@
+@use "../../styles/colors" as *;
+
+.MuiDialog-paper.cdialog {
+  border-radius: 14px;
+  background: $bg-paper;
+  background-image: none;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+  font-family: "Poppins", sans-serif;
+  overflow: hidden;
+}
+
+.cdialog {
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 28px 8px;
+  }
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+
+    svg {
+      font-size: calc(30px * var(--icon-scale, 1)) !important;
+    }
+
+    &--danger {
+      color: $status-error;
+      background: alpha($status-error, 12%);
+    }
+
+    &--warning {
+      color: $status-warning;
+      background: alpha($status-warning, 12%);
+    }
+
+    &--success,
+    &--restore {
+      color: $status-success;
+      background: alpha($status-success, 12%);
+    }
+
+    &--primary {
+      color: $accent-on-bg;
+      background: alpha($primary-main, 12%);
+    }
+  }
+
+  &__title {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  &__message {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: $text-secondary;
+
+    b,
+    strong {
+      color: $text-primary;
+    }
+  }
+
+  &__detail {
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: $bg-subtle;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: $text-muted;
+  }
+
+  &__extra {
+    width: 100%;
+    margin-top: 14px;
+    text-align: left;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 28px 24px;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 110px;
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-family: "Poppins", sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    color: #fff;
+    transition:
+      opacity 0.15s,
+      box-shadow 0.15s,
+      background 0.15s;
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &:hover:not(:disabled) {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    &--cancel {
+      color: $text-muted;
+      background: transparent;
+      border-color: $border-color;
+
+      &:hover:not(:disabled) {
+        color: $text-primary;
+        border-color: $text-muted;
+        box-shadow: none;
+      }
+    }
+
+    &--danger {
+      background: $status-error;
+    }
+
+    &--warning {
+      background: $status-warning;
+    }
+
+    &--success,
+    &--restore {
+      background: $status-success;
+    }
+
+    &--primary {
+      background: $primary-main;
+
+      [data-theme="dark"] & {
+        border-color: rgba(255, 255, 255, 0.14);
+      }
+    }
+  }
+}

@@ -1,18 +1,15 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import SearchBar from "../../../reusable-components/table-search/TableSearch";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
-  Paper,
   Typography,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
-  CircularProgress,
   TableRow,
   Box,
-  TextField,
   Button,
-  IconButton,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -21,7 +18,6 @@ import {
   useMediaQuery,
   Skeleton,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
@@ -33,10 +29,10 @@ import {
   useUpdatePositionKpisMutation,
   useGetPositionKpisQuery,
 } from "../../../features/api/evaluation/kpiApi";
-import KpiModal from "../../../components/modal/evaluation/KpiModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import KpiModal from "./KpiModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { kpiStyles } from "./KpiStyles";
-import NoDataFound from "../../NoDataFound";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -54,35 +50,9 @@ const useDebounce = (value, delay) => {
   return debouncedValue;
 };
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  isLoading = false,
-}) => {
-  const theme = useTheme();
-  const isVerySmall = useMediaQuery("(max-width:430px)");
-
-  return (
-    <Box sx={kpiStyles.searchContainer(isVerySmall)}>
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search Positions..."}
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon sx={kpiStyles.searchIcon(isLoading, isVerySmall)} />
-          ),
-          endAdornment: isLoading && (
-            <CircularProgress size={16} sx={kpiStyles.searchProgress} />
-          ),
-          sx: kpiStyles.searchTextField(isVerySmall, isLoading),
-        }}
-        sx={kpiStyles.searchInput(isVerySmall)}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search Positions..." />
+);
 
 const Kpi = () => {
   const theme = useTheme();
@@ -270,7 +240,7 @@ const Kpi = () => {
 
         refetch();
         handleModalClose();
-      } catch (error) {
+      } catch  {
         enqueueSnackbar("Failed to save KPIs. Please try again.", {
           variant: "error",
           autoHideDuration: 2000,

@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
@@ -10,9 +10,9 @@ import {
   useResubmitDataChangeSubmissionMutation,
 } from "../../../features/api/forms/datachangeApi";
 import DataChangeMDATable from "./DataChangeMDATable";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
-import DataChangeModal from "../../../components/modal/form/DataChange/DataChangeModal";
+import DataChangeModal from "./DataChangeModal";
 
 const DataChangeMDAInProgress = ({ searchQuery, dateFilters, onCancel }) => {
   const theme = useTheme();
@@ -22,7 +22,7 @@ const DataChangeMDAInProgress = ({ searchQuery, dateFilters, onCancel }) => {
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10
+    parseInt(queryParams?.rowsPerPage) || 10,
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSubmissionId, setSelectedSubmissionId] = useState(null);
@@ -115,7 +115,7 @@ const DataChangeMDAInProgress = ({ searchQuery, dateFilters, onCancel }) => {
     async (formData, mode, entryId) => {
       try {
         if (mode === "edit" && entryId) {
-          const response = await updateDataChangeSubmission({
+          await updateDataChangeSubmission({
             id: entryId,
             data: formData,
           }).unwrap();
@@ -132,17 +132,17 @@ const DataChangeMDAInProgress = ({ searchQuery, dateFilters, onCancel }) => {
           error?.data?.message || "Failed to update Data Change submission",
           {
             variant: "error",
-          }
+          },
         );
       }
     },
-    [updateDataChangeSubmission, enqueueSnackbar, refetchDetails, refetch]
+    [updateDataChangeSubmission, enqueueSnackbar, refetchDetails, refetch],
   );
 
   const handleResubmit = useCallback(
     async (entryId) => {
       try {
-        const response = await resubmitDataChangeSubmission(entryId).unwrap();
+        await resubmitDataChangeSubmission(entryId).unwrap();
 
         enqueueSnackbar("Data Change submission resubmitted successfully", {
           variant: "success",
@@ -157,12 +157,12 @@ const DataChangeMDAInProgress = ({ searchQuery, dateFilters, onCancel }) => {
           error?.data?.message || "Failed to resubmit Data Change submission",
           {
             variant: "error",
-          }
+          },
         );
         return false;
       }
     },
-    [resubmitDataChangeSubmission, enqueueSnackbar, refetchDetails, refetch]
+    [resubmitDataChangeSubmission, enqueueSnackbar, refetchDetails, refetch],
   );
 
   const handleCancel = useCallback(async (submissionId) => {
@@ -193,11 +193,11 @@ const DataChangeMDAInProgress = ({ searchQuery, dateFilters, onCancel }) => {
             page: targetPage,
             rowsPerPage: rowsPerPage,
           },
-          { retain: false }
+          { retain: false },
         );
       }
     },
-    [setQueryParams, rowsPerPage, queryParams]
+    [setQueryParams, rowsPerPage, queryParams],
   );
 
   const handleRowsPerPageChange = useCallback(
@@ -213,11 +213,11 @@ const DataChangeMDAInProgress = ({ searchQuery, dateFilters, onCancel }) => {
             page: newPage,
             rowsPerPage: newRowsPerPage,
           },
-          { retain: false }
+          { retain: false },
         );
       }
     },
-    [setQueryParams, queryParams]
+    [setQueryParams, queryParams],
   );
 
   const isLoadingState = queryLoading || isFetching;

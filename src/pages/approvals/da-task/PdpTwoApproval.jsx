@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import SearchBar from "../../../reusable-components/table-search/TableSearch";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
-  Paper,
   Typography,
   Table,
   TableBody,
@@ -8,22 +8,12 @@ import {
   TableContainer,
   TableHead,
   TablePagination,
-  CircularProgress,
   TableRow,
   Box,
-  TextField,
-  Chip,
-  Checkbox,
-  FormControlLabel,
-  IconButton,
   useTheme,
   useMediaQuery,
   Badge,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
-import SearchIcon from "@mui/icons-material/Search";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
@@ -34,16 +24,15 @@ import {
   useReturnPdpTwoMutation,
 } from "../../../features/api/approving/pdpTwoApprovalApi.js";
 import dayjs from "dayjs";
-import { createSubmissionApprovalStyles } from "../mrfApproval/SubmissionApprovalStyles.jsx";
 import PdpApprovalDialog from "./PdpApprovalDialog.jsx";
-import NoDataFound from "../../NoDataFound";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import {
   styles,
   StyledTabs,
   StyledTab,
 } from "../../forms/manpowerform/FormSubmissionStyles";
 
-import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../../reusable-components/skeletons/LoadingSkeletons";
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
     <div
@@ -80,76 +69,9 @@ const useDebounce = (value, delay) => {
   return debouncedValue;
 };
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: isVerySmall ? 1 : 1.5,
-      }}>
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search PDP2 Approvals..."}
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon
-              sx={{
-                color: isLoading ? "#ccc" : "var(--text-muted)",
-                marginRight: 1,
-                fontSize: isVerySmall ? "1.125rem" : "1.25rem",
-              }}
-            />
-          ),
-          endAdornment: isLoading && (
-            <CircularProgress size={16} sx={{ marginLeft: 1 }} />
-          ),
-          sx: {
-            height: "36px",
-            width: isVerySmall ? "100%" : "320px",
-            minWidth: isVerySmall ? "180px" : "280px",
-            backgroundColor: "var(--bg-paper)",
-            transition: "all 0.2s ease-in-out",
-            "& .MuiOutlinedInput-root": {
-              height: "36px",
-              "& fieldset": {
-                borderColor: "var(--border-color)",
-                transition: "border-color 0.2s ease-in-out",
-              },
-              "&:hover fieldset": {
-                borderColor: "var(--accent-on-bg)",
-              },
-              "&.Mui-focused fieldset": {
-                borderColor: "var(--accent-on-bg)",
-                borderWidth: "2px",
-              },
-              "&.Mui-disabled": {
-                backgroundColor: "var(--bg-subtle)",
-              },
-            },
-          },
-        }}
-        sx={{
-          flex: isVerySmall ? 1 : "0 0 auto",
-          "& .MuiInputBase-input": {
-            fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
-            "&::placeholder": {
-              opacity: 0.7,
-            },
-          },
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search PDP2 Approvals..." />
+);
 
 const PdpTwoApprovalTable = ({
   approvalStatus,
@@ -444,7 +366,8 @@ const PdpTwoApprovalTable = ({
             "& .MuiIconButton-root": {
               color: "var(--accent-on-bg)",
               "&:hover": {
-                backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+                backgroundColor:
+                  "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
               },
               "&.Mui-disabled": {
                 color: "#ccc",

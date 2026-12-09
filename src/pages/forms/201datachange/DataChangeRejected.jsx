@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -12,9 +12,9 @@ import {
 } from "../../../features/api/forms/datachangeApi";
 import { useShowDashboardQuery } from "../../../features/api/usermanagement/dashboardApi";
 import DataChangeForapprovalTable from "./DataChangeForapprovalTable";
-import DataChangeModal from "../../../components/modal/form/DataChange/DataChangeModal";
+import DataChangeModal from "./DataChangeModal";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const DataChangeRejected = ({
   searchQuery,

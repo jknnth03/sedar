@@ -1,3 +1,4 @@
+import SearchBar from "../../../reusable-components/table-search/TableSearch";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Typography,
@@ -8,55 +9,21 @@ import {
   TableHead,
   TableRow,
   Box,
-  TextField,
   Skeleton,
   Tooltip,
   useTheme,
   useMediaQuery,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import "../../../pages/GeneralStyle.scss";
 import { useGetShowOneRdfQuery } from "../../../features/api/masterlist/realonerdfApi";
-import CustomTablePagination from "../../../pages/zzzreusable/CustomTablePagination";
-import NoDataFound from "../../../pages/NoDataFound";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 import dayjs from "dayjs";
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-  const isMobile = useMediaQuery("(max-width:600px)");
-
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: isVerySmall ? 1 : 1.5,
-      }}>
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search charging..."}
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon sx={styles.searchIcon(isLoading, isVerySmall)} />
-          ),
-          sx: styles.searchInputProps(isLoading, isVerySmall, isMobile),
-        }}
-        sx={{
-          ...(isVerySmall
-            ? styles.searchTextFieldVerySmall
-            : styles.searchTextField),
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search charging..." />
+);
 
 const OneRdf = () => {
   const theme = useTheme();
@@ -85,7 +52,7 @@ const OneRdf = () => {
       status: "active",
       pagination: true,
     }),
-    [debouncedSearchQuery, page, rowsPerPage]
+    [debouncedSearchQuery, page, rowsPerPage],
   );
 
   const {
@@ -98,7 +65,7 @@ const OneRdf = () => {
 
   const oneRdfList = useMemo(
     () => oneRdfData?.result?.data || [],
-    [oneRdfData]
+    [oneRdfData],
   );
   const totalCount = oneRdfData?.result?.total || 0;
 
@@ -416,7 +383,7 @@ const OneRdf = () => {
                           <span style={styles.cellContentStyles}>
                             {oneRdf.updated_at
                               ? dayjs(oneRdf.updated_at).format(
-                                  isMobile ? "MMM D" : "MMM D, YYYY"
+                                  isMobile ? "MMM D" : "MMM D, YYYY",
                                 )
                               : "-"}
                           </span>

@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import DAFormModal from "../../../../components/modal/form/DAForm/DaFormModal";
+import DAFormModal from "./DaFormModal";
 import { useCancelFormSubmissionMutation } from "../../../../features/api/approvalsetting/formSubmissionApi";
 import {
   useGetDaSubmissionsQuery,
@@ -13,7 +13,7 @@ import {
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
 import "../../../../pages/GeneralStyle.scss";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import DAFormTable from "./DAFormTable";
 
 const DAFormRejected = ({

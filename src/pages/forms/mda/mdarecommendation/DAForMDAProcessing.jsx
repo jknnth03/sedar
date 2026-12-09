@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../../pages/GeneralStyle.scss";
@@ -13,9 +13,9 @@ import {
 } from "../../../../features/api/forms/mdaRecommendationApi";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import DAForMDAProcessingTable from "./DAForMDAProcessingTable";
-import ForMDAProcessingModal from "../../../../components/modal/form/MDARecommendation/ForMDAProcessingModal";
-import MDARecommendationModal from "../../../../components/modal/form/MDARecommendation/MDARecommendationModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import ForMDAProcessingModal from "./ForMDAProcessingModal";
+import MDARecommendationModal from "./MDARecommendationModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const DAForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
   const theme = useTheme();
@@ -168,7 +168,6 @@ const DAForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
   }, [selectedSubmissionId, triggerGetSubmission]);
 
   const handleCreateMDA = useCallback((data) => {
-    console.log("handleCreateMDA called with:", data);
     setViewModalOpen(false);
     setMdaSubmissionId(data.id);
     setMdaPrefillData(data.prefillData || null);

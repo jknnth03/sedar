@@ -1,3 +1,5 @@
+import SearchBar from "../../../reusable-components/table-search/TableSearch";
+import ConfirmDialog from "../../../reusable-components/confirm-dialog/ConfirmDialog";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Typography,
@@ -8,29 +10,20 @@ import {
   TableHead,
   TableRow,
   Box,
-  TextField,
-  Checkbox,
-  FormControlLabel,
   Button,
   IconButton,
   Menu,
   MenuItem,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   useTheme,
   useMediaQuery,
   Chip,
   Skeleton,
   Tooltip,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import ArchiveIcon from "@mui/icons-material/Archive";
 import AddIcon from "@mui/icons-material/Add";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import RestoreIcon from "@mui/icons-material/Restore";
-import HelpIcon from "@mui/icons-material/Help";
 import EditIcon from "@mui/icons-material/Edit";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
@@ -38,111 +31,14 @@ import {
   useDeleteJobrateMutation,
   useGetJobratesQuery,
 } from "../../../features/api/masterlist/jobratesApi";
-import JobRatesModal from "../../../components/modal/masterlist/JobRatesModal";
-import CustomTablePagination from "../../../pages/zzzreusable/CustomTablePagination";
-import NoDataFound from "../../../pages/NoDataFound";
+import JobRatesModal from "./JobratesModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  showArchived,
-  setShowArchived,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-  const isMobile = useMediaQuery("(max-width:600px)");
-
-  const iconColor = showArchived ? "#d32f2f" : "rgb(33, 61, 112)";
-  const labelColor = showArchived ? "#d32f2f" : "rgb(33, 61, 112)";
-
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: isVerySmall ? 1 : 1.5,
-      }}>
-      {isVerySmall ? (
-        <IconButton
-          onClick={() => setShowArchived(!showArchived)}
-          disabled={isLoading}
-          size="small"
-          sx={{
-            width: "36px",
-            height: "36px",
-            border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
-            borderRadius: "8px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
-            color: iconColor,
-            transition: "all 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: showArchived
-                ? "rgba(211, 47, 47, 0.08)"
-                : "var(--bg-subtle)",
-              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
-            },
-          }}>
-          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
-        </IconButton>
-      ) : (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={showArchived}
-              onChange={(e) => setShowArchived(e.target.checked)}
-              disabled={isLoading}
-              icon={<ArchiveIcon sx={{ color: iconColor }} />}
-              checkedIcon={<ArchiveIcon sx={{ color: iconColor }} />}
-              size="small"
-            />
-          }
-          label="ARCHIVED"
-          sx={{
-            margin: 0,
-            border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
-            borderRadius: "8px",
-            paddingLeft: "8px",
-            paddingRight: "12px",
-            height: "36px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
-            transition: "all 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: showArchived
-                ? "rgba(211, 47, 47, 0.08)"
-                : "var(--bg-subtle)",
-              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
-            },
-            "& .MuiFormControlLabel-label": {
-              fontSize: "0.75rem",
-              fontWeight: 600,
-              color: labelColor,
-              letterSpacing: "0.5px",
-            },
-          }}
-        />
-      )}
-
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search job rates..."}
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon sx={styles.searchIcon(isLoading, isVerySmall)} />
-          ),
-          sx: styles.searchInputProps(isLoading, isVerySmall, isMobile),
-        }}
-        sx={{
-          ...(isVerySmall
-            ? styles.searchTextFieldVerySmall
-            : styles.searchTextField),
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search job rates..." />
+);
 
 const JobRates = () => {
   const theme = useTheme();
@@ -177,7 +73,7 @@ const JobRates = () => {
       per_page: rowsPerPage,
       status: showArchived ? "inactive" : "active",
     }),
-    [debouncedSearchQuery, page, rowsPerPage, showArchived]
+    [debouncedSearchQuery, page, rowsPerPage, showArchived],
   );
 
   const {
@@ -193,7 +89,7 @@ const JobRates = () => {
 
   const jobrates = useMemo(
     () => backendData?.result?.data || [],
-    [backendData]
+    [backendData],
   );
   const totalCount = backendData?.result?.total || 0;
 
@@ -225,7 +121,7 @@ const JobRates = () => {
       setConfirmOpen(true);
       handleMenuClose(jobrate.id);
     },
-    [handleMenuClose]
+    [handleMenuClose],
   );
 
   const handleArchiveRestoreConfirm = async () => {
@@ -238,10 +134,10 @@ const JobRates = () => {
         selectedJobRate.deleted_at
           ? "Job rate restored successfully!"
           : "Job rate archived successfully!",
-        { variant: "success", autoHideDuration: 2000 }
+        { variant: "success", autoHideDuration: 2000 },
       );
       refetch();
-    } catch (error) {
+    } catch  {
       enqueueSnackbar("Action failed. Please try again.", {
         variant: "error",
         autoHideDuration: 2000,
@@ -264,7 +160,7 @@ const JobRates = () => {
       setModalOpen(true);
       handleMenuClose(jobrate.id);
     },
-    [handleMenuClose]
+    [handleMenuClose],
   );
 
   const handlePageChange = useCallback((event, newPage) => {
@@ -664,71 +560,29 @@ const JobRates = () => {
         </Box>
       </Box>
 
-      <Dialog
+      <ConfirmDialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{
-          sx: { borderRadius: 3 },
-        }}>
-        <DialogTitle>
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            mb={1}>
-            <HelpIcon sx={{ fontSize: "3.75rem", color: "#55b8ff" }} />
-          </Box>
-          <Typography
-            variant="h6"
-            fontWeight="bold"
-            textAlign="center"
-            color="rgb(33, 61, 112)">
-            Confirmation
-          </Typography>
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="body1" gutterBottom textAlign="center">
+        onConfirm={handleArchiveRestoreConfirm}
+        tone={selectedJobRate?.deleted_at ? "restore" : "danger"}
+        message={
+          <>
             Are you sure you want to{" "}
             <strong>
               {selectedJobRate?.deleted_at ? "restore" : "archive"}
             </strong>{" "}
             this job rate?
-          </Typography>
-          {selectedJobRate && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              textAlign="center"
-              sx={{ mt: 1 }}>
+          </>
+        }
+        detail={
+          selectedJobRate && (
+            <>
               {getPositionTitle(selectedJobRate)} -{" "}
               {getJobLevelName(selectedJobRate)}
-            </Typography>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Box
-            display="flex"
-            justifyContent="center"
-            width="100%"
-            gap={2}
-            mb={2}>
-            <Button
-              onClick={() => setConfirmOpen(false)}
-              variant="outlined"
-              color="error">
-              No
-            </Button>
-            <Button
-              onClick={handleArchiveRestoreConfirm}
-              variant="contained"
-              color="success">
-              Yes
-            </Button>
-          </Box>
-        </DialogActions>
-      </Dialog>
+            </>
+          )
+        }
+      />
 
       <JobRatesModal
         open={modalOpen}

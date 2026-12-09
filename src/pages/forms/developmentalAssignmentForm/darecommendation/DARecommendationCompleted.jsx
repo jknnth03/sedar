@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -12,8 +12,8 @@ import {
 import DARecommendationTable from "./DARecommendationTable";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import DARecommendationModal from "../../../../components/modal/form/DARecommendation/DARecommendationModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import DARecommendationModal from "./DARecommendationModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const DARecommendationCompleted = ({ searchQuery, dateFilters, onCancel }) => {
   const theme = useTheme();

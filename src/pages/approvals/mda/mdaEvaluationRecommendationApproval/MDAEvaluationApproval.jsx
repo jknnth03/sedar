@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import SearchBar from "../../../../reusable-components/table-search/TableSearch";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
-  Paper,
   Typography,
   Table,
   TableBody,
@@ -8,23 +8,13 @@ import {
   TableContainer,
   TableHead,
   TablePagination,
-  CircularProgress,
   TableRow,
   Box,
-  TextField,
   useTheme,
-  alpha,
   Chip,
   useMediaQuery,
-  Checkbox,
-  FormControlLabel,
-  IconButton,
   Badge,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
-import SearchIcon from "@mui/icons-material/Search";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../../pages/GeneralStyle.scss";
@@ -35,18 +25,17 @@ import {
   useRejectMDAEvaluationApprovalMutation,
 } from "../../../../features/api/approving/mdaEvaluationApprovalApi.js";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi.js";
-import { CONSTANT } from "../../../../config/router/index.jsx";
 import dayjs from "dayjs";
 import { createSubmissionApprovalStyles } from "../../mrfApproval/SubmissionApprovalStyles.jsx";
 import MDAEvaluationApprovalDialog from "./MDAEvaluationApprovalDialog.jsx";
-import NoDataFound from "../../../NoDataFound.jsx";
+import NoDataFound from "../../../../reusable-components/nodatafound/NoDataFound.jsx";
 import {
   styles,
   StyledTabs,
   StyledTab,
 } from "../../../forms/manpowerform/formSubmissionStyles.jsx";
 
-import { TableSkeletonRows } from "../../../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../../../reusable-components/skeletons/LoadingSkeletons";
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
     <div
@@ -83,79 +72,9 @@ const useDebounce = (value, delay) => {
   return debouncedValue;
 };
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: isVerySmall ? 1 : 1.5,
-      }}>
-      <TextField
-        placeholder={
-          isVerySmall ? "Search..." : "Search MDA Evaluation Approvals..."
-        }
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        disabled={isLoading}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon
-              sx={{
-                color: isLoading ? "#ccc" : "var(--text-muted)",
-                marginRight: 1,
-                fontSize: isVerySmall ? "1.125rem" : "1.25rem",
-              }}
-            />
-          ),
-          endAdornment: isLoading && (
-            <CircularProgress size={16} sx={{ marginLeft: 1 }} />
-          ),
-          sx: {
-            height: "36px",
-            width: isVerySmall ? "100%" : "380px",
-            minWidth: isVerySmall ? "180px" : "280px",
-            backgroundColor: "var(--bg-paper)",
-            transition: "all 0.2s ease-in-out",
-            "& .MuiOutlinedInput-root": {
-              height: "36px",
-              "& fieldset": {
-                borderColor: "var(--border-color)",
-                transition: "border-color 0.2s ease-in-out",
-              },
-              "&:hover fieldset": {
-                borderColor: "var(--accent-on-bg)",
-              },
-              "&.Mui-focused fieldset": {
-                borderColor: "var(--accent-on-bg)",
-                borderWidth: "2px",
-              },
-              "&.Mui-disabled": {
-                backgroundColor: "var(--bg-subtle)",
-              },
-            },
-          },
-        }}
-        sx={{
-          flex: isVerySmall ? 1 : "0 0 auto",
-          "& .MuiInputBase-input": {
-            fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
-            "&::placeholder": {
-              opacity: 0.7,
-            },
-          },
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search MDA Evaluation Approvals..." />
+);
 
 const MDAEvaluationApprovalTable = ({
   approvalStatus,
@@ -453,7 +372,8 @@ const MDAEvaluationApprovalTable = ({
             "& .MuiIconButton-root": {
               color: "var(--accent-on-bg)",
               "&:hover": {
-                backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+                backgroundColor:
+                  "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
               },
               "&.Mui-disabled": {
                 color: "#ccc",
@@ -561,9 +481,7 @@ const MDAEvaluationApproval = () => {
       }
 
       try {
-        const result = await approveMDAEvaluationApproval(
-          submission.id,
-        ).unwrap();
+        await approveMDAEvaluationApproval(submission.id).unwrap();
 
         enqueueSnackbar("MDA Evaluation approved successfully!", {
           variant: "success",
@@ -606,7 +524,7 @@ const MDAEvaluationApproval = () => {
           reason,
         };
 
-        const result = await rejectMDAEvaluationApproval(payload).unwrap();
+        await rejectMDAEvaluationApproval(payload).unwrap();
 
         enqueueSnackbar("MDA Evaluation returned successfully!", {
           variant: "success",

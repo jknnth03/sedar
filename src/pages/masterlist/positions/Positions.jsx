@@ -1,3 +1,4 @@
+import SearchBar from "../../../reusable-components/table-search/TableSearch";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   Typography,
@@ -5,131 +6,29 @@ import {
   Button,
   Chip,
   Box,
-  TextField,
-  Checkbox,
-  FormControlLabel,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import ArchiveIcon from "@mui/icons-material/Archive";
-import SearchIcon from "@mui/icons-material/Search";
 import {
   useDeletePositionMutation,
   useGetPositionsQuery,
   useLazyGetPositionByIdQuery,
 } from "../../../features/api/masterlist/positionsApi";
-import PositionsModal from "../../../components/modal/masterlist/PositionsModal";
+import PositionsModal from "./PositionsModal";
 import PositionDialog from "./PositionDialog";
 import CoaDialog from "./CoaDialog";
 import ChangeSuperiorDialog from "./ChangeSuperiorDialog";
 import PositionsTable from "./PositionsTable";
 import "../../../pages/GeneralStyle.scss";
 import { useSnackbar } from "notistack";
-import CustomTablePagination from "../../../pages/zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  showArchived,
-  setShowArchived,
-  isLoading = false,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-  const isMobile = useMediaQuery("(max-width:600px)");
-
-  const iconColor = showArchived ? "#d32f2f" : "rgb(33, 61, 112)";
-  const labelColor = showArchived ? "#d32f2f" : "rgb(33, 61, 112)";
-
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: isVerySmall ? 1 : 1.5,
-      }}>
-      {isVerySmall ? (
-        <IconButton
-          onClick={() => setShowArchived(!showArchived)}
-          disabled={isLoading}
-          size="small"
-          sx={{
-            width: "36px",
-            height: "36px",
-            border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
-            borderRadius: "8px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
-            color: iconColor,
-            transition: "all 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: showArchived
-                ? "rgba(211, 47, 47, 0.08)"
-                : "var(--bg-subtle)",
-              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
-            },
-          }}>
-          <ArchiveIcon sx={{ fontSize: "1.125rem" }} />
-        </IconButton>
-      ) : (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={showArchived}
-              onChange={(e) => setShowArchived(e.target.checked)}
-              disabled={isLoading}
-              icon={<ArchiveIcon sx={{ color: iconColor }} />}
-              checkedIcon={<ArchiveIcon sx={{ color: iconColor }} />}
-              size="small"
-            />
-          }
-          label="ARCHIVED"
-          sx={{
-            margin: 0,
-            border: `1px solid ${showArchived ? "#d32f2f" : "#ccc"}`,
-            borderRadius: "8px",
-            paddingLeft: "8px",
-            paddingRight: "12px",
-            height: "36px",
-            backgroundColor: showArchived ? "rgba(211, 47, 47, 0.04)" : "var(--bg-paper)",
-            transition: "all 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: showArchived
-                ? "rgba(211, 47, 47, 0.08)"
-                : "var(--bg-subtle)",
-              borderColor: showArchived ? "#d32f2f" : "var(--accent-on-bg)",
-            },
-            "& .MuiFormControlLabel-label": {
-              fontSize: "0.75rem",
-              fontWeight: 600,
-              color: labelColor,
-              letterSpacing: "0.5px",
-            },
-          }}
-        />
-      )}
-
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search positions..."}
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon sx={styles.searchIcon(isLoading, isVerySmall)} />
-          ),
-          sx: styles.searchInputProps(isLoading, isVerySmall, isMobile),
-        }}
-        sx={{
-          ...(isVerySmall
-            ? styles.searchTextFieldVerySmall
-            : styles.searchTextField),
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search positions..." />
+);
 
 const Positions = () => {
   const theme = useTheme();
@@ -266,7 +165,7 @@ const Positions = () => {
         const urlParts = position.position_attachment.split("/");
         const filename = urlParts[urlParts.length - 1];
         return decodeURIComponent(filename.split("?")[0]);
-      } catch (error) {
+      } catch  {
         return position.position_attachment;
       }
     }
@@ -445,7 +344,9 @@ const Positions = () => {
                     backgroundColor: "var(--palette-primary)",
                     color: "white",
                     borderRadius: "8px",
-                    "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
+                    "&:hover": {
+                      backgroundColor: "var(--palette-primary-dark)",
+                    },
                     "&:disabled": { backgroundColor: "var(--bg-subtle)" },
                   }}>
                   <AddIcon sx={{ fontSize: "1.125rem" }} />
@@ -458,7 +359,9 @@ const Positions = () => {
                   sx={{
                     ...styles.createButton,
                     backgroundColor: "var(--palette-primary)",
-                    "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
+                    "&:hover": {
+                      backgroundColor: "var(--palette-primary-dark)",
+                    },
                   }}>
                   CREATE
                 </Button>

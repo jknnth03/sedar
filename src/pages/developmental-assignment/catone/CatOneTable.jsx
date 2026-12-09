@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   Table,
   TableBody,
@@ -9,16 +9,15 @@ import {
   Box,
   Typography,
   Chip,
-  CircularProgress,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
 import { format, parseISO } from "date-fns";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
-import NoDataFound from "../../NoDataFound";
+import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import Overdue from "../../../assets/clock-alert.svg";
 
-import { TableSkeletonRows } from "../../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../../reusable-components/skeletons/LoadingSkeletons";
 const CatOneTable = ({
   submissionsList = [],
   isLoadingState = false,
@@ -69,7 +68,11 @@ const CatOneTable = ({
       },
       APPROVED: { bg: "#e8f5e9", color: "#2e7d32", label: "APPROVED" },
       REJECTED: { bg: "#ffebee", color: "#d32f2f", label: "RETURNED" },
-      CANCELLED: { bg: "var(--bg-subtle)", color: "var(--text-muted)", label: "CANCELLED" },
+      CANCELLED: {
+        bg: "var(--bg-subtle)",
+        color: "var(--text-muted)",
+        label: "CANCELLED",
+      },
       AWAITING_RESUBMISSION: {
         bg: "#f3e5f5",
         color: "#9c27b0",
@@ -109,7 +112,7 @@ const CatOneTable = ({
     if (!dateString) return "N/A";
     try {
       return format(parseISO(dateString), "MMM dd, yyyy");
-    } catch (error) {
+    } catch  {
       return "Invalid Date";
     }
   };

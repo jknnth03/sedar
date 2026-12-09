@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
@@ -8,8 +8,8 @@ import {
   useGetCatOneByIdQuery,
 } from "../../../features/api/da-task/catOneApi";
 import CatOneTable from "./CatOneTable";
-import CatOneModal from "../../../components/modal/da-task/CatOneModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CatOneModal from "./CatOneModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { useCancelFormSubmissionMutation } from "../../../features/api/approvalsetting/formSubmissionApi";
 import {
   useSaveCatOneAsDraftMutation,

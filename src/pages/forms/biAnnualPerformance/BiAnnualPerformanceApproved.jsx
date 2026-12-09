@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box, Dialog, DialogContent } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -13,10 +13,10 @@ import {
 } from "../../../features/api/forms/biAnnualPerformanceApi";
 import BiAnnualPerformanceTable from "./BiAnnualPerformanceTable";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
-import BiAnnualPerformanceModal from "../../../components/modal/form/BiAnnualPerformanceModal/BiAnnualPerformanceModal";
-import BiAnnualPrintingDialog from "../../../components/modal/form/BiAnnualPerformanceModal/BiAnnualPrintingDialog";
+import BiAnnualPerformanceModal from "./BiAnnualPerformanceModal";
+import BiAnnualPrintingDialog from "./BiAnnualPrintingDialog";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const BiAnnualPerformanceApproved = ({
   searchQuery,

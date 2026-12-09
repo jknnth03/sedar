@@ -8,7 +8,6 @@ import {
   TableRow,
 } from "@mui/material";
 
-const NAVY = "rgb(33, 61, 112)";
 const BORDER = "1px solid #d5dae3";
 
 const COLUMNS = [

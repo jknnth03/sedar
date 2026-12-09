@@ -1,19 +1,13 @@
+import SearchBar from "../../reusable-components/table-search/TableSearch";
 import * as React from "react";
 import Box from "@mui/material/Box";
 import {
-  Button,
   Typography,
-  TextField,
   Alert,
   Snackbar,
-  CircularProgress,
-  Badge,
   useMediaQuery,
   useTheme,
-  IconButton,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
-import FilterListIcon from "@mui/icons-material/FilterList";
 import GeneralInformation from "./Generalinformation.jsx";
 import Address from "./Address.jsx";
 import PositionsEmp from "../../pages/employees/Positionsemp.jsx";
@@ -27,7 +21,7 @@ import "../../pages/GeneralTable.scss";
 import "../../styles/mixins.scss";
 import { useRememberQueryParams } from "../../hooks/useRememberQueryParams.js";
 import useDebounce from "../../hooks/useDebounce";
-import EmployeeWizardForm from "../../components/modal/employee/multiFormModal/employeeWizardForm.jsx";
+import EmployeeWizardForm from "./employee-wizard/EmployeeWizardForm.jsx";
 import Status from "./Statuses.jsx";
 import { useShowDashboardQuery } from "../../features/api/usermanagement/dashboardApi.js";
 import FilterDialog from "./FilterDialog.jsx";
@@ -58,173 +52,11 @@ const TabPanel = ({ children, value, index, ...other }) => {
   );
 };
 
-const CustomSearchBar = ({
-  searchQuery,
-  setSearchQuery,
-  onOpenFilter,
-  isLoading = false,
-  activeFilterCount = 0,
-}) => {
-  const isVerySmall = useMediaQuery("(max-width:369px)");
-
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: isVerySmall ? 1 : 1.5,
-      }}>
-      <EmployeesExportButton isLoading={isLoading} />
-
-      {isVerySmall ? (
-        <IconButton
-          onClick={onOpenFilter}
-          disabled={isLoading}
-          size="small"
-          sx={{
-            width: "36px",
-            height: "36px",
-            border: "1px solid var(--accent-on-bg)",
-            borderRadius: "8px",
-            backgroundColor:
-              activeFilterCount > 0 ? "color-mix(in srgb, var(--palette-primary) 4%, transparent)" : "var(--bg-paper)",
-            color: "var(--accent-on-bg)",
-            transition: "all 0.2s ease-in-out",
-            position: "relative",
-            "&:hover": {
-              backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
-              borderColor: "var(--accent-on-bg)",
-            },
-          }}>
-          <FilterListIcon sx={{ fontSize: "1.125rem" }} />
-          {activeFilterCount > 0 && (
-            <Box
-              sx={{
-                position: "absolute",
-                top: -4,
-                right: -4,
-                backgroundColor: "var(--palette-primary)",
-                color: "white",
-                borderRadius: "50%",
-                width: "16px",
-                height: "16px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "0.625rem",
-                fontWeight: "bold",
-                border: "2px solid white",
-              }}>
-              {activeFilterCount}
-            </Box>
-          )}
-        </IconButton>
-      ) : (
-        <Button
-          variant="outlined"
-          onClick={onOpenFilter}
-          startIcon={<FilterListIcon />}
-          disabled={isLoading}
-          sx={{
-            margin: 0,
-            border: "1px solid var(--accent-on-bg)",
-            borderRadius: "8px",
-            paddingLeft: "12px",
-            paddingRight: "16px",
-            height: "36px",
-            minWidth: "100px",
-            backgroundColor:
-              activeFilterCount > 0 ? "color-mix(in srgb, var(--palette-primary) 4%, transparent)" : "var(--bg-paper)",
-            color: "var(--accent-on-bg)",
-            transition: "all 0.2s ease-in-out",
-            textTransform: "none",
-            fontWeight: 600,
-            fontSize: "0.75rem",
-            letterSpacing: "0.5px",
-            position: "relative",
-            "&:hover": {
-              backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
-              borderColor: "var(--accent-on-bg)",
-            },
-            "& .MuiButton-startIcon": {
-              marginRight: "6px",
-            },
-          }}>
-          FILTER
-          {activeFilterCount > 0 && (
-            <Box
-              sx={{
-                marginLeft: "8px",
-                backgroundColor: "var(--palette-primary)",
-                color: "white",
-                borderRadius: "10px",
-                padding: "2px 6px",
-                fontSize: "0.6875rem",
-                fontWeight: "bold",
-                minWidth: "20px",
-                textAlign: "center",
-              }}>
-              {activeFilterCount}
-            </Box>
-          )}
-        </Button>
-      )}
-
-      <TextField
-        placeholder={isVerySmall ? "Search..." : "Search employees..."}
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        size="small"
-        InputProps={{
-          startAdornment: (
-            <SearchIcon
-              sx={{
-                color: isLoading ? "#ccc" : "var(--text-muted)",
-                marginRight: 1,
-                fontSize: isVerySmall ? "1.125rem" : "1.25rem",
-              }}
-            />
-          ),
-          endAdornment: isLoading && (
-            <CircularProgress size={16} sx={{ marginLeft: 1 }} />
-          ),
-          sx: {
-            height: "36px",
-            width: "320px",
-            backgroundColor: "var(--bg-paper)",
-            transition: "all 0.2s ease-in-out",
-            "& .MuiOutlinedInput-root": {
-              height: "36px",
-              "& fieldset": {
-                borderColor: "var(--border-color)",
-                transition: "border-color 0.2s ease-in-out",
-              },
-              "&:hover fieldset": {
-                borderColor: "var(--accent-on-bg)",
-              },
-              "&.Mui-focused fieldset": {
-                borderColor: "var(--accent-on-bg)",
-                borderWidth: "2px",
-              },
-              "&.Mui-disabled": {
-                backgroundColor: "var(--bg-subtle)",
-              },
-            },
-          },
-        }}
-        sx={{
-          flex: isVerySmall ? 1 : "0 0 auto",
-          "& .MuiInputBase-input": {
-            fontSize: isVerySmall ? "0.8125rem" : "0.875rem",
-            "&::placeholder": {
-              opacity: 0.7,
-            },
-          },
-        }}
-      />
-    </Box>
-  );
-};
+const CustomSearchBar = (props) => (
+  <SearchBar {...props} placeholder="Search employees...">
+    <EmployeesExportButton isLoading={props.isLoading} />
+  </SearchBar>
+);
 
 function EmployeeInformation() {
   const theme = useTheme();
@@ -424,11 +256,6 @@ function EmployeeInformation() {
     [setQueryParams, searchQuery, tabMap],
   );
 
-  const handleOpenModal = React.useCallback((mode = "create", data = null) => {
-    setModalMode(mode);
-    setEditData(data);
-    setOpenModal(true);
-  }, []);
 
   const handleCloseModal = React.useCallback(() => {
     setOpenModal(false);
@@ -456,7 +283,7 @@ function EmployeeInformation() {
         }
 
         handleCloseModal();
-      } catch (error) {
+      } catch  {
         setNotification({
           open: true,
           message: `Failed to ${mode} employee. Please try again.`,

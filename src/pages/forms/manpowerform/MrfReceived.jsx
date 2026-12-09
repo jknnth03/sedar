@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -9,8 +9,8 @@ import {
 } from "../../../features/api/forms/mrfApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import MrfTable from "./MrfTable";
-import FormSubmissionModal from "../../../components/modal/form/ManpowerForm/FormSubmissionModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import FormSubmissionModal from "./FormSubmissionModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const MrfReceived = ({ searchQuery, dateFilters }) => {
   const { enqueueSnackbar } = useSnackbar();
@@ -69,7 +69,6 @@ const MrfReceived = ({ searchQuery, dateFilters }) => {
     data: submissionsData,
     isLoading: queryLoading,
     isFetching,
-    refetch,
     error,
   } = useGetMrfSubmissionsQuery(apiQueryParams, {
     refetchOnMountOrArgChange: true,

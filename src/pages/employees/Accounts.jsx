@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import ConfirmDialog from "../../reusable-components/confirm-dialog/ConfirmDialog";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Paper,
   Typography,
@@ -7,19 +8,12 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  CircularProgress,
   TableRow,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
   Box,
   Chip,
   useTheme,
   alpha,
 } from "@mui/material";
-import { Help as HelpIcon } from "@mui/icons-material";
 import { useSnackbar } from "notistack";
 import {
   useGetAccountsQuery,
@@ -28,12 +22,12 @@ import {
 import "../../pages/GeneralStyle.scss";
 import "../../pages/GeneralTable.scss";
 import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
-import EmployeeWizardForm from "../../components/modal/employee/multiFormModal/EmployeeWizardForm";
+import EmployeeWizardForm from "./employee-wizard/EmployeeWizardForm";
 import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainApi";
-import CustomTablePagination from "../zzzreusable/CustomTablePagination";
-import NoDataFound from "../NoDataFound";
+import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
+import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
 
-import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../reusable-components/skeletons/LoadingSkeletons";
 const Accounts = ({
   searchQuery: parentSearchQuery,
   showArchived: parentShowArchived,
@@ -143,13 +137,6 @@ const Accounts = ({
 
   const totalCount = useMemo(() => accounts?.result?.total || 0, [accounts]);
 
-  const handleArchiveRestoreClick = useCallback((account, event) => {
-    if (event) {
-      event.stopPropagation();
-    }
-    setSelectedAccount(account);
-    setConfirmOpen(true);
-  }, []);
 
   const handleArchiveRestoreConfirm = async () => {
     if (!selectedAccount) return;
@@ -163,7 +150,7 @@ const Accounts = ({
         { variant: "success", autoHideDuration: 2000 },
       );
       refetch();
-    } catch (error) {
+    } catch  {
       enqueueSnackbar("Action failed. Please try again.", {
         variant: "error",
         autoHideDuration: 2000,
@@ -174,41 +161,8 @@ const Accounts = ({
     }
   };
 
-  const openWizard = useCallback(
-    async (account, mode) => {
-      try {
-        const response = await getSingleEmployee(
-          account?.employee?.id,
-        ).unwrap();
 
-        setWizardInitialData(response?.result);
-        setWizardMode(mode);
-        setWizardOpen(true);
-      } catch (error) {
-        enqueueSnackbar("Failed to load employee details", {
-          variant: "error",
-          autoHideDuration: 2000,
-        });
-      }
-    },
-    [getSingleEmployee, enqueueSnackbar],
-  );
 
-  const handleViewEmployee = useCallback(
-    async (account, event) => {
-      if (event) event.stopPropagation();
-      await openWizard(account, "view");
-    },
-    [openWizard],
-  );
-
-  const handleEditEmployee = useCallback(
-    async (account, event) => {
-      if (event) event.stopPropagation();
-      await openWizard(account, "edit");
-    },
-    [openWizard],
-  );
 
   const handleRowClick = useCallback(
     async (account) => {
@@ -220,7 +174,7 @@ const Accounts = ({
         setWizardInitialData(response?.result);
         setWizardMode("view");
         setWizardOpen(true);
-      } catch (error) {
+      } catch  {
         enqueueSnackbar("Failed to load employee details", {
           variant: "error",
           autoHideDuration: 2000,
@@ -531,72 +485,22 @@ const Accounts = ({
         />
       </Paper>
 
-      <Dialog
+      <ConfirmDialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{
-          sx: { borderRadius: 3 },
-        }}>
-        <DialogTitle>
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            mb={1}>
-            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
-          </Box>
-          <Typography
-            variant="h6"
-            fontWeight="bold"
-            textAlign="center"
-            color="rgb(33, 61, 112)">
-            Confirmation
-          </Typography>
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="body1" gutterBottom textAlign="center">
+        onConfirm={handleArchiveRestoreConfirm}
+        tone={selectedAccount?.deleted_at ? "restore" : "danger"}
+        message={
+          <>
             Are you sure you want to{" "}
             <strong>
               {selectedAccount?.deleted_at ? "restore" : "archive"}
             </strong>{" "}
             this account?
-          </Typography>
-          {selectedAccount && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              textAlign="center"
-              sx={{ mt: 1 }}>
-              {formatEmployeeName(selectedAccount.employee)}
-            </Typography>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Box
-            display="flex"
-            justifyContent="center"
-            width="100%"
-            gap={2}
-            mb={2}>
-            <Button
-              onClick={() => setConfirmOpen(false)}
-              variant="outlined"
-              color="error"
-              sx={{ borderRadius: 2, minWidth: 80 }}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleArchiveRestoreConfirm}
-              variant="contained"
-              color="success"
-              sx={{ borderRadius: 2, minWidth: 80 }}>
-              Confirm
-            </Button>
-          </Box>
-        </DialogActions>
-      </Dialog>
+          </>
+        }
+        detail={selectedAccount && formatEmployeeName(selectedAccount.employee)}
+      />
 
       <EmployeeWizardForm
         open={wizardOpen}

@@ -1,17 +1,13 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { Box, TablePagination } from "@mui/material";
+import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../pages/GeneralStyle.scss";
 import { useGetPendingEmployeesQuery } from "../../features/api/employee/pendingApi";
 import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainApi";
-import pendingApi from "../../features/api/employee/pendingApi";
-import mainApi from "../../features/api/employee/mainApi";
-import moduleApi from "../../features/api/usermanagement/dashboardApi";
 import PendingRegistrationTable from "./PendingRegistrationTable";
-import { styles } from "../forms/manpowerform/FormSubmissionStyles";
-import CustomTablePagination from "../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
 
 const PendingRegistrationForapproval = ({
   searchQuery,

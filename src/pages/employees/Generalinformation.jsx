@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Paper,
   Typography,
@@ -7,7 +7,6 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  CircularProgress,
   TableRow,
   Box,
   Chip,
@@ -17,13 +16,13 @@ import {
 import { useSnackbar } from "notistack";
 import { useGetGeneralsQuery } from "../../features/api/employee/generalApi";
 import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
-import EmployeeWizardForm from "../../components/modal/employee/multiFormModal/EmployeeWizardForm";
+import EmployeeWizardForm from "./employee-wizard/EmployeeWizardForm";
 import "../../pages/GeneralStyle.scss";
 import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainApi";
-import CustomTablePagination from "../zzzreusable/CustomTablePagination";
-import NoDataFound from "../NoDataFound";
+import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
+import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
 
-import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../reusable-components/skeletons/LoadingSkeletons";
 const General = ({
   searchQuery: parentSearchQuery,
   debounceValue: parentDebounceValue,
@@ -126,18 +125,6 @@ const General = ({
 
   const totalCount = useMemo(() => employees?.result?.total || 0, [employees]);
 
-  const handleSearchChange = useCallback(
-    (event) => {
-      const value = event.target.value;
-
-      if (onSearchChange) {
-        onSearchChange(value);
-      }
-
-      setPage(1);
-    },
-    [onSearchChange],
-  );
 
   const openWizard = useCallback(
     async (general, mode) => {

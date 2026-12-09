@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -11,9 +11,9 @@ import {
 } from "../../../../features/api/forms/evaluationFormApi";
 import EvaluationFormTable from "./EvaluationFormTable";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
-import EvaluationFormModal from "../../../../components/modal/form/EvaluationForm/EvaluationFormModal";
+import EvaluationFormModal from "./EvaluationFormModal";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const EvaluationFormRejected = ({ searchQuery, dateFilters, onCancel }) => {
   const { enqueueSnackbar } = useSnackbar();

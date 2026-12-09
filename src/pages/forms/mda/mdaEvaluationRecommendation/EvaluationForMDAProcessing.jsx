@@ -1,11 +1,10 @@
-import React, {
+import {
   useState,
   useMemo,
   useCallback,
   useEffect,
-  useRef,
 } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../../pages/GeneralStyle.scss";
@@ -19,9 +18,9 @@ import {
 } from "../../../../features/api/forms/mdaEvaluationRecommendationApi";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import EvaluationForMDAProcessingTable from "./EvaluationForMDAProcessingTable";
-import ForEvaluationProcessingModal from "../../../../components/modal/form/MDAEvaluationRecommendationModal/ForEvaluationProcessingModal";
-import MDAEvaluationRecommendationModal from "../../../../components/modal/form/MDAEvaluationRecommendationModal/MDAEvaluationRecommendationModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import ForEvaluationProcessingModal from "./ForEvaluationProcessingModal";
+import MDAEvaluationRecommendationModal from "./MDAEvaluationRecommendationModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const EvaluationForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
   const theme = useTheme();

@@ -9,11 +9,11 @@ import {
   useResubmitDaSubmissionMutation,
 } from "../../../../features/api/forms/daRecommentdationApi";
 import "../../../../pages/GeneralStyle.scss";
-import DARecommendationModal from "../../../../components/modal/form/DARecommendation/DARecommendationModal";
+import DARecommendationModal from "./DARecommendationModal";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import DARecommendationTable from "./DARecommendationTable";
 
 const DARecommendationMDAInProgress = ({

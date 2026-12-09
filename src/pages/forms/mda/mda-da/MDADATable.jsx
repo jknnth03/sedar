@@ -21,9 +21,9 @@ import RestoreIcon from "@mui/icons-material/Restore";
 import CancelIcon from "@mui/icons-material/Cancel";
 import dayjs from "dayjs";
 
-import ActivityHistoryDialog from "../../../zzzreusable/ActivityHistoryDialog";
+import ActivityHistoryDialog from "../../../../reusable-components/activity-history/ActivityHistoryDialog";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import NoDataFound from "../../../NoDataFound";
+import NoDataFound from "../../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../manpowerform/formSubmissionStyles";
 
 const MDADATable = ({

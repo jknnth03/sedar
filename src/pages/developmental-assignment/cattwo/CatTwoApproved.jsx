@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -9,8 +9,8 @@ import {
 } from "../../../features/api/da-task/catTwoApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import CatTwoTable from "./CatTwoTable";
-import CatTwoModal from "../../../components/modal/da-task/CatTwoModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CatTwoModal from "./CatTwoModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const CatTwoApproved = ({ searchQuery, dateFilters }) => {
   const theme = useTheme();

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -11,9 +11,9 @@ import {
 } from "../../../../features/api/forms/daformApi";
 import DAFormTable from "./DAFormTable";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
-import DAFormModal from "../../../../components/modal/form/DAForm/DaFormModal";
+import DAFormModal from "./DaFormModal";
 
 const DAFormAwaitingResubmission = ({
   searchQuery,

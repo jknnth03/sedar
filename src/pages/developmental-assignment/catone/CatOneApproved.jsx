@@ -1,14 +1,7 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
-  Typography,
   Box,
   useTheme,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  CircularProgress,
 } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -16,11 +9,10 @@ import "../../../pages/GeneralStyle.scss";
 import {
   useGetCatOneTaskQuery,
   useGetCatOneByIdQuery,
-  useGetCatOneScoreQuery,
 } from "../../../features/api/da-task/catOneApi";
 import CatOneTable from "./CatOneTable";
-import CatOneModal from "../../../components/modal/da-task/CatOneModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CatOneModal from "./CatOneModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 
 const CatOneApproved = ({
   searchQuery,

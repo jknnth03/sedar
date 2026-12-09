@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import { Box, Typography } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 
-const NAVY = "rgb(33, 61, 112)";
 const LINE = "1px solid #eef0f3";
 
 // By rating value: 3 Exceeds, 2 Meets, 1 Needs Improvement. Only Needs Improvement is red.

@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
@@ -11,8 +11,8 @@ import {
 } from "../../../features/api/da-task/catTwoApi";
 import { useShowDashboardQuery } from "../../../features/api/usermanagement/dashboardApi";
 import CatTwoTable from "./CatTwoTable";
-import CatTwoModal from "../../../components/modal/da-task/CatTwoModal";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CatTwoModal from "./CatTwoModal";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { useCancelFormSubmissionMutation } from "../../../features/api/approvalsetting/formSubmissionApi";
 
 const CatTwoForSubmission = ({

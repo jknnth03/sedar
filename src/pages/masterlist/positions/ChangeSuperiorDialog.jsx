@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -52,7 +52,6 @@ const extractList = (data) => {
   return [];
 };
 
-const NAVY = "rgb(33, 61, 112)";
 
 const ChangeSuperiorDialog = ({
   open,

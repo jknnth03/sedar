@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -13,8 +13,8 @@ import {
 import EvaluationRecommendationTable from "./EvaluationRecommendationTable";
 import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
-import EvaluationRecommendationModal from "../../../../components/modal/form/EvaluationRecommendation/EvaluationRecommendationModal";
-import CustomTablePagination from "../../../zzzreusable/CustomTablePagination";
+import EvaluationRecommendationModal from "./EvaluationRecommendationModal";
+import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 
 const EvaluationRecommendationForApproval = ({ searchQuery, dateFilters }) => {
   const theme = useTheme();
@@ -122,9 +122,7 @@ const EvaluationRecommendationForApproval = ({ searchQuery, dateFilters }) => {
     async (formattedData, entryId) => {
       setModalLoading(true);
       try {
-        console.log("Sending to API:", formattedData);
-
-        const response = await submitEvaluationRecommendation({
+        await submitEvaluationRecommendation({
           id: entryId,
           body: formattedData,
         }).unwrap();
@@ -160,9 +158,7 @@ const EvaluationRecommendationForApproval = ({ searchQuery, dateFilters }) => {
     async (formattedData, mode, entryId) => {
       setModalLoading(true);
       try {
-        console.log("Updating evaluation:", formattedData);
-
-        const response = await submitEvaluationRecommendation({
+        await submitEvaluationRecommendation({
           id: entryId,
           body: formattedData,
         }).unwrap();

@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import ConfirmDialog from "../../reusable-components/confirm-dialog/ConfirmDialog";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Paper,
   Typography,
@@ -7,19 +8,12 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  CircularProgress,
   TableRow,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
   Box,
   Chip,
   useTheme,
   alpha,
 } from "@mui/material";
-import { Help as HelpIcon } from "@mui/icons-material";
 import { useSnackbar } from "notistack";
 import {
   useGetContactsQuery,
@@ -28,12 +22,12 @@ import {
 import "../../pages/GeneralStyle.scss";
 import "../../pages/GeneralTable.scss";
 import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
-import EmployeeWizardForm from "../../components/modal/employee/multiFormModal/EmployeeWizardForm";
+import EmployeeWizardForm from "./employee-wizard/EmployeeWizardForm";
 import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainApi";
-import CustomTablePagination from "../zzzreusable/CustomTablePagination";
-import NoDataFound from "../NoDataFound";
+import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
+import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
 
-import { TableSkeletonRows } from "../../components/skeletons/LoadingSkeletons";
+import { TableSkeletonRows } from "../../reusable-components/skeletons/LoadingSkeletons";
 const Contacts = ({
   searchQuery: parentSearchQuery,
   showArchived: parentShowArchived,
@@ -62,7 +56,6 @@ const Contacts = ({
   const debounceValue =
     parentDebounceValue !== undefined ? parentDebounceValue : searchQuery;
 
-  const [menuAnchor, setMenuAnchor] = useState({});
   const [getSingleEmployee] = useLazyGetSingleEmployeeQuery();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectedContact, setSelectedContact] = useState(null);
@@ -144,27 +137,6 @@ const Contacts = ({
 
   const totalCount = useMemo(() => contacts?.result?.total || 0, [contacts]);
 
-  const handleMenuOpen = useCallback((event, contactId) => {
-    event.stopPropagation();
-    setMenuAnchor((prev) => ({ ...prev, [contactId]: event.currentTarget }));
-  }, []);
-
-  const handleMenuClose = useCallback((contactId) => {
-    setMenuAnchor((prev) => ({ ...prev, [contactId]: null }));
-  }, []);
-
-  const handleArchiveRestoreClick = useCallback(
-    (contact, event) => {
-      if (event) {
-        event.stopPropagation();
-      }
-      setSelectedContact(contact);
-      setConfirmOpen(true);
-      handleMenuClose(contact.id);
-    },
-    [handleMenuClose],
-  );
-
   const handleArchiveRestoreConfirm = async () => {
     if (!selectedContact) return;
 
@@ -177,7 +149,7 @@ const Contacts = ({
         { variant: "success", autoHideDuration: 2000 },
       );
       refetch();
-    } catch (error) {
+    } catch {
       enqueueSnackbar("Action failed. Please try again.", {
         variant: "error",
         autoHideDuration: 2000,
@@ -198,7 +170,7 @@ const Contacts = ({
         setWizardInitialData(response?.result);
         setWizardMode(mode);
         setWizardOpen(true);
-      } catch (error) {
+      } catch {
         enqueueSnackbar("Failed to load employee details", {
           variant: "error",
           autoHideDuration: 2000,
@@ -206,24 +178,6 @@ const Contacts = ({
       }
     },
     [getSingleEmployee, enqueueSnackbar],
-  );
-
-  const handleViewEmployee = useCallback(
-    async (contact, event) => {
-      if (event) event.stopPropagation();
-      handleMenuClose(contact.id);
-      await openWizard(contact, "view");
-    },
-    [handleMenuClose, openWizard],
-  );
-
-  const handleEditEmployee = useCallback(
-    async (contact, event) => {
-      if (event) event.stopPropagation();
-      handleMenuClose(contact.id);
-      await openWizard(contact, "edit");
-    },
-    [handleMenuClose, openWizard],
   );
 
   const handleRowClick = useCallback(
@@ -556,72 +510,22 @@ const Contacts = ({
         />
       </Paper>
 
-      <Dialog
+      <ConfirmDialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{
-          sx: { borderRadius: 3 },
-        }}>
-        <DialogTitle>
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            mb={1}>
-            <HelpIcon sx={{ fontSize: "3.75rem", color: "#ff4400" }} />
-          </Box>
-          <Typography
-            variant="h6"
-            fontWeight="bold"
-            textAlign="center"
-            color="rgb(33, 61, 112)">
-            Confirmation
-          </Typography>
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="body1" gutterBottom textAlign="center">
+        onConfirm={handleArchiveRestoreConfirm}
+        tone={selectedContact?.deleted_at ? "restore" : "danger"}
+        message={
+          <>
             Are you sure you want to{" "}
             <strong>
               {selectedContact?.deleted_at ? "restore" : "archive"}
             </strong>{" "}
             this contact?
-          </Typography>
-          {selectedContact && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              textAlign="center"
-              sx={{ mt: 1 }}>
-              {formatEmployeeName(selectedContact.employee)}
-            </Typography>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Box
-            display="flex"
-            justifyContent="center"
-            width="100%"
-            gap={2}
-            mb={2}>
-            <Button
-              onClick={() => setConfirmOpen(false)}
-              variant="outlined"
-              color="error"
-              sx={{ borderRadius: 2, minWidth: 80 }}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleArchiveRestoreConfirm}
-              variant="contained"
-              color="success"
-              sx={{ borderRadius: 2, minWidth: 80 }}>
-              Confirm
-            </Button>
-          </Box>
-        </DialogActions>
-      </Dialog>
+          </>
+        }
+        detail={selectedContact && formatEmployeeName(selectedContact.employee)}
+      />
 
       <EmployeeWizardForm
         open={wizardOpen}

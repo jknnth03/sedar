@@ -3,7 +3,7 @@ import {
   getRequiredDocuments,
   isAdditionalManpower,
   isReplacementDueToEmployeeMovement,
-} from "../../components/modal/form/ManpowerForm/formSubmissionUtils";
+} from "../../pages/forms/manpowerform/formSubmissionUtils";
 
 // Job level, expected salary and the position (except Additional Manpower) are filled in by the backend.
 export const createFormSubmissionSchema = (mode = "create") => {

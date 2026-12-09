@@ -1,21 +1,16 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
-  Paper,
-  Typography,
   TablePagination,
-  CircularProgress,
   Box,
-  TextField,
   useTheme,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
 import MRFMonitoringTable from "./MRFMonitoringTable";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
 import { useGetMRFSubmissionsQuery } from "../../../features/api/monitoring/mrfMonitoringApi";
-import MrfMonitoringModal from "../../../components/modal/monitoring/MrfMonitoringModal";
+import MrfMonitoringModal from "./MRFMonitoringModal";
 
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -88,7 +83,6 @@ const MRFMonitoringRejected = ({ searchQuery, startDate, endDate }) => {
     data: submissionsData,
     isLoading: queryLoading,
     isFetching,
-    refetch,
     error,
   } = useGetMRFSubmissionsQuery(queryParams, {
     refetchOnMountOrArgChange: true,
@@ -100,10 +94,6 @@ const MRFMonitoringRejected = ({ searchQuery, startDate, endDate }) => {
     [submissionsData]
   );
 
-  const handleSearchChange = useCallback((newSearchQuery) => {
-    setLocalSearchQuery(newSearchQuery);
-    setPage(1);
-  }, []);
 
   const handleRowClick = useCallback((submission) => {
     setSelectedSubmissionId(submission.id);

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Box,
   useTheme,
@@ -16,7 +16,7 @@ import "../../../pages/GeneralStyle.scss";
 import { useGetPdpListQuery } from "../../../features/api/da-task/pdpApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import PdpTable from "./PdpTable";
-import CustomTablePagination from "../../zzzreusable/CustomTablePagination";
+import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { useCancelFormSubmissionMutation } from "../../../features/api/approvalsetting/formSubmissionApi";
 
 const PdpApproved = ({ searchQuery, dateFilters, onRowClick, onCancel }) => {
