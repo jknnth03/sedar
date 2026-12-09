@@ -16,6 +16,7 @@ import { useRememberQueryParams } from "../../../../hooks/useRememberQueryParams
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
 import EvaluationRecommendationModal from "./EvaluationRecommendationModal";
 import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
+import { getApiErrorMessage } from "../../../../utils/apiError";
 
 const EvaluationRecommendationAwaitingResubmission = ({
   searchQuery,
@@ -28,7 +29,7 @@ const EvaluationRecommendationAwaitingResubmission = ({
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10,
+    parseInt(queryParams?.rowsPerPage) || 25,
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSubmissionId, setSelectedSubmissionId] = useState(null);
@@ -102,8 +103,8 @@ const EvaluationRecommendationAwaitingResubmission = ({
 
       try {
         await triggerGetSubmission(submission.id);
-      } catch  {
-        enqueueSnackbar("Failed to fetch submission details", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to fetch submission details"), {
           variant: "error",
           autoHideDuration: 2000,
         });

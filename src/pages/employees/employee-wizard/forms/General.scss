@@ -12,22 +12,8 @@
       border-radius: 8px;
     }
 
-    // Label color styling
-    .MuiInputLabel-root {
-      color: var(--accent-on-bg) !important;
-
-      &.Mui-focused {
-        color: var(--accent-on-bg) !important;
-      }
-    }
-
-    .MuiFormLabel-root {
-      color: var(--accent-on-bg) !important;
-
-      &.Mui-focused {
-        color: var(--accent-on-bg) !important;
-      }
-    }
+    // Labels keep the default colour, like every other field in the wizard
+    // (they were navy on these fields only).
   }
 
   &__text-field {

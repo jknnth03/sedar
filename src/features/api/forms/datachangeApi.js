@@ -290,6 +290,43 @@ const dataChangeApi = sedarApi
         },
       }),
 
+      // Concern 17: pick a position, get all its employees.
+      getReevaluationPositions: build.query({
+        query: () => ({ url: "positions/manpower-options?pagination=none" }),
+        providesTags: ["dataChangeOptions"],
+      }),
+
+      getReevaluationEmployees: build.query({
+        query: (positionId) => ({
+          url: `positions/${positionId}/employees?pagination=none`,
+        }),
+        providesTags: ["dataChangeSubmissions"],
+      }),
+
+      // Its own name: two other files both define "getAllJobLevels".
+      getReevaluationJobLevels: build.query({
+        query: () => ({ url: "job-levels?pagination=none&status=active" }),
+        providesTags: ["dataChangeOptions"],
+      }),
+
+      // One data change per ticked employee, all or nothing (B37).
+      createReevaluation: build.mutation({
+        query: (body) => ({
+          url: "form-submissions/re-evaluation",
+          method: "POST",
+          body,
+        }),
+        invalidatesTags: ["dataChangeSubmissions"],
+        async onQueryStarted(arg, { dispatch, queryFulfilled }) {
+          try {
+            await queryFulfilled;
+            dispatch(
+              dashboardApi.util.invalidateTags(["Dashboard", "Notifications"])
+            );
+          } catch (err) {}
+        },
+      }),
+
       updateDataChangeSubmission: build.mutation({
         query: ({ id, data }) => {
           let body = data;
@@ -359,6 +396,10 @@ export const {
   useCreateDataChangeSubmissionMutation,
   useUpdateDataChangeSubmissionMutation,
   useResubmitDataChangeSubmissionMutation,
+  useGetReevaluationPositionsQuery,
+  useGetReevaluationEmployeesQuery,
+  useGetReevaluationJobLevelsQuery,
+  useCreateReevaluationMutation,
 } = dataChangeApi;
 
 export default dataChangeApi;

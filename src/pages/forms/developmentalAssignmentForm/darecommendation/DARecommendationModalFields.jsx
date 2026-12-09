@@ -579,6 +579,20 @@ const DARecommendationModalFields = ({ isCreate, isReadOnly, currentMode }) => {
                         sx={{ color: "text.secondary", display: "block" }}>
                         {kpi.deliverable}
                       </Typography>
+                      {/* The position KPI's columns 1-3, read-only (B31). */}
+                      {[1, 2, 3].some((column) => kpi[`column_${column}`]) && (
+                        <Typography
+                          variant="caption"
+                          sx={{ color: "#374151", display: "block", mt: 0.75 }}>
+                          {[1, 2, 3]
+                            .filter((column) => kpi[`column_${column}`])
+                            .map(
+                              (column) =>
+                                `${column}: ${kpi[`column_${column}`]}`,
+                            )
+                            .join(" · ")}
+                        </Typography>
+                      )}
                     </TableCell>
                     <TableCell
                       sx={{

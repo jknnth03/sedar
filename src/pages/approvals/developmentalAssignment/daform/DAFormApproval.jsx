@@ -14,6 +14,7 @@ import {
   Chip,
   useMediaQuery,
   Badge,
+  CircularProgress,
 } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
@@ -85,7 +86,7 @@ const DAFormApprovalTable = ({
   renderStatusChip,
 }) => {
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const debounceValue = useDebounce(searchQuery, 500);
 
@@ -199,7 +200,18 @@ const DAFormApprovalTable = ({
                       ? "200px"
                       : "250px",
                 }}>
-                EMPLOYEE NAME
+                EMPLOYEE
+              </TableCell>
+              <TableCell
+                sx={{
+                  width: isVerySmall ? "150px" : isMobile ? "180px" : "300px",
+                  minWidth: isVerySmall
+                    ? "150px"
+                    : isMobile
+                      ? "180px"
+                      : "300px",
+                }}>
+                FROM POSITION → TO POSITION
               </TableCell>
               <TableCell
                 sx={{
@@ -210,7 +222,7 @@ const DAFormApprovalTable = ({
                       ? "180px"
                       : "220px",
                 }}>
-                {isVerySmall ? "MOVEMENT" : "MOVEMENT TYPE"}
+                DA PERIOD
               </TableCell>
               <TableCell
                 sx={{
@@ -232,7 +244,7 @@ const DAFormApprovalTable = ({
                       ? "140px"
                       : "170px",
                 }}>
-                {isVerySmall ? "DATE" : "DATE CREATED"}
+                {isVerySmall ? "DATE" : "DATE SUBMITTED"}
               </TableCell>
             </TableRow>
           </TableHead>
@@ -241,11 +253,21 @@ const DAFormApprovalTable = ({
               height: daApprovalsList.length === 0 ? "100%" : "auto",
             }}>
             {isLoadingState ? (
-              <TableSkeletonRows columns={6} />
+              <TableRow sx={{ height: "100%" }}>
+                <TableCell
+                  colSpan={7}
+                  align="center"
+                  sx={{ py: 4, height: "100%", verticalAlign: "middle" }}>
+                  <CircularProgress
+                    size={32}
+                    sx={{ color: "rgb(33, 61, 112)" }}
+                  />
+                </TableCell>
+              </TableRow>
             ) : error ? (
               <TableRow sx={{ height: "100%" }}>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   align="center"
                   sx={{ py: 4, height: "100%", verticalAlign: "middle" }}>
                   <Typography
@@ -290,7 +312,14 @@ const DAFormApprovalTable = ({
                         textOverflow: "ellipsis",
                         whiteSpace: "nowrap",
                       }}>
-                      {approval.movement_type || "-"}
+                      {`${approval.from_position?.title || "-"} → ${
+                        approval.to_position?.title || "-"
+                      }`}
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: "nowrap" }}>
+                      {approval.start_date && approval.end_date
+                        ? `${dayjs(approval.start_date).format("MMM D, YYYY")} – ${dayjs(approval.end_date).format("MMM D, YYYY")}`
+                        : "-"}
                     </TableCell>
                     <TableCell
                       sx={{
@@ -325,6 +354,7 @@ const DAFormApprovalTable = ({
                   rowSpan={999}
                   align="center"
                   sx={{
+                    position: "relative",
                     height: "100%",
                     verticalAlign: "middle",
                     border: "none",
@@ -338,11 +368,11 @@ const DAFormApprovalTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "56%",
-                      top: "60%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage="" />
                   </Box>

@@ -363,11 +363,11 @@ const EvaluationRecommendationTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage={getNoDataMessage()} />
                   </Box>

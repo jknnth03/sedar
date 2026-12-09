@@ -23,6 +23,8 @@ const GeneralForm = ({
   readOnly = false,
   disabled = false,
   selectedId,
+  lockedFields = [],
+  datedReadOnly = false,
 }) => {
   const {
     control,
@@ -404,6 +406,8 @@ const GeneralForm = ({
         getNextId={getNextId}
         validateIdUniqueness={validateIdUniqueness}
         initialData={selectedGeneral}
+        lockedFields={lockedFields}
+        datedReadOnly={datedReadOnly}
       />
     </Box>
   );

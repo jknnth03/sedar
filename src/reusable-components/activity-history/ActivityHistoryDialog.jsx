@@ -20,6 +20,7 @@ import AssignmentIcon from "@mui/icons-material/Assignment";
 import TimelineIcon from "@mui/icons-material/Timeline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import FulfilledIcon from "@mui/icons-material/CheckCircle";
+import ReopenedIcon from "@mui/icons-material/LockOpen";
 import dayjs from "dayjs";
 
 const ActivityHistoryDialog = ({
@@ -84,6 +85,8 @@ const ActivityHistoryDialog = ({
       "for mda processing": "#1976d2",
       "mda for approval": "#9c27b0",
       fulfilled: "#4CAF50",
+      // B39: an MRF back to open after a DA employee wasn't made permanent.
+      reopened: "#1976d2",
     };
     return statusColors[status?.toLowerCase()] || "#f57c00";
   };
@@ -120,6 +123,9 @@ const ActivityHistoryDialog = ({
         break;
       case "fulfilled":
         IconComponent = FulfilledIcon;
+        break;
+      case "reopened":
+        IconComponent = ReopenedIcon;
         break;
       case "pending":
       case "in progress":
@@ -236,7 +242,9 @@ const ActivityHistoryDialog = ({
                 variant="h6"
                 sx={{
                   fontWeight: 600,
-                  color: isRejectedOrReturned ? "#d32f2f" : "var(--accent-on-bg)",
+                  color: isRejectedOrReturned
+                    ? "#d32f2f"
+                    : "var(--accent-on-bg)",
                   fontSize: "1rem",
                   textTransform: "uppercase",
                   mb: 1,
@@ -248,7 +256,9 @@ const ActivityHistoryDialog = ({
               </Typography>
 
               {activity?.description && (
-                <Typography variant="body2" sx={{ color: "var(--text-muted)", mb: 1 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ color: "var(--text-muted)", mb: 1 }}>
                   {activity.description}
                 </Typography>
               )}
@@ -342,9 +352,15 @@ const ActivityHistoryDialog = ({
         sx: { borderRadius: 3, minHeight: "600px", maxHeight: "90vh" },
       }}>
       <DialogContent
-        sx={{ px: 4, py: 4, backgroundColor: "var(--bg-paper)", position: "relative" }}>
+        sx={{
+          px: 4,
+          py: 4,
+          backgroundColor: "var(--bg-paper)",
+          position: "relative",
+        }}>
         <Tooltip title="Close">
           <IconButton
+            aria-label="Close"
             onClick={onClose}
             sx={{
               position: "absolute",
@@ -380,7 +396,9 @@ const ActivityHistoryDialog = ({
               }}
             />
             {title}
-            <TimelineIcon sx={{ color: "#FF4500", fontSize: "1.5rem", ml: 0.5 }} />
+            <TimelineIcon
+              sx={{ color: "#FF4500", fontSize: "1.5rem", ml: 0.5 }}
+            />
           </Typography>
 
           <Box

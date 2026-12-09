@@ -3,10 +3,9 @@ import { Box } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
-import {
-  useGetReceiverHistoryQuery,
-  useGetSingleMrfQuery,
-} from "../../../features/api/receiving/receivingApi";
+import { format } from "date-fns";
+import "../../GeneralStyle.scss";
+import { useGetReceiverHistoryQuery, useGetSingleMrfQuery } from "../../../features/api/receiving/receivingApi";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import MrfReceivingTable from "./MrfReceivingTable";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
@@ -15,7 +14,6 @@ import ReceivingDialog from "./ReceivingDialog";
 const MrfReceived = ({
   searchQuery,
   dateFilters,
-  filterDataByDate,
   filterDataBySearch,
 }) => {
   const { enqueueSnackbar } = useSnackbar();
@@ -24,7 +22,7 @@ const MrfReceived = ({
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10,
+    parseInt(queryParams?.rowsPerPage) || 25,
   );
   const [selectedId, setSelectedId] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -38,8 +36,15 @@ const MrfReceived = ({
       per_page: rowsPerPage,
       status: "received",
       search: searchQuery || "",
+      // The backend filters the whole list by date (B57); each date works alone.
+      start_date: dateFilters?.startDate
+        ? format(dateFilters.startDate, "yyyy-MM-dd")
+        : undefined,
+      end_date: dateFilters?.endDate
+        ? format(dateFilters.endDate, "yyyy-MM-dd")
+        : undefined,
     };
-  }, [page, rowsPerPage, searchQuery]);
+  }, [page, rowsPerPage, searchQuery, dateFilters]);
 
   useEffect(() => {
     setPage(1);
@@ -65,26 +70,12 @@ const MrfReceived = ({
 
     let filtered = rawData;
 
-    if (dateFilters && filterDataByDate) {
-      filtered = filterDataByDate(
-        filtered,
-        dateFilters.startDate,
-        dateFilters.endDate,
-      );
-    }
-
     if (searchQuery && filterDataBySearch) {
       filtered = filterDataBySearch(filtered, searchQuery);
     }
 
     return filtered;
-  }, [
-    submissionsData,
-    dateFilters,
-    searchQuery,
-    filterDataByDate,
-    filterDataBySearch,
-  ]);
+  }, [submissionsData, searchQuery, filterDataBySearch]);
 
   const handleRowClick = useCallback((submission) => {
     setSelectedId(submission.id);

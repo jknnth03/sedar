@@ -1,3 +1,7 @@
+import {
+  statusChipColors,
+  statusChipColorsWithHover,
+} from "../../styles/statusChip";
 import { useCallback } from "react";
 import {
   Table,
@@ -72,7 +76,7 @@ const StatusesTable = ({
         return null;
       }
       return dateString;
-    } catch  {
+    } catch {
       return null;
     }
   }, []);
@@ -170,7 +174,7 @@ const StatusesTable = ({
         month: "short",
         day: "numeric",
       });
-    } catch  {
+    } catch {
       return "N/A";
     }
   }, []);
@@ -193,74 +197,33 @@ const StatusesTable = ({
 
     switch (statusLower) {
       case "pending":
-        return {
-          backgroundColor: "#FFF4E6",
-          color: "#E65100",
-          "&:hover": { backgroundColor: "#FFE0B2" },
-        };
+        return statusChipColorsWithHover("#E65100");
       case "probationary":
-        return {
-          backgroundColor: "#FFF3E0",
-          color: "#F57C00",
-          "&:hover": { backgroundColor: "#FFE0B2" },
-        };
+        return statusChipColorsWithHover("#F57C00");
       case "regular":
       case "active":
-        return {
-          backgroundColor: "#E8F5E8",
-          color: "#2E7D32",
-          "&:hover": { backgroundColor: "#C8E6C9" },
-        };
+        return statusChipColorsWithHover("#2E7D32");
       case "inactive":
       case "terminated":
       case "blacklisted":
       case "dismissed":
-        return {
-          backgroundColor: "#FFEBEE",
-          color: "#C62828",
-          "&:hover": { backgroundColor: "#FFCDD2" },
-        };
+        return statusChipColorsWithHover("#C62828");
       case "suspended":
       case "back out":
-        return {
-          backgroundColor: "#FFF3E0",
-          color: "#F57C00",
-          "&:hover": { backgroundColor: "#FFE0B2" },
-        };
+        return statusChipColorsWithHover("#F57C00");
       case "extended":
-        return {
-          backgroundColor:
-            "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
-          color: "#1565C0",
-          "&:hover": { backgroundColor: "#BBDEFB" },
-        };
+        return statusChipColorsWithHover("#1565C0");
       case "maternity":
-        return {
-          backgroundColor: "#E0F2F1",
-          color: "#00695C",
-          "&:hover": { backgroundColor: "#B2DFDB" },
-        };
+        return statusChipColorsWithHover("#00695C");
       case "resigned":
       case "end of contract":
       case "deceased":
       case "returned to agency":
-        return {
-          backgroundColor: "var(--bg-subtle)",
-          color: "var(--text-secondary)",
-          "&:hover": { backgroundColor: "var(--bg-subtle)" },
-        };
+        return statusChipColorsWithHover("var(--text-secondary)");
       case "absent without leave":
-        return {
-          backgroundColor: "#FFF3E0",
-          color: "#F57C00",
-          "&:hover": { backgroundColor: "#FFE0B2" },
-        };
+        return statusChipColorsWithHover("#F57C00");
       default:
-        return {
-          backgroundColor: "var(--bg-subtle)",
-          color: "var(--text-secondary)",
-          "&:hover": { backgroundColor: "var(--bg-subtle)" },
-        };
+        return statusChipColorsWithHover("var(--text-secondary)");
     }
   }, []);
 
@@ -268,15 +231,9 @@ const StatusesTable = ({
     const statusLower = status?.toLowerCase();
 
     if (statusLower === "active") {
-      return {
-        backgroundColor: "#E8F5E8",
-        color: "#2E7D32",
-      };
+      return statusChipColors("#2E7D32");
     } else {
-      return {
-        backgroundColor: "#FFEBEE",
-        color: "#C62828",
-      };
+      return statusChipColors("#C62828");
     }
   }, []);
 

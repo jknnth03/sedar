@@ -37,7 +37,7 @@ const MRFMonitoringAwaitingResubmission = ({
   const { enqueueSnackbar } = useSnackbar();
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [localSearchQuery, setLocalSearchQuery] = useState("");
   const [menuAnchor, setMenuAnchor] = useState({});
   const [modalOpen, setModalOpen] = useState(false);

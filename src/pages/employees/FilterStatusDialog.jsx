@@ -105,6 +105,7 @@ const FilterStatusDialog = ({
           </Typography>
         </Box>
         <IconButton
+          aria-label="Close"
           onClick={onClose}
           sx={{
             color: "var(--text-muted)",

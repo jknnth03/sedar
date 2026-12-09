@@ -13,7 +13,7 @@ const blankData = {
     sub_unit: "",
     position_title: "",
     job_level: "",
-    job_rate: "",
+    salary_rate: "",
     allowance: "",
     work_hours: "",
     rest_days: "",
@@ -25,7 +25,7 @@ const blankData = {
     sub_unit: "",
     position_title: "",
     job_level: "",
-    job_rate: "",
+    salary_rate: "",
     allowance: "",
     work_hours: "",
     rest_days: "",
@@ -159,10 +159,10 @@ export function DataChangeNoticePrinting({ data = blankData }) {
                   <tr>
                     <td>Job Salary</td>
                     <td className="text-center">
-                      {actualData.from?.job_rate || ""}
+                      {actualData.from?.salary_rate ?? actualData.from?.job_rate ?? ""}
                     </td>
                     <td className="text-center">
-                      {actualData.to?.job_rate || ""}
+                      {actualData.to?.salary_rate ?? actualData.to?.job_rate ?? ""}
                     </td>
                   </tr>
                   <tr>

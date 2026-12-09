@@ -34,6 +34,7 @@ import {
 } from "../../../features/api/extras/filetypesApi";
 import FileTypeModal from "./FileTypesModal";
 import useDebounce from "../../../hooks/useDebounce";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 import { TableSkeletonRows } from "../../../reusable-components/skeletons/LoadingSkeletons";
 const CustomSearchBar = (props) => (
@@ -48,7 +49,7 @@ const FileTypes = () => {
   const { enqueueSnackbar } = useSnackbar();
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState({});
@@ -123,8 +124,8 @@ const FileTypes = () => {
         { variant: "success", autoHideDuration: 2000 },
       );
       refetch();
-    } catch  {
-      enqueueSnackbar("Action failed. Please try again.", {
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "Action failed. Please try again."), {
         variant: "error",
         autoHideDuration: 2000,
       });

@@ -19,6 +19,7 @@ import dayjs from "dayjs";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import ActivityHistoryDialog from "../../../reusable-components/activity-history/ActivityHistoryDialog";
+import BatchChip from "../../forms/201datachange/BatchChip";
 
 const DataChangeMonitoringTable = ({
   submissionsList,
@@ -270,6 +271,11 @@ const DataChangeMonitoringTable = ({
                       ...styles.referenceNumberCell,
                     }}>
                     {submission.reference_number}
+                    {submission.batch_reference && (
+                      <div>
+                        <BatchChip reference={submission.batch_reference} />
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell
                     sx={{
@@ -320,6 +326,7 @@ const DataChangeMonitoringTable = ({
                   rowSpan={999}
                   align="center"
                   sx={{
+                    position: "relative",
                     height: "100%",
                     verticalAlign: "middle",
                     border: "none",
@@ -333,11 +340,11 @@ const DataChangeMonitoringTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage={getNoDataMessage()} />
                   </Box>

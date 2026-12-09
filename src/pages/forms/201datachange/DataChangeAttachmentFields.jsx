@@ -466,7 +466,7 @@ const DataChangeAttachmentFields = ({
                 color: "var(--text-muted) !important",
               },
             }}>
-            ADD LINE
+            Add Another File
           </Button>
         )}
       </Box>

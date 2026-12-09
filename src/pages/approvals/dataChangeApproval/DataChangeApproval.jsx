@@ -34,6 +34,7 @@ import {
   StyledTabs,
   StyledTab,
 } from "../../forms/manpowerform/FormSubmissionStyles";
+import BatchChip from "../../forms/201datachange/BatchChip";
 
 import { TableSkeletonRows } from "../../../reusable-components/skeletons/LoadingSkeletons";
 const TabPanel = ({ children, value, index, ...other }) => {
@@ -73,7 +74,7 @@ const useDebounce = (value, delay) => {
 };
 
 const CustomSearchBar = (props) => (
-  <SearchBar {...props} placeholder="Search Data Change Approvals..." />
+  <SearchBar {...props} placeholder="Search 201 data change w/o DA approvals..." />
 );
 
 const DataChangeApprovalTable = ({
@@ -85,7 +86,7 @@ const DataChangeApprovalTable = ({
   renderStatusChip,
 }) => {
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const debounceValue = useDebounce(searchQuery, 500);
 
@@ -275,6 +276,11 @@ const DataChangeApprovalTable = ({
                         fontWeight: 600,
                       }}>
                       {approval.reference_number || "-"}
+                      {approval.batch_reference && (
+                        <div>
+                          <BatchChip reference={approval.batch_reference} />
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell
                       sx={{
@@ -325,6 +331,7 @@ const DataChangeApprovalTable = ({
                   rowSpan={999}
                   align="center"
                   sx={{
+                    position: "relative",
                     height: "100%",
                     verticalAlign: "middle",
                     border: "none",
@@ -338,11 +345,11 @@ const DataChangeApprovalTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "56%",
-                      top: "60%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage="" />
                   </Box>
@@ -586,7 +593,7 @@ const DataChangeApproval = () => {
                 ...(isVerySmall && styles.headerTitleTextVerySmall),
                 paddingRight: "14px",
               }}>
-              {isVerySmall ? "DATA CHANGE" : "DATA CHANGE APPROVAL"}
+              {isVerySmall ? "DATA CHANGE W/O DA" : "201 DATA CHANGE W/O DA APPROVAL"}
             </Typography>
           </Box>
 

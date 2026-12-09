@@ -647,7 +647,7 @@ const PositionForm = ({
                       error={!!error}
                       helperText={
                         error?.message ||
-                        (isReadOnly ? "" : "From the job level — not editable")
+                        (isReadOnly ? "" : "From the job level.")
                       }
                       InputLabelProps={{ shrink: true }}
                       InputProps={{
@@ -691,7 +691,7 @@ const PositionForm = ({
                         error?.message ||
                         (isReadOnly
                           ? ""
-                          : "Starts at the job rate. Can be higher (tenure).")
+                          : "Starts at the job rate.")
                       }
                       type="number"
                       InputProps={{

@@ -488,9 +488,9 @@ const BiAnnualPerformanceModalFields = ({
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                "@media (min-width: 900px)": "repeat(2, 1fr)",
+              gridTemplateColumns: "1fr",
+              "@media (min-width: 900px)": {
+                gridTemplateColumns: "repeat(2, 1fr)",
               },
               gap: 2,
               mb: 2,
@@ -946,7 +946,10 @@ const BiAnnualPerformanceModalFields = ({
           <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
             {attachmentFilename}
           </Typography>
-          <IconButton size="small" onClick={handleCloseViewer}>
+          <IconButton
+            aria-label="Close"
+            size="small"
+            onClick={handleCloseViewer}>
             <CloseIcon />
           </IconButton>
         </DialogTitle>

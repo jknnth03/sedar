@@ -7,29 +7,23 @@ import {
   Typography,
   TextField,
   Button,
-  IconButton,
   Box,
   CircularProgress,
-  Skeleton,
-  Divider,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  Chip,
 } from "@mui/material";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
-import CloseIcon from "@mui/icons-material/Close";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HelpIcon from "@mui/icons-material/Help";
 import * as styles from "../dataChangeApproval/DataChangeApprovalStyles";
+import {
+  DETAIL_BODY_SX,
+  DETAIL_PAPER_SX,
+  DataTable,
+  DecisionFooter,
+  DecisionSection,
+  DetailHeader,
+  DetailLoading,
+  FactGrid,
+  Section,
+  getFactColumns,
+} from "../../../reusable-components/detail/DetailParts";
 
 const BiAnnualApprovalDialog = ({
   open,
@@ -85,7 +79,7 @@ const BiAnnualApprovalDialog = ({
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
+    if (!dateString) return "";
     const date = new Date(dateString);
     return date.toLocaleDateString("en-US", {
       year: "numeric",
@@ -109,189 +103,22 @@ const BiAnnualApprovalDialog = ({
   const competencyAssessment = formDetails?.competency_assessment || null;
   const competencyTemplate = competencyAssessment?.template || null;
 
-  const renderSkeletonField = () => (
-    <Box sx={styles.fieldBoxStyles}>
-      <Skeleton variant="text" width="40%" height={16} sx={{ mb: 0.5 }} />
-      <Skeleton variant="text" width="80%" height={20} />
-    </Box>
-  );
-
-  const renderSkeletonSection = () => (
-    <Box sx={styles.sectionBoxStyles}>
-      <Skeleton variant="text" width="30%" height={24} sx={{ mb: 2 }} />
-      <Box>
-        <Box sx={styles.fieldContainerStyles}>
-          {renderSkeletonField()}
-          {renderSkeletonField()}
-          {renderSkeletonField()}
-        </Box>
-        <Box sx={styles.lastFieldContainerStyles}>
-          {renderSkeletonField()}
-          {renderSkeletonField()}
-          {renderSkeletonField()}
-        </Box>
-      </Box>
-    </Box>
-  );
-
-  const renderKPIsTable = () => {
-    if (!kpis || kpis.length === 0) {
-      return (
-        <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
-          No KPIs available
-        </Typography>
-      );
-    }
-
-    return (
-      <TableContainer component={Paper} variant="outlined" sx={{ mt: 2 }}>
-        <Table size="small">
-          <TableHead>
-            <TableRow sx={{ backgroundColor: "var(--bg-subtle)" }}>
-              <TableCell sx={{ fontWeight: 600 }}>Objective</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Deliverable</TableCell>
-              <TableCell sx={{ fontWeight: 600 }} align="right">
-                Distribution %
-              </TableCell>
-              <TableCell sx={{ fontWeight: 600 }} align="right">
-                Target %
-              </TableCell>
-              <TableCell sx={{ fontWeight: 600 }} align="right">
-                Actual
-              </TableCell>
-              <TableCell sx={{ fontWeight: 600 }} align="right">
-                Score
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {kpis.map((kpi) => (
-              <TableRow key={kpi.id}>
-                <TableCell>{kpi.objective_name || "-"}</TableCell>
-                <TableCell sx={{ maxWidth: 300 }}>
-                  {kpi.deliverable || "-"}
-                </TableCell>
-                <TableCell align="right">
-                  {kpi.distribution_percentage
-                    ? `${parseFloat(kpi.distribution_percentage).toFixed(2)}%`
-                    : "-"}
-                </TableCell>
-                <TableCell align="right">
-                  {kpi.target_percentage
-                    ? `${parseFloat(kpi.target_percentage).toFixed(2)}%`
-                    : "-"}
-                </TableCell>
-                <TableCell align="right">
-                  {kpi.actual_performance || "-"}
-                </TableCell>
-                <TableCell align="right">
-                  {kpi.score ? parseFloat(kpi.score).toFixed(2) : "0.00"}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+  const toPercent = (value) =>
+    value || value === 0 ? `${parseFloat(value).toFixed(2)}%` : "";
+  const ratingScale = competencyTemplate?.rating_scale || [];
+  const getRatingLabel = (ratingId) =>
+    ratingScale.find((rating) => rating.id === ratingId)?.label || "";
+  // One row per rated behaviour; the item heading shows on its first row.
+  const getCompetencyRows = (section) =>
+    (section.items || []).flatMap((item) =>
+      (item.children || []).map((child, index) => ({
+        id: child.id,
+        item: index === 0 && item.is_header ? item.text : "",
+        behaviour: child.text,
+        rating: child.rating_id ? getRatingLabel(child.rating_id) : "",
+        comments: child.comments,
+      })),
     );
-  };
-
-  const renderCompetencyAssessment = () => {
-    if (!competencyAssessment || !competencyTemplate) {
-      return (
-        <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
-          No competency assessment available
-        </Typography>
-      );
-    }
-
-    const ratingScale = competencyTemplate?.rating_scale || [];
-    const sections = competencyTemplate?.sections || [];
-
-    const getRatingLabel = (ratingId) => {
-      const found = ratingScale.find((r) => r.id === ratingId);
-      return found ? found.label : null;
-    };
-
-    return (
-      <Box sx={{ mt: 2 }}>
-        <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
-          {competencyTemplate?.name || "Competency Assessment"}
-        </Typography>
-
-        {sections.map((section, sectionIndex) => (
-          <Accordion key={section.id} defaultExpanded={sectionIndex === 0}>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                {section.title}
-              </Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Box>
-                {section.items?.map((item) => (
-                  <Box key={item.id} sx={{ mb: 2 }}>
-                    {item.is_header && (
-                      <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 600, mb: 1, color: "var(--text-primary)" }}>
-                        {item.text}
-                      </Typography>
-                    )}
-                    {item.children?.map((child) => {
-                      const ratingLabel = child.rating_id
-                        ? getRatingLabel(child.rating_id)
-                        : null;
-
-                      return (
-                        <Box
-                          key={child.id}
-                          sx={{
-                            pl: 2,
-                            py: 0.5,
-                            borderLeft: "2px solid var(--border-color)",
-                            ml: 1,
-                            mb: 1,
-                          }}>
-                          <Typography variant="body2" color="text.secondary">
-                            {child.text}
-                          </Typography>
-                          {ratingLabel ? (
-                            <Chip
-                              label={ratingLabel}
-                              size="small"
-                              sx={{ mt: 0.5, fontSize: "0.7rem" }}
-                            />
-                          ) : (
-                            <Chip
-                              label="Not Rated"
-                              size="small"
-                              variant="outlined"
-                              sx={{
-                                mt: 0.5,
-                                fontSize: "0.7rem",
-                                color: "var(--text-muted)",
-                              }}
-                            />
-                          )}
-                          {child.comments && (
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                              sx={{ display: "block", mt: 0.5 }}>
-                              {child.comments}
-                            </Typography>
-                          )}
-                        </Box>
-                      );
-                    })}
-                  </Box>
-                ))}
-              </Box>
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </Box>
-    );
-  };
 
   return (
     <>
@@ -300,246 +127,162 @@ const BiAnnualApprovalDialog = ({
         onClose={handleClose}
         maxWidth="lg"
         fullWidth
-        PaperProps={{ sx: styles.dialogPaperStyles }}>
-        <DialogTitle sx={styles.dialogTitleStyles}>
-          <Box sx={styles.titleBoxStyles}>
-            <Box sx={styles.titleInnerBoxStyles}>
-              <Typography variant="h6" sx={styles.titleTextStyles}>
-                VIEW PERFORMANCE EVALUATION REQUEST
-              </Typography>
-            </Box>
-            <IconButton onClick={handleClose} size="small">
-              <CloseIcon sx={styles.closeIconStyles} />
-            </IconButton>
-          </Box>
-        </DialogTitle>
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="Bi-annual performance evaluation"
+          title={
+            [formDetails?.reference_number, formDetails?.employee_name]
+              .filter(Boolean)
+              .join(" · ") || "Bi-annual performance evaluation"
+          }
+          status={isLoadingData ? "" : approval?.status}
+          requestedBy={isLoadingData ? "" : submission?.requested_by}
+          meta={
+            isLoadingData
+              ? []
+              : [formDetails?.department, formatDate(submission?.created_at)]
+          }
+          onClose={handleClose}
+          closeDisabled={isLoading}
+        />
 
-        <DialogContent sx={{ maxHeight: "70vh", overflowY: "auto" }}>
+        <Box sx={DETAIL_BODY_SX}>
           {isLoadingData ? (
-            <>
-              {renderSkeletonSection()}
-              {renderSkeletonSection()}
-            </>
+            <DetailLoading />
           ) : (
             <>
-              <Box sx={styles.sectionBoxStyles}>
-                <Typography variant="subtitle2" sx={styles.sectionTitleStyles}>
-                  Request Information
-                </Typography>
+              <FactGrid
+                facts={[
+                  {
+                    label: "EMPLOYEE NUMBER",
+                    value: formDetails?.employee_number,
+                  },
+                  { label: "POSITION", value: formDetails?.position_title },
+                  {
+                    label: "EVALUATION YEAR",
+                    value: formDetails?.evaluation_year,
+                  },
+                  { label: "SUB UNIT", value: formDetails?.sub_unit },
+                ]}
+              />
 
-                <Box>
-                  <Box sx={styles.fieldContainerStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        REFERENCE NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails?.reference_number || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        EMPLOYEE NAME
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails?.employee_name || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        EMPLOYEE NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails?.employee_number || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.lastFieldContainerStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        POSITION
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails?.position_title || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        DEPARTMENT
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails?.department || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        SUB UNIT
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails?.sub_unit || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.lastFieldContainerStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        EVALUATION YEAR
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails?.evaluation_year || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        SUBMITTED BY
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {submission?.requested_by || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        DATE SUBMITTED
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formatDate(submission?.created_at)}
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Box>
-              </Box>
-
-              <Divider sx={{ my: 3 }} />
-
-              <Box sx={styles.sectionBoxStyles}>
-                <Typography variant="subtitle2" sx={styles.sectionTitleStyles}>
-                  Key Performance Indicators (KPIs)
-                </Typography>
-                {renderKPIsTable()}
-              </Box>
-
-              <Divider sx={{ my: 3 }} />
-
-              <Box sx={styles.sectionBoxStyles}>
-                <Typography variant="subtitle2" sx={styles.sectionTitleStyles}>
-                  Performance Discussions
-                </Typography>
-                <Box sx={{ mt: 2 }}>
-                  <Box sx={{ mb: 2 }}>
-                    <Typography
-                      variant="caption"
-                      sx={{ ...styles.fieldLabelStyles, display: "block" }}>
-                      STRENGTHS
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5 }}>
-                      {discussions?.strengths_discussion || "N/A"}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ mb: 2 }}>
-                    <Typography
-                      variant="caption"
-                      sx={{ ...styles.fieldLabelStyles, display: "block" }}>
-                      DEVELOPMENT AREAS
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5 }}>
-                      {discussions?.development_discussion || "N/A"}
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography
-                      variant="caption"
-                      sx={{ ...styles.fieldLabelStyles, display: "block" }}>
-                      LEARNING NEEDS
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5 }}>
-                      {discussions?.learning_needs_discussion || "N/A"}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Box>
-
-              <Divider sx={{ my: 3 }} />
-
-              <Box sx={styles.sectionBoxStyles}>
-                <Typography variant="subtitle2" sx={styles.sectionTitleStyles}>
-                  Competency Assessment
-                </Typography>
-                {renderCompetencyAssessment()}
-              </Box>
-
-              {isProcessed && (
-                <Box sx={styles.processedBoxStyles}>
-                  <Typography
-                    variant="h6"
-                    color="text.secondary"
-                    sx={styles.processedTextStyles}>
-                    This performance evaluation request has already been{" "}
-                    {approvalStatus}
+              <Section title={`KPIs${kpis.length ? ` (${kpis.length})` : ""}`}>
+                {kpis.length > 0 ? (
+                  <DataTable
+                    rows={kpis}
+                    columns={[
+                      {
+                        key: "objective_name",
+                        label: "Objective",
+                        isKey: true,
+                      },
+                      { key: "deliverable", label: "Deliverable" },
+                      {
+                        key: "distribution_percentage",
+                        label: "Distribution %",
+                        align: "right",
+                        render: (kpi) => toPercent(kpi.distribution_percentage),
+                      },
+                      {
+                        key: "target_percentage",
+                        label: "Target %",
+                        align: "right",
+                        render: (kpi) => toPercent(kpi.target_percentage),
+                      },
+                      {
+                        key: "actual_performance",
+                        label: "Actual",
+                        align: "right",
+                        always: true,
+                      },
+                      {
+                        key: "score",
+                        label: "Score",
+                        align: "right",
+                        always: true,
+                        render: (kpi) =>
+                          kpi.score ? parseFloat(kpi.score).toFixed(2) : "",
+                      },
+                    ]}
+                  />
+                ) : (
+                  <Typography sx={{ fontSize: "14px", color: "#9ca3af" }}>
+                    No KPIs
                   </Typography>
-                </Box>
-              )}
-            </>
-          )}
-        </DialogContent>
+                )}
+              </Section>
 
-        <DialogActions sx={styles.dialogActionsStyles}>
-          {!isLoadingData && !isProcessed && (
-            <>
-              <Button
-                onClick={handleReject}
-                variant="contained"
-                sx={styles.rejectButtonStyles}
+              {competencyTemplate &&
+                (competencyTemplate.sections || []).map((section, index) => (
+                  <Section
+                    key={section.id}
+                    title={
+                      index === 0
+                        ? `${competencyTemplate.name || "Competency assessment"} · ${section.title}`
+                        : section.title
+                    }>
+                    <DataTable
+                      rows={getCompetencyRows(section)}
+                      columns={[
+                        {
+                          key: "item",
+                          label: "Item",
+                          isKey: true,
+                          width: "22%",
+                          emptyText: "",
+                        },
+                        { key: "behaviour", label: "Behaviour" },
+                        {
+                          key: "rating",
+                          label: "Rating",
+                          always: true,
+                          width: "14%",
+                        },
+                        { key: "comments", label: "Comments" },
+                      ]}
+                    />
+                  </Section>
+                ))}
+
+              <Section title="Performance discussions">
+                <FactGrid
+                  columns={getFactColumns(6)}
+                  facts={[
+                    {
+                      label: "STRENGTHS",
+                      value: discussions?.strengths_discussion,
+                    },
+                    {
+                      label: "DEVELOPMENT AREAS",
+                      value: discussions?.development_discussion,
+                    },
+                    {
+                      label: "LEARNING NEEDS",
+                      value: discussions?.learning_needs_discussion,
+                    },
+                  ]}
+                />
+              </Section>
+
+              <DecisionSection
+                isProcessed={isProcessed}
+                status={approvalStatus}
+                comments={comments}
+                onCommentsChange={setComments}
                 disabled={isLoading}
-                startIcon={
-                  isLoading && actionType === "reject" ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <CancelIcon />
-                  )
-                }>
-                {isLoading && actionType === "reject"
-                  ? "Processing..."
-                  : "REJECT"}
-              </Button>
-              <Button
-                onClick={handleApprove}
-                variant="contained"
-                sx={styles.approveButtonStyles}
-                disabled={isLoading}
-                startIcon={
-                  isLoading && actionType === "approve" ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <CheckCircleIcon />
-                  )
-                }>
-                {isLoading && actionType === "approve"
-                  ? "Processing..."
-                  : "APPROVE"}
-              </Button>
+              />
             </>
           )}
-        </DialogActions>
+        </Box>
+
+        {!isLoadingData && !isProcessed && (
+          <DecisionFooter
+            onReject={handleReject}
+            onApprove={handleApprove}
+            isLoading={isLoading}
+            actionType={actionType}
+          />
+        )}
       </Dialog>
 
       <Dialog
@@ -569,14 +312,14 @@ const BiAnnualApprovalDialog = ({
             gutterBottom
             sx={styles.confirmMessageStyles}>
             {confirmAction === "approve"
-              ? "Are you sure you want to Approve this performance evaluation request?"
-              : "Are you sure you want to Reject this performance evaluation request?"}
+              ? "Are you sure you want to approve this performance evaluation request?"
+              : "Are you sure you want to reject this performance evaluation request?"}
           </Typography>
           <Typography
             variant="body2"
             color="text.secondary"
             sx={styles.confirmIdStyles}>
-            Reference Number: {formDetails?.reference_number || "N/A"}
+            {["Performance Evaluation", formDetails?.reference_number].filter(Boolean).join(" - ")}
           </Typography>
 
           {confirmAction === "reject" && (

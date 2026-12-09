@@ -15,6 +15,7 @@ import {
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import { sectionTitleStyles } from "../../forms/developmentalAssignmentForm/daform/DAFormModal.styles";
+import DaCatTwoSection from "./DaCatTwoSection";
 
 const DaFormReceivingModalFields = ({
   isReadOnly,
@@ -348,6 +349,9 @@ const DaFormReceivingModalFields = ({
           )}
         </Box>
       </Box>
+
+      {/* B42: current CAT 2 first, replaced ones as "Earlier period". */}
+      <DaCatTwoSection assessments={formValues.da_assessments || []} />
     </Box>
   );
 };

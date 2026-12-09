@@ -91,6 +91,11 @@ export const calculateCounts = (dashboardData = {}) => {
     typeof requisition.pending_registrations === "number"
       ? requisition.pending_registrations
       : 0;
+  // Concern 15 (B33): MRFs waiting for a move = the Pending tab rows.
+  const pendingMovementMrfs =
+    typeof requisition.pending_movement_mrfs === "number"
+      ? requisition.pending_movement_mrfs
+      : 0;
   const manpower = requisition.manpower || {};
   const dataChange = requisition.data_change || {};
   const da = requisition.da || {};
@@ -133,6 +138,13 @@ export const calculateCounts = (dashboardData = {}) => {
     (daRecommendation.awaiting_resubmission || 0) +
     (daRecommendation.for_mda_processing || 0) +
     (daRecommendation.mda_in_progress || 0);
+
+  // "201 Data Change w/ DA" = its two pages (DA Form + DA Recommendation).
+  const daFormTotal = daTotal + daRecommendationTotal;
+
+  // "201 Data Change" group: both pages plus the Pending MRFs, counted once.
+  const dataChangeGroupTotal =
+    dataChangeTotal + daFormTotal + pendingMovementMrfs;
 
   const probationaryTotal =
     (probationary.rejected || 0) + (probationary.awaiting_resubmission || 0);
@@ -184,6 +196,9 @@ export const calculateCounts = (dashboardData = {}) => {
     totalEmployees: employees.total || 0,
 
     pendingRegistrations: pendingRegistrations,
+    pendingMovementMrfs: pendingMovementMrfs,
+    daFormTotal: daFormTotal,
+    dataChangeGroupTotal: dataChangeGroupTotal,
 
     manpowerFormRejected: manpower.rejected || 0,
     manpowerFormReturned: manpower.returned || 0,
@@ -278,10 +293,11 @@ export const calculateCounts = (dashboardData = {}) => {
     mdaProbationaryAwaiting: mdaProbationary.awaiting_resubmission || 0,
     mdaProbationaryTotal: mdaProbationaryTotal,
 
+    // requisition.total doesn't hold the Pending MRFs; add them once.
     totalRequisitionCount:
-      typeof requisition.total === "number"
+      (typeof requisition.total === "number"
         ? requisition.total
-        : computedRequisitionTotal,
+        : computedRequisitionTotal) + pendingMovementMrfs,
 
     manpowerFormApprovals: approval.manpower || 0,
     registrationApprovals: approval.registration || 0,

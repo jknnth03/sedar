@@ -324,7 +324,11 @@ const ChipColorPickerDialog = ({ open, onClose }) => {
             <RestartAltIcon style={{ fontSize: 15 }} />
             Reset All
           </button>
-          <IconButton className="ccd-close" onClick={handleClose} size="small">
+          <IconButton
+            aria-label="Close"
+            className="ccd-close"
+            onClick={handleClose}
+            size="small">
             <CloseIcon fontSize="small" />
           </IconButton>
         </div>

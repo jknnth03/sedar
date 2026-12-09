@@ -4,24 +4,19 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions,
   Button,
   Typography,
   IconButton,
   Box,
   CircularProgress,
-  Tooltip,
   Skeleton,
 } from "@mui/material";
 import {
   Close as CloseIcon,
   Edit as EditIcon,
-  Add as AddIcon,
-  Description as DescriptionIcon,
   Send as SendIcon,
   Print as PrintIcon,
 } from "@mui/icons-material";
-import EditOffIcon from "@mui/icons-material/EditOff";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
@@ -43,26 +38,16 @@ import {
   getCreateModeInitialValues,
   getViewEditModeFormData,
 } from "./MDAFieldsGetValues";
-import {
-  dialogPaperStyles,
-  dialogTitleStyles,
-  titleBoxStyles,
-  descriptionIconStyles,
-  titleTypographyStyles,
-  editIconButtonStyles,
-  editIconStyles,
-  cancelEditIconButtonStyles,
-  editOffIconStyles,
-  closeIconButtonStyles,
-  closeIconStyles,
-  dialogContentStyles,
-  dialogActionsStyles,
-  saveButtonStyles,
-  printIconButtonStyles,
-  printIconStyles,
-  resubmitButtonStyles,
-} from "./MDAFornModal.styles";
 import { DataChangeNoticePrinting } from "./DataChangeNoticePrinting";
+import {
+  DETAIL_BODY_SX,
+  DETAIL_FOOTER_SX,
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  FormFooter,
+  NAVY,
+  NavyOutlinedButton,
+} from "../../../../reusable-components/detail/DetailParts";
 
 const skeletonSx = {
   borderRadius: "6px",
@@ -115,7 +100,8 @@ const MDAFormModal = ({
   positions = [],
   submissionId = null,
 }) => {
-  const { setValue, reset, handleSubmit } = useFormContext();
+  const { setValue, reset, handleSubmit, formState, watch } = useFormContext();
+  const { errors } = formState;
 
   const shouldLoadJobLevels = open;
   const { data: jobLevelsData, isLoading: isJobLevelsLoading } =
@@ -281,25 +267,7 @@ const MDAFormModal = ({
   };
 
   const onSubmit = async (data) => {
-    if (currentMode === "create") {
-      if (!data.employee_movement_id) {
-        alert("Please select an Employee Movement");
-        return;
-      }
-      if (!data.to_position_id) {
-        alert("Please select a To Position");
-        return;
-      }
-      if (!data.to_job_level_id) {
-        alert("Please select a To Job Level");
-        return;
-      }
-      if (!data.to_job_rate) {
-        alert("Please enter a To Job Rate");
-        return;
-      }
-    }
-
+    // Required fields are checked by the field rules (message under each field).
     const formattedData = {
       ...data,
       movement_type: data.action_type,
@@ -461,19 +429,11 @@ const MDAFormModal = ({
     onClose();
   };
 
-  const getModalTitle = () => {
-    switch (currentMode) {
-      case "create":
-        return movementType
-          ? `CREATE MDA FORM - ${movementType.toUpperCase()}`
-          : "CREATE MDA FORM";
-      case "view":
-        return "VIEW MDA FORM";
-      case "edit":
-        return "EDIT MDA FORM";
-      default:
-        return "MDA Form";
-    }
+  const getModalTitle = (subject) => {
+    if (currentMode === "create") return "New MDA";
+    if (currentMode === "edit")
+      return ["Edit", subject].filter(Boolean).join(" · ");
+    return subject || "Manpower data authority";
   };
 
   const showResubmitButton = () => {
@@ -512,7 +472,7 @@ const MDAFormModal = ({
             justifyContent="space-between"
             alignItems="center">
             <Typography variant="h6">Data Change Notice</Typography>
-            <IconButton onClick={handleClosePrintView}>
+            <IconButton aria-label="Close" onClick={handleClosePrintView}>
               <CloseIcon />
             </IconButton>
           </Box>
@@ -524,87 +484,73 @@ const MDAFormModal = ({
     );
   }
 
+  const root = selectedEntry?.result || selectedEntry || {};
+  const dataSource = root.submittable || root;
+  const employeeName = watch("employee_name");
+  const subject = [
+    dataSource.reference_number || root.reference_number,
+    employeeName,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const createdAt = root.created_at || root.requested_at;
+  const canEdit = shouldEnableEditButton();
+  const showPrint = shouldShowPrintButton();
+  const showResubmit = showResubmitButton();
+  const navyContainedSx = {
+    width: 150,
+    height: "40px",
+    fontSize: "14px",
+    fontWeight: 600,
+    borderRadius: 1,
+    boxShadow: "none",
+    backgroundColor: NAVY,
+    "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+  };
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth={false}
-        PaperProps={{
-          sx: dialogPaperStyles,
-        }}>
-        <DialogTitle sx={dialogTitleStyles}>
-          <Box sx={titleBoxStyles}>
-            <DescriptionIcon sx={descriptionIconStyles} />
-            <Typography variant="h6" component="div" sx={titleTypographyStyles}>
-              {getModalTitle()}
-            </Typography>
-            {isViewMode && (
-              <>
-                <Tooltip title="EDIT MDA" arrow placement="top">
-                  <span>
-                    <IconButton
-                      onClick={() => {
-                        handleModeChange("edit");
-                      }}
-                      disabled={
-                        !shouldEnableEditButton() ||
-                        isProcessing ||
-                        showLoadingState
-                      }
-                      size="small"
-                      sx={editIconButtonStyles}>
-                      <EditIcon
-                        sx={editIconStyles(
-                          !shouldEnableEditButton() ||
-                            isProcessing ||
-                            showLoadingState,
-                        )}
-                      />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-                {shouldShowPrintButton() && (
-                  <Tooltip title="PRINT NOTICE" arrow placement="top">
-                    <span>
-                      <IconButton
-                        onClick={handlePrintClick}
-                        disabled={isProcessing || showLoadingState}
-                        size="small"
-                        sx={printIconButtonStyles}>
-                        {isPrintLoading ? (
-                          <CircularProgress size={20} />
-                        ) : (
-                          <PrintIcon sx={printIconStyles} />
-                        )}
-                      </IconButton>
-                    </span>
-                  </Tooltip>
-                )}
-              </>
-            )}
-            {isEditMode && originalMode === "view" && (
-              <Tooltip title="CANCEL EDIT">
-                <span>
-                  <IconButton
-                    onClick={handleCancelEdit}
-                    disabled={isProcessing}
-                    size="small"
-                    sx={cancelEditIconButtonStyles}>
-                    <EditOffIcon sx={editOffIconStyles} />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            )}
-          </Box>
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType={
+            isCreate && movementType
+              ? `Manpower data authority · ${movementType}`
+              : "Manpower data authority"
+          }
+          title={getModalTitle(subject)}
+          status={isCreate || showLoadingState ? "" : root.status}
+          requestedBy={
+            isCreate || showLoadingState
+              ? ""
+              : root.submitted_by?.full_name || root.requested_by?.full_name
+          }
+          meta={
+            isCreate || showLoadingState
+              ? []
+              : [
+                  watch("from_department"),
+                  createdAt ? dayjs(createdAt).format("MMM D, YYYY") : "",
+                ]
+          }
+          onClose={handleClose}
+          closeDisabled={isProcessing}
+        />
 
-          <IconButton onClick={handleClose} sx={closeIconButtonStyles}>
-            <CloseIcon sx={closeIconStyles} />
-          </IconButton>
-        </DialogTitle>
-
-        <form onSubmit={handleSubmit(onSubmit)} key={formKey}>
-          <DialogContent sx={dialogContentStyles}>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          key={formKey}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            minHeight: 0,
+          }}>
+          <Box sx={DETAIL_BODY_SX}>
             {showLoadingState ? (
               <MDAFormSkeleton />
             ) : (
@@ -621,52 +567,66 @@ const MDAFormModal = ({
                 jobLevels={jobLevels}
               />
             )}
-          </DialogContent>
+          </Box>
 
-          <DialogActions sx={dialogActionsStyles}>
-            {showResubmitButton() && (
-              <Button
-                onClick={handleResubmitClick}
-                variant="contained"
-                disabled={
-                  !shouldEnableResubmitButton() ||
-                  isProcessing ||
-                  showLoadingState
-                }
-                startIcon={
-                  isProcessing ? <CircularProgress size={16} /> : <SendIcon />
-                }
-                sx={resubmitButtonStyles(
-                  shouldEnableResubmitButton(),
-                  isProcessing,
-                )}>
-                {isProcessing ? "Resubmitting..." : "Resubmit"}
-              </Button>
+          {isViewMode &&
+            !showLoadingState &&
+            (canEdit || showPrint || showResubmit) && (
+              <Box sx={DETAIL_FOOTER_SX}>
+                {canEdit && (
+                  <NavyOutlinedButton
+                    onClick={() => handleModeChange("edit")}
+                    disabled={isProcessing}
+                    startIcon={<EditIcon />}>
+                    Edit
+                  </NavyOutlinedButton>
+                )}
+                {showPrint && (
+                  <NavyOutlinedButton
+                    onClick={handlePrintClick}
+                    disabled={isProcessing}
+                    startIcon={
+                      isPrintLoading ? (
+                        <CircularProgress size={16} color="inherit" />
+                      ) : (
+                        <PrintIcon />
+                      )
+                    }>
+                    Print notice
+                  </NavyOutlinedButton>
+                )}
+                {showResubmit && (
+                  <Button
+                    onClick={handleResubmitClick}
+                    variant="contained"
+                    disabled={!shouldEnableResubmitButton() || isProcessing}
+                    startIcon={
+                      isProcessing ? (
+                        <CircularProgress size={16} color="inherit" />
+                      ) : (
+                        <SendIcon />
+                      )
+                    }
+                    sx={navyContainedSx}>
+                    {isProcessing ? "Resubmitting..." : "Resubmit"}
+                  </Button>
+                )}
+              </Box>
             )}
 
-            {!isReadOnly && !showLoadingState && (
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isProcessing}
-                startIcon={
-                  isProcessing ? (
-                    <CircularProgress size={16} />
-                  ) : currentMode === "create" ? (
-                    <AddIcon />
-                  ) : (
-                    <EditIcon />
-                  )
-                }
-                sx={saveButtonStyles}>
-                {isProcessing
-                  ? "Saving..."
-                  : currentMode === "create"
-                    ? "Create"
-                    : "Update"}
-              </Button>
-            )}
-          </DialogActions>
+          {!isReadOnly && !showLoadingState && (
+            <FormFooter
+              onCancel={
+                isEditMode && originalMode === "view"
+                  ? handleCancelEdit
+                  : handleClose
+              }
+              onSubmit={handleSubmit(onSubmit)}
+              submitLabel={isCreate ? "Submit" : "Save"}
+              submitIcon={isCreate ? <SendIcon /> : <EditIcon />}
+              isSubmitting={isProcessing}
+            />
+          )}
         </form>
       </Dialog>
 

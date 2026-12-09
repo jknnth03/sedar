@@ -385,7 +385,10 @@ const MDAEvaluationRecommendationModal = ({
                 </IconButton>
               )}
             </Box>
-            <IconButton onClick={handleClose} sx={closeIconButtonStyles}>
+            <IconButton
+              aria-label="Close"
+              onClick={handleClose}
+              sx={closeIconButtonStyles}>
               <CloseIcon sx={closeIconStyles} />
             </IconButton>
           </DialogTitle>

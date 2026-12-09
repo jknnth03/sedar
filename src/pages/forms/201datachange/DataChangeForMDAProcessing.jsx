@@ -1,23 +1,15 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
-import {
-  Box,
-  useTheme,
-} from "@mui/material";
+import { Box, useTheme } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
-import {
-  useGetMyDataChangeSubmissionsQuery,
-  useLazyGetDataChangeSubmissionDetailsQuery,
-} from "../../../features/api/forms/datachangeApi";
-import {
-  useCreateMdaMutation,
-  useUpdateMdaMutation,
-} from "../../../features/api/forms/mdaApi";
+import { useGetMyDataChangeSubmissionsQuery, useLazyGetDataChangeSubmissionDetailsQuery } from "../../../features/api/forms/datachangeApi";
+import { useCreateMdaMutation, useUpdateMdaMutation } from "../../../features/api/forms/mdaApi";
 import DataChangeModal from "./DataChangeModal";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import MDAFormModal from "../mda/mdaform/MDAFormModal";
 import DataChangeForApprovalTable from "../201datachange/DataChangeForapprovalTable";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
   const theme = useTheme();
@@ -27,7 +19,7 @@ const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10
+    parseInt(queryParams?.rowsPerPage) || 25
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSubmissionId, setSelectedSubmissionId] = useState(null);
@@ -130,8 +122,8 @@ const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
         if (data) {
           setSelectedSubmission(data);
         }
-      } catch  {
-        enqueueSnackbar("Failed to load submission details", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load submission details"), {
           variant: "error",
           autoHideDuration: 2000,
         });
@@ -155,8 +147,8 @@ const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
         if (data) {
           setSelectedSubmission(data);
         }
-      } catch  {
-        enqueueSnackbar("Failed to load submission details", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load submission details"), {
           variant: "error",
           autoHideDuration: 2000,
         });
@@ -180,8 +172,8 @@ const DataChangeForMDAProcessing = ({ searchQuery, dateFilters }) => {
         if (data) {
           setSelectedSubmission(data);
         }
-      } catch  {
-        enqueueSnackbar("Failed to load submission details", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load submission details"), {
           variant: "error",
           autoHideDuration: 2000,
         });

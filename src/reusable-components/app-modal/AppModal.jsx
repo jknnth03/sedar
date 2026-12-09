@@ -31,7 +31,11 @@ const AppModal = ({
         {icon}
         <span>{title}</span>
       </div>
-      <IconButton className="app-modal__close" onClick={onClose} size="small">
+      <IconButton
+        aria-label="Close"
+        className="app-modal__close"
+        onClick={onClose}
+        size="small">
         <CloseIcon fontSize="small" />
       </IconButton>
     </div>

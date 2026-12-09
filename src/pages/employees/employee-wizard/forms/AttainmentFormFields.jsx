@@ -3,7 +3,6 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import {
   TextField,
-  Grid,
   Box,
   FormControl,
   FormHelperText,
@@ -424,6 +423,7 @@ const AttainmentFormFields = ({
           Attachment - {currentFileName}
         </Typography>
         <IconButton
+          aria-label="Close"
           onClick={handleFileViewerClose}
           size="small"
           sx={{
@@ -497,12 +497,16 @@ const AttainmentFormFields = ({
 
   return (
     <>
-      <Grid container spacing={1} className="general-form__grid">
-        <Grid
-          item
-          xs={12}
-          sm={3}
-          sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
+      {/* Same 2-column grid as the other steps (was fixed 362px boxes). */}
+      <Box sx={{ px: 2 }}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" },
+          "@media (min-width: 750px)": { gridTemplateColumns: "repeat(2, 1fr)" },
+          gap: 2,
+        }}>
+        <Box sx={{ minWidth: 0 }}>
           <Controller
             name="program_id"
             control={control}
@@ -536,7 +540,7 @@ const AttainmentFormFields = ({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="Program (Optional)"
+                      label="Program"
                       error={!!errors.program_id}
                       helperText={errors.program_id?.message}
                       sx={{ borderRadius: 2 }}
@@ -550,13 +554,9 @@ const AttainmentFormFields = ({
               </FormControl>
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid
-          item
-          xs={12}
-          sm={3}
-          sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
+        <Box sx={{ minWidth: 0 }}>
           <Controller
             name="degree_id"
             control={control}
@@ -590,7 +590,7 @@ const AttainmentFormFields = ({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="Degree (Optional)"
+                      label="Degree"
                       error={!!errors.degree_id}
                       helperText={errors.degree_id?.message}
                       sx={{ borderRadius: 2 }}
@@ -604,13 +604,9 @@ const AttainmentFormFields = ({
               </FormControl>
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid
-          item
-          xs={12}
-          sm={3}
-          sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
+        <Box sx={{ minWidth: 0 }}>
           <Controller
             name="honor_title_id"
             control={control}
@@ -644,7 +640,7 @@ const AttainmentFormFields = ({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="Honor Title (Optional)"
+                      label="Honor Title"
                       error={!!errors.honor_title_id}
                       helperText={errors.honor_title_id?.message}
                       sx={{ borderRadius: 2 }}
@@ -658,13 +654,9 @@ const AttainmentFormFields = ({
               </FormControl>
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid
-          item
-          xs={12}
-          sm={3}
-          sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
+        <Box sx={{ minWidth: 0 }}>
           <Controller
             name="attainment_id"
             control={control}
@@ -698,7 +690,7 @@ const AttainmentFormFields = ({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="Attainment (Optional)"
+                      label="Attainment"
                       error={!!errors.attainment_id}
                       helperText={errors.attainment_id?.message}
                       sx={{ borderRadius: 2 }}
@@ -712,13 +704,9 @@ const AttainmentFormFields = ({
               </FormControl>
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid
-          item
-          xs={12}
-          sm={3}
-          sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
+        <Box sx={{ minWidth: 0 }}>
           <Controller
             name="academic_year_from"
             control={control}
@@ -744,17 +732,12 @@ const AttainmentFormFields = ({
                   max: currentYear,
                   readOnly: isReadOnly,
                 }}
-                className="general-form__text-field"
               />
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid
-          item
-          xs={12}
-          sm={3}
-          sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
+        <Box sx={{ minWidth: 0 }}>
           <Controller
             name="academic_year_to"
             control={control}
@@ -780,17 +763,12 @@ const AttainmentFormFields = ({
                   max: new Date().getFullYear() + 10,
                   readOnly: isReadOnly,
                 }}
-                className="general-form__text-field"
               />
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid
-          item
-          xs={12}
-          sm={3}
-          sx={{ width: { xs: "100%", sm: "362px" }, maxWidth: "100%" }}>
+        <Box sx={{ minWidth: 0 }}>
           <Controller
             name="gpa"
             control={control}
@@ -814,17 +792,12 @@ const AttainmentFormFields = ({
                   step: 0.01,
                   readOnly: isReadOnly,
                 }}
-                className="general-form__text-field"
               />
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid
-          item
-          xs={12}
-          sm={3}
-          sx={{ width: { xs: "100%", md: "732px" }, maxWidth: "100%" }}>
+        <Box sx={{ minWidth: 0 }}>
           <Controller
             name="institution"
             control={control}
@@ -837,16 +810,15 @@ const AttainmentFormFields = ({
                 disabled={isLoading || isReadOnly}
                 error={!!errors.institution}
                 helperText={errors.institution?.message}
-                className="general-form__text-field"
                 InputProps={{
                   readOnly: isReadOnly,
                 }}
               />
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid item xs={12} sm={3} sx={{ width: "100%", maxWidth: "1102px" }}>
+        <Box sx={{ gridColumn: "1 / -1", minWidth: 0 }}>
           <Controller
             name="attainment_remarks"
             control={control}
@@ -864,9 +836,9 @@ const AttainmentFormFields = ({
               />
             )}
           />
-        </Grid>
+        </Box>
 
-        <Grid item xs={12} sm={3} sx={{ width: "100%", maxWidth: "1102px" }}>
+        <Box sx={{ gridColumn: "1 / -1", minWidth: 0 }}>
           <Box sx={{ display: "flex", flexDirection: "column" }}>
             {!isReadOnly ? (
               <>
@@ -1087,8 +1059,9 @@ const AttainmentFormFields = ({
               </FormHelperText>
             )}
           </Box>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
+      </Box>
 
       <FileViewerDialog />
     </>

@@ -26,7 +26,7 @@ const DaFormReceivingCompleted = ({
 
   const [page, setPage] = useState(parseInt(currentParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(currentParams?.rowsPerPage) || 10
+    parseInt(currentParams?.rowsPerPage) || 25
   );
 
   const [viewModalOpen, setViewModalOpen] = useState(false);

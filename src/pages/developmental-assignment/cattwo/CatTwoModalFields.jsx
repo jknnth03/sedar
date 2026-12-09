@@ -20,6 +20,22 @@ import { format, parseISO } from "date-fns";
 import Overdue from "../../../assets/clock-alert.svg";
 import CatScoreTable from "../../approvals/da-task/CatScoreTable";
 
+// Concern 18 (B38): the rating the same item got in the DA's CAT 1, shown
+// read-only. CAT 2 is not prefilled from it.
+const getCatOneRatingText = (rating) =>
+  rating
+    ? `CAT 1: ${[rating.value, rating.label].filter((v) => v != null && v !== "").join(" � ")}`
+    : "CAT 1: not rated";
+
+const formatStatus = (status) =>
+  status
+    ? status
+        .toLowerCase()
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ")
+    : null;
+
 const CatTwoModalFields = ({
   isLoading = false,
   mode = "view",
@@ -43,6 +59,7 @@ const CatTwoModalFields = ({
 
   const isViewMode = mode === "view";
   const templateData = selectedEntry?.template;
+  const catOneSummary = selectedEntry?.cat1_summary || null;
 
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
@@ -155,19 +172,45 @@ const CatTwoModalFields = ({
               component="fieldset"
               fullWidth
               disabled={isViewMode || isLoading}>
-              <FormLabel
-                component="legend"
+              <Box
                 sx={{
-                  fontWeight: 500,
-                  fontSize: "0.95rem",
-                  color: "text.primary",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  justifyContent: "space-between",
+                  gap: 2,
                   mb: 2,
-                  "&.Mui-focused": {
-                    color: "text.primary",
-                  },
                 }}>
-                {item.text}
-              </FormLabel>
+                <FormLabel
+                  component="legend"
+                  sx={{
+                    fontWeight: 500,
+                    fontSize: "0.95rem",
+                    color: "text.primary",
+                    "&.Mui-focused": {
+                      color: "text.primary",
+                    },
+                  }}>
+                  {item.text}
+                </FormLabel>
+                {catOneSummary && (
+                  <Box
+                    sx={{
+                      flexShrink: 0,
+                      px: 1,
+                      py: 0.25,
+                      borderRadius: "12px",
+                      fontSize: "0.75rem",
+                      fontWeight: 600,
+                      whiteSpace: "nowrap",
+                      color: item.cat1_rating ? "rgb(33, 61, 112)" : "#9e9e9e",
+                      backgroundColor: item.cat1_rating
+                        ? "rgba(33, 61, 112, 0.08)"
+                        : "#f5f5f5",
+                    }}>
+                    {getCatOneRatingText(item.cat1_rating)}
+                  </Box>
+                )}
+              </Box>
               <RadioGroup
                 row
                 value={getRatingForItem(item.id) || ""}
@@ -398,6 +441,37 @@ const CatTwoModalFields = ({
           </Box>
         </Box>
       </Paper>
+
+      {catOneSummary && (
+        <Paper
+          elevation={0}
+          sx={{
+            px: 3,
+            py: 2,
+            mb: 3,
+            border: "1px solid #e0e0e0",
+            display: "flex",
+            alignItems: "baseline",
+            gap: 2,
+            flexWrap: "wrap",
+          }}>
+          <Typography sx={{ fontWeight: 600, color: "rgb(33, 61, 112)" }}>
+            CAT 1 total:{" "}
+            {catOneSummary.total_score_percentage != null
+              ? `${catOneSummary.total_score_percentage}%`
+              : "�"}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {[
+              catOneSummary.date_assessed &&
+                `Assessed ${formatDate(catOneSummary.date_assessed)}`,
+              formatStatus(catOneSummary.status),
+            ]
+              .filter(Boolean)
+              .join(" � ")}
+          </Typography>
+        </Paper>
+      )}
 
       <Box sx={{ mb: 3 }}>
         <Controller

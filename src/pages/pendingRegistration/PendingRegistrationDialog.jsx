@@ -1,23 +1,5 @@
-import { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogActions,
-  Typography,
-  Box,
-  IconButton,
-  Tooltip,
-  Paper,
-  Button,
-  TextField,
-  CircularProgress,
-  useTheme,
-  useMediaQuery,
-} from "@mui/material";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import React, { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogTitle, DialogActions, Typography, Box, IconButton, Tooltip, Paper, Button, CircularProgress } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import CancelIcon from "@mui/icons-material/Cancel";
@@ -29,132 +11,9 @@ import PrintIcon from "@mui/icons-material/Print";
 import ReceiptIcon from "@mui/icons-material/Receipt";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import TimelineIcon from "@mui/icons-material/Timeline";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import dayjs from "dayjs";
 import { pendingRegistrationStyles } from "./PendingRegistrationStyles";
 
-// Date Filter Dialog Component
-export const DateFilterDialog = ({
-  open,
-  onClose,
-  dateFilters,
-  onDateFiltersChange,
-}) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const [tempStartDate, setTempStartDate] = useState(dateFilters.startDate);
-  const [tempEndDate, setTempEndDate] = useState(dateFilters.endDate);
-
-  useEffect(() => {
-    setTempStartDate(dateFilters.startDate);
-    setTempEndDate(dateFilters.endDate);
-  }, [dateFilters, open]);
-
-  const handleApply = () => {
-    onDateFiltersChange({
-      startDate: tempStartDate,
-      endDate: tempEndDate,
-    });
-    onClose();
-  };
-
-  const handleClear = () => {
-    setTempStartDate(null);
-    setTempEndDate(null);
-  };
-
-  const hasFilters = tempStartDate || tempEndDate;
-
-  return (
-    <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <Dialog
-        open={open}
-        onClose={onClose}
-        maxWidth="xs"
-        fullWidth={!isMobile}
-        fullScreen={isMobile}
-        PaperProps={{
-          sx: {
-            ...pendingRegistrationStyles.filterDialog,
-            ...(isMobile && pendingRegistrationStyles.filterDialogMobile),
-          },
-        }}>
-        <DialogTitle>
-          <Box sx={pendingRegistrationStyles.filterDialogTitle}>
-            <Box sx={pendingRegistrationStyles.filterDialogTitleLeft}>
-              <CalendarTodayIcon sx={pendingRegistrationStyles.filterIcon} />
-              <Typography
-                variant="h6"
-                sx={{
-                  ...pendingRegistrationStyles.filterDialogTitleText,
-                  ...(isMobile &&
-                    pendingRegistrationStyles.filterDialogTitleTextMobile),
-                }}>
-                FILTER BY DATE
-              </Typography>
-            </Box>
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={handleClear}
-              disabled={!hasFilters}
-              sx={pendingRegistrationStyles.selectAllButton}>
-              Clear All
-            </Button>
-          </Box>
-        </DialogTitle>
-
-        <DialogContent
-          sx={pendingRegistrationStyles.filterDialogContent(isMobile)}>
-          <Box sx={pendingRegistrationStyles.datePickerContainer(isMobile)}>
-            <DatePicker
-              label="Start Date"
-              value={tempStartDate}
-              onChange={(newValue) => setTempStartDate(newValue)}
-              renderInput={(params) => (
-                <TextField {...params} fullWidth size="small" />
-              )}
-              maxDate={tempEndDate || new Date()}
-            />
-            <DatePicker
-              label="End Date"
-              value={tempEndDate}
-              onChange={(newValue) => setTempEndDate(newValue)}
-              renderInput={(params) => (
-                <TextField {...params} fullWidth size="small" />
-              )}
-              minDate={tempStartDate}
-              maxDate={new Date()}
-            />
-          </Box>
-        </DialogContent>
-
-        <DialogActions
-          sx={pendingRegistrationStyles.filterDialogActions(isMobile)}>
-          <Box sx={pendingRegistrationStyles.dialogActionsContainer}>
-            <Box
-              sx={pendingRegistrationStyles.dialogButtonsContainer(isMobile)}>
-              <Button
-                onClick={onClose}
-                variant="outlined"
-                sx={pendingRegistrationStyles.cancelButton(isMobile)}>
-                CANCEL
-              </Button>
-              <Button
-                onClick={handleApply}
-                variant="contained"
-                sx={pendingRegistrationStyles.applyFiltersButton(isMobile)}>
-                APPLY FILTERS
-              </Button>
-            </Box>
-          </Box>
-        </DialogActions>
-      </Dialog>
-    </LocalizationProvider>
-  );
-};
-
-// Confirmation Dialog Component
 export const ConfirmationDialog = ({
   open,
   onClose,
@@ -524,7 +383,9 @@ const ActivityHistoryDialog = ({
               </Typography>
 
               {activity?.description && (
-                <Typography variant="body2" sx={{ color: "var(--text-muted)", mb: 1 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ color: "var(--text-muted)", mb: 1 }}>
                   {activity.description}
                 </Typography>
               )}
@@ -585,9 +446,15 @@ const ActivityHistoryDialog = ({
         sx: { borderRadius: 3, minHeight: "600px", maxHeight: "90vh" },
       }}>
       <DialogContent
-        sx={{ px: 4, py: 4, backgroundColor: "var(--bg-paper)", position: "relative" }}>
+        sx={{
+          px: 4,
+          py: 4,
+          backgroundColor: "var(--bg-paper)",
+          position: "relative",
+        }}>
         <Tooltip title="Close">
           <IconButton
+            aria-label="Close"
             onClick={onHistoryDialogClose}
             sx={{
               position: "absolute",
@@ -623,7 +490,9 @@ const ActivityHistoryDialog = ({
               }}
             />
             ACTIVITY LOGS
-            <TimelineIcon sx={{ color: "#FF4500", fontSize: "1.5rem", ml: 0.5 }} />
+            <TimelineIcon
+              sx={{ color: "#FF4500", fontSize: "1.5rem", ml: 0.5 }}
+            />
           </Typography>
 
           <Box

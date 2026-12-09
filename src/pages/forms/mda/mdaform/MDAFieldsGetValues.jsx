@@ -1,5 +1,10 @@
 import dayjs from "dayjs";
 
+// The backend renamed job_rate to salary_rate (the employee's own rate); the
+// job level's job_rate is a different number. Older responses had job_rate.
+const rateString = (value) =>
+  value === null || value === undefined || value === "" ? "" : String(value);
+
 export const setPrefillFormValues = (setValue, data) => {
   if (!data) return;
 
@@ -34,8 +39,8 @@ export const setPrefillFormValues = (setValue, data) => {
     setValue("from_job_level_id", data.from.job_level_id || null);
     setValue("from_schedule", data.from.schedule || "");
     setValue(
-      "from_job_rate",
-      data.from.job_rate ? String(data.from.job_rate) : ""
+      "from_salary_rate",
+      rateString(data.from.salary_rate ?? data.from.job_rate)
     );
     setValue(
       "from_allowance",
@@ -51,7 +56,10 @@ export const setPrefillFormValues = (setValue, data) => {
     setValue("to_job_level_id", data.to.job_level_id || null);
     setValue("to_job_level", data.to.job_level || "");
     setValue("to_schedule", data.to.schedule || "");
-    setValue("to_job_rate", data.to.job_rate ? String(data.to.job_rate) : "");
+    setValue(
+      "to_salary_rate",
+      rateString(data.to.salary_rate ?? data.to.job_rate)
+    );
     setValue(
       "to_allowance",
       data.to.allowance ? String(data.to.allowance) : ""
@@ -89,7 +97,7 @@ export const getCreateModeInitialValues = () => {
     from_job_level: "",
     from_job_level_id: null,
     from_schedule: "",
-    from_job_rate: "",
+    from_salary_rate: "",
     from_allowance: "",
     to_position_id: null,
     to_position_title: "",
@@ -98,7 +106,7 @@ export const getCreateModeInitialValues = () => {
     to_job_level_id: null,
     to_job_level: "",
     to_schedule: "",
-    to_job_rate: "",
+    to_salary_rate: "",
     to_allowance: "",
   };
 };
@@ -153,7 +161,7 @@ export const getViewEditModeFormData = (selectedEntry, jobLevels = []) => {
     from_job_level: fromDetails.job_level || "",
     from_job_level_id: fromJobLevelId,
     from_schedule: fromDetails.schedule || "",
-    from_job_rate: fromDetails.job_rate || "",
+    from_salary_rate: rateString(fromDetails.salary_rate ?? fromDetails.job_rate),
     from_allowance: fromDetails.allowance || "",
     to_position_id: toDetails.position_id || null,
     to_position_title: toDetails.position_title || "",
@@ -168,7 +176,7 @@ export const getViewEditModeFormData = (selectedEntry, jobLevels = []) => {
     to_job_level_id: toJobLevelId,
     to_job_level: toDetails.job_level || "",
     to_schedule: toDetails.schedule || "",
-    to_job_rate: toDetails.job_rate || "",
+    to_salary_rate: rateString(toDetails.salary_rate ?? toDetails.job_rate),
     to_allowance: toDetails.allowance || "",
   };
 };

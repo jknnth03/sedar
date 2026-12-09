@@ -1,38 +1,26 @@
 import SearchBar from "../../../reusable-components/table-search/TableSearch";
 import { useState, useMemo, useCallback, useEffect } from "react";
-import {
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Box,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  useTheme,
-  useMediaQuery,
-  Skeleton,
-} from "@mui/material";
+import { Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Button, Dialog, DialogTitle, DialogContent, DialogActions, useTheme, useMediaQuery, Skeleton, Checkbox, FormControlLabel, MenuItem, TextField } from "@mui/material";
+import dayjs from "dayjs";
+import SearchIcon from "@mui/icons-material/Search";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSnackbar } from "notistack";
 import "../../../pages/GeneralStyle.scss";
-import {
-  useGetTablePositionsQuery,
-  useUpdatePositionKpisMutation,
-  useGetPositionKpisQuery,
-} from "../../../features/api/evaluation/kpiApi";
+import { useGetTablePositionsQuery, useUpdatePositionKpisMutation, useGetPositionKpisForYearQuery } from "../../../features/api/evaluation/kpiApi";
 import KpiModal from "./KpiModal";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import { kpiStyles } from "./KpiStyles";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
+
+const CURRENT_YEAR = dayjs().year();
+// KPIs are kept per year from 2026; next year can be prepared ahead.
+const YEARS = Array.from(
+  { length: CURRENT_YEAR + 2 - 2026 },
+  (_, index) => CURRENT_YEAR + 1 - index,
+);
 
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -62,8 +50,10 @@ const Kpi = () => {
   const isVerySmall = useMediaQuery("(max-width:430px)");
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
+  const [year, setYear] = useState(CURRENT_YEAR);
+  const [withoutKpis, setWithoutKpis] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState("view");
@@ -98,6 +88,8 @@ const Kpi = () => {
       per_page: rowsPerPage,
       status: "active",
       pagination: true,
+      kpi_year: year,
+      has_kpis: withoutKpis ? 0 : undefined,
     };
 
     if (debounceValue && debounceValue.trim() !== "") {
@@ -105,7 +97,7 @@ const Kpi = () => {
     }
 
     return params;
-  }, [debounceValue, page, rowsPerPage]);
+  }, [debounceValue, page, rowsPerPage, year, withoutKpis]);
 
   const {
     data: positionsData,
@@ -124,10 +116,13 @@ const Kpi = () => {
     data: positionKpisData,
     isLoading: kpisLoading,
     isFetching: kpisFetching,
-  } = useGetPositionKpisQuery(selectedPositionId, {
-    skip: !selectedPositionId,
-    refetchOnMountOrArgChange: true,
-  });
+  } = useGetPositionKpisForYearQuery(
+    { positionId: selectedPositionId, year },
+    {
+      skip: !selectedPositionId,
+      refetchOnMountOrArgChange: true,
+    },
+  );
 
   useEffect(() => {
     if (
@@ -219,9 +214,16 @@ const Kpi = () => {
               kpi.target_percentage,
             );
             payload.append(`kpis[${index}][remarks]`, kpi.remarks ?? "");
+            [1, 2, 3].forEach((column) =>
+              payload.append(
+                `kpis[${index}][column_${column}]`,
+                kpi[`column_${column}`] ?? "",
+              ),
+            );
           });
 
           payload.append("_method", "PUT");
+          payload.append("year", year);
 
           if (formData.attachment) {
             payload.append("kpi_attachment", formData.attachment);
@@ -240,8 +242,11 @@ const Kpi = () => {
 
         refetch();
         handleModalClose();
-      } catch  {
-        enqueueSnackbar("Failed to save KPIs. Please try again.", {
+      } catch (error) {
+        const message =
+          error?.data?.errors?.year?.[0] ||
+          "Failed to save KPIs. Please try again.";
+        enqueueSnackbar(message, {
           variant: "error",
           autoHideDuration: 2000,
         });
@@ -256,6 +261,7 @@ const Kpi = () => {
       enqueueSnackbar,
       handleModalClose,
       updatePositionKpis,
+      year,
     ],
   );
 
@@ -359,11 +365,43 @@ const Kpi = () => {
             </Typography>
           </Box>
 
-          <CustomSearchBar
-            searchQuery={searchQuery}
-            setSearchQuery={handleSearchChange}
-            isLoading={isLoadingState}
-          />
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <TextField
+              select
+              size="small"
+              label="Year"
+              value={year}
+              onChange={(event) => {
+                setYear(Number(event.target.value));
+                setPage(1);
+              }}
+              sx={{ minWidth: 100, backgroundColor: "#fff" }}>
+              {YEARS.map((option) => (
+                <MenuItem key={option} value={option}>
+                  {option}
+                </MenuItem>
+              ))}
+            </TextField>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  size="small"
+                  checked={withoutKpis}
+                  onChange={(event) => {
+                    setWithoutKpis(event.target.checked);
+                    setPage(1);
+                  }}
+                />
+              }
+              label="Without KPIs"
+              sx={{ mr: 0, whiteSpace: "nowrap" }}
+            />
+            <CustomSearchBar
+              searchQuery={searchQuery}
+              setSearchQuery={handleSearchChange}
+              isLoading={isLoadingState}
+            />
+          </Box>
         </Box>
 
         <Box sx={kpiStyles.mainContent}>
@@ -434,7 +472,7 @@ const Kpi = () => {
                       backgroundColor: "var(--bg-paper)",
                       borderBottom: "none",
                     }}>
-                    METRICS
+                    METRICS ({year})
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -557,6 +595,7 @@ const Kpi = () => {
           mode={modalMode}
           positionKpisData={fetchedKpisData}
           isLoading={modalLoading}
+          year={year}
         />
 
         <Dialog
@@ -601,7 +640,7 @@ const Kpi = () => {
               <Button
                 onClick={() => setConfirmOpen(false)}
                 variant="outlined"
-                color="error"
+                color="inherit"
                 sx={kpiStyles.dialogButton}>
                 Cancel
               </Button>

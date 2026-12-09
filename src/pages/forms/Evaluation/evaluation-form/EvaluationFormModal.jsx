@@ -1,35 +1,27 @@
 import { FormSkeleton } from "../../../../reusable-components/skeletons/LoadingSkeletons";
 import { useEffect, useState, useRef } from "react";
 import { useFormContext } from "react-hook-form";
+import { Dialog, Button, Box, CircularProgress, Alert } from "@mui/material";
+import { Edit as EditIcon, Send as SendIcon } from "@mui/icons-material";
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  IconButton,
-  Box,
-  CircularProgress,
-  Tooltip,
-} from "@mui/material";
-import {
-  Close as CloseIcon,
-  Edit as EditIcon,
-  Add as AddIcon,
-  Description as DescriptionIcon,
-  Send as SendIcon,
-  EditOff as EditOffIcon,
-} from "@mui/icons-material";
+  DetailHeader,
+  DETAIL_PAPER_SX,
+  DETAIL_BODY_SX,
+  DETAIL_FOOTER_SX,
+  FormFooter,
+  NavyOutlinedButton,
+  NAVY,
+} from "../../../../reusable-components/detail/DetailParts";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import EvaluationFormModalFields from "./EvaluationFormModalFields";
+import EvaluationFormModalFields, {
+  getMonthLabel,
+} from "./EvaluationFormModalFields";
 import {
   getCreateModeInitialValues,
   getViewEditModeFormData,
 } from "./EvaluationFieldsGetValues";
-import * as styles from "./EvaluationFormModal.styles";
 
 const EvaluationFormModal = ({
   open = false,
@@ -40,6 +32,7 @@ const EvaluationFormModal = ({
   isLoading = false,
   mode = "create",
   submissionId = null,
+  saveError = null,
 }) => {
   const { reset, handleSubmit, watch } = useFormContext();
   const [currentMode, setCurrentMode] = useState(mode);
@@ -52,8 +45,8 @@ const EvaluationFormModal = ({
   const prevOpenRef = useRef(open);
   const prevModeRef = useRef(mode);
 
-  // Re-render this form whenever any field changes.
-  watch();
+  // Re-render this form whenever any field changes (and read the values).
+  const formValues = watch();
 
   useEffect(() => {
     if (open && selectedEntry) {
@@ -145,24 +138,8 @@ const EvaluationFormModal = ({
   };
 
   const onSubmit = async (data) => {
-    if (currentMode === "create") {
-      if (!data.employee_id) {
-        alert("Please select an Employee");
-        return;
-      }
-      if (!data.probation_start_date) {
-        alert("Probation Start Date is required");
-        return;
-      }
-      if (!data.probation_end_date) {
-        alert("Probation End Date is required");
-        return;
-      }
-      if (!data.objectives || data.objectives.length === 0) {
-        alert("Performance Objectives are required");
-        return;
-      }
-    }
+    // The footer says why Submit is disabled (no employee / no KPIs).
+    if (currentMode === "create" && submitBlockedReason) return;
 
     const formattedData = {
       form_id: 8,
@@ -174,12 +151,7 @@ const EvaluationFormModal = ({
       performance_rating: data.performance_rating,
       comments: data.comments,
       recommendation: data.recommendation,
-      probation_start_date: data.probation_start_date
-        ? dayjs(data.probation_start_date).format("YYYY-MM-DD")
-        : null,
-      probation_end_date: data.probation_end_date
-        ? dayjs(data.probation_end_date).format("YYYY-MM-DD")
-        : null,
+      // Concern 16: the backend fills the probation dates (B36).
       kpis: data.objectives || [],
     };
 
@@ -227,14 +199,29 @@ const EvaluationFormModal = ({
     onClose();
   };
 
+  // STYLE.md 3 / 3b: "New probationary evaluation" on create; the reference
+  // and the employee on an existing one ("Edit · ..." while editing). The
+  // month (concern 16) goes in the meta line.
+  const entryResult = selectedEntry?.result || selectedEntry || {};
   const getModalTitle = () => {
-    const titles = {
-      create: "CREATE PROBATIONARY EVALUATION",
-      view: "VIEW PROBATIONARY EVALUATION",
-      edit: "EDIT PROBATIONARY EVALUATION",
-    };
-    return titles[currentMode] || "Probationary Evaluation";
+    if (currentMode === "create") return "New probationary evaluation";
+    const subject = [
+      entryResult.reference_number,
+      formValues.employee_name,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return currentMode === "edit" ? `Edit · ${subject}` : subject;
   };
+
+  const submitBlockedReason =
+    currentMode !== "create"
+      ? ""
+      : !formValues.employee_id
+        ? "Pick an employee."
+        : !formValues.objectives || formValues.objectives.length === 0
+          ? "The employee's position has no KPIs to evaluate."
+          : "";
 
   const showResubmitButton = () => {
     const status = selectedEntry?.status || selectedEntry?.result?.status;
@@ -251,60 +238,52 @@ const EvaluationFormModal = ({
     open ? "open" : "closed"
   }-${mode}-${hasInitialized}`;
 
+  const status = entryResult.status;
+  const showEditButton = isViewMode && shouldEnableEditButton();
+  const showResubmit = showResubmitButton();
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth={false}
-        PaperProps={{ sx: styles.dialogPaperStyles }}>
-        <DialogTitle sx={styles.dialogTitleStyles}>
-          <Box sx={styles.titleBoxStyles}>
-            <DescriptionIcon sx={styles.descriptionIconStyles} />
-            <Typography
-              variant="h6"
-              component="div"
-              sx={styles.titleTypographyStyles}>
-              {getModalTitle()}
-            </Typography>
-            {isViewMode && (
-              <Tooltip title="EDIT EVALUATION" arrow placement="top">
-                <span>
-                  <IconButton
-                    onClick={() => setCurrentMode("edit")}
-                    disabled={!shouldEnableEditButton() || isProcessing}
-                    size="small"
-                    sx={styles.editIconButtonStyles}>
-                    <EditIcon
-                      sx={styles.editIconStyles(
-                        !shouldEnableEditButton() || isProcessing,
-                      )}
-                    />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            )}
-            {isEditMode && originalMode === "view" && (
-              <Tooltip title="CANCEL EDIT">
-                <span>
-                  <IconButton
-                    onClick={handleCancelEdit}
-                    disabled={isProcessing}
-                    size="small"
-                    sx={styles.cancelEditIconButtonStyles}>
-                    <EditOffIcon sx={styles.editOffIconStyles} />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            )}
-          </Box>
-          <IconButton onClick={handleClose} sx={styles.closeIconButtonStyles}>
-            <CloseIcon sx={styles.closeIconStyles} />
-          </IconButton>
-        </DialogTitle>
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="Probationary evaluation"
+          title={getModalTitle()}
+          status={isCreate ? "" : status}
+          requestedBy={isCreate ? "" : entryResult.submitted_by?.full_name}
+          meta={
+            isCreate
+              ? []
+              : [
+                  getMonthLabel(formValues.month, formValues.is_final),
+                  entryResult.created_at
+                    ? dayjs(entryResult.created_at).format("MMM D, YYYY")
+                    : "",
+                ]
+          }
+          onClose={handleClose}
+          closeDisabled={isProcessing}
+        />
 
-        <form onSubmit={handleSubmit(onSubmit)} key={formKey}>
-          <DialogContent sx={styles.dialogContentStyles}>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          key={formKey}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            minHeight: 0,
+          }}>
+          <Box sx={DETAIL_BODY_SX}>
+            {saveError && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {saveError}
+              </Alert>
+            )}
             {isFormReady ? (
               <EvaluationFormModalFields
                 key={formKey}
@@ -319,52 +298,66 @@ const EvaluationFormModal = ({
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
-                  minHeight: "400px",
+                  minHeight: "300px",
                 }}>
                 <FormSkeleton fields={6} />
               </Box>
             )}
-          </DialogContent>
+          </Box>
 
-          <DialogActions sx={styles.dialogActionsStyles}>
-            {showResubmitButton() && (
-              <Button
-                onClick={handleResubmitClick}
-                variant="contained"
-                disabled={!shouldEnableResubmitButton() || isProcessing}
-                startIcon={
-                  isProcessing ? <CircularProgress size={16} /> : <SendIcon />
-                }
-                sx={styles.resubmitButtonStyles(
-                  shouldEnableResubmitButton(),
-                  isProcessing,
-                )}>
-                {isProcessing ? "Resubmitting..." : "Resubmit"}
-              </Button>
-            )}
-            {!isReadOnly && (
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isProcessing || !isFormReady}
-                startIcon={
-                  isProcessing ? (
-                    <CircularProgress size={16} />
-                  ) : currentMode === "create" ? (
-                    <AddIcon />
-                  ) : (
-                    <EditIcon />
-                  )
-                }
-                sx={styles.saveButtonStyles}>
-                {isProcessing
-                  ? "Saving..."
-                  : currentMode === "create"
-                    ? "Create"
-                    : "Update"}
-              </Button>
-            )}
-          </DialogActions>
+          {isViewMode && (showEditButton || showResubmit) && (
+            <Box sx={DETAIL_FOOTER_SX}>
+              {showEditButton && (
+                <NavyOutlinedButton
+                  onClick={() => setCurrentMode("edit")}
+                  disabled={isProcessing}
+                  startIcon={<EditIcon />}>
+                  Edit
+                </NavyOutlinedButton>
+              )}
+              {showResubmit && (
+                <Button
+                  onClick={handleResubmitClick}
+                  variant="contained"
+                  disabled={!shouldEnableResubmitButton() || isProcessing}
+                  startIcon={
+                    isProcessing ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : (
+                      <SendIcon />
+                    )
+                  }
+                  sx={{
+                    width: 150,
+                    height: "40px",
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    borderRadius: 1,
+                    boxShadow: "none",
+                    backgroundColor: NAVY,
+                    "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+                  }}>
+                  {isProcessing ? "Resubmitting..." : "Resubmit"}
+                </Button>
+              )}
+            </Box>
+          )}
+
+          {!isReadOnly && isFormReady && (
+            <FormFooter
+              reasonText={submitBlockedReason}
+              onCancel={
+                isEditMode && originalMode === "view"
+                  ? handleCancelEdit
+                  : handleClose
+              }
+              onSubmit={handleSubmit(onSubmit)}
+              submitLabel={isCreate ? "Submit" : "Save"}
+              submitIcon={isCreate ? <SendIcon /> : <EditIcon />}
+              submitDisabled={!!submitBlockedReason}
+              isSubmitting={isProcessing}
+            />
+          )}
         </form>
       </Dialog>
     </LocalizationProvider>

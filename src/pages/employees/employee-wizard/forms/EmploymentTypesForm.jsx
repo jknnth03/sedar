@@ -370,7 +370,9 @@ const EmploymentTypesForm = ({
   }
 
   return (
-    <Box sx={{ width: "100%", maxWidth: "1200px", overflow: "0" }}>
+    <Box
+      className="general-form"
+      sx={{ width: "100%", maxWidth: "1200px", overflow: "0" }}>
       <EmployeeHeader getValues={getValues} selectedGeneral={employeeData} />
       {errorMessage && (
         <Alert severity="error" sx={{ mb: 3 }}>
@@ -396,9 +398,6 @@ const EmploymentTypesForm = ({
               key={field.id}
               sx={{
                 mb: 2,
-                border: "1px solid var(--border-color)",
-                borderRadius: 2,
-                p: 2,
               }}>
               <Box
                 sx={{
@@ -422,7 +421,6 @@ const EmploymentTypesForm = ({
                       fieldState: { error },
                     }) => (
                       <FormControl
-                        className="general-form__text-field"
                         fullWidth
                         variant="outlined"
                         disabled={isFieldDisabled || typeLabelDisabled}

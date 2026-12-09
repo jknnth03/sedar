@@ -17,6 +17,7 @@ import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
 import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import DARecommendationTable from "./DARecommendationTable";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
+import { getApiErrorMessage } from "../../../../utils/apiError";
 
 const DARecommendationRejected = ({ searchQuery, dateFilters, onCancel }) => {
   const theme = useTheme();
@@ -26,7 +27,7 @@ const DARecommendationRejected = ({ searchQuery, dateFilters, onCancel }) => {
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10,
+    parseInt(queryParams?.rowsPerPage) || 25,
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSubmissionId, setSelectedSubmissionId] = useState(null);
@@ -106,8 +107,8 @@ const DARecommendationRejected = ({ searchQuery, dateFilters, onCancel }) => {
 
       try {
         await triggerGetSubmission(submission.id);
-      } catch  {
-        enqueueSnackbar("Error fetching submission details", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Error fetching submission details"), {
           variant: "error",
           autoHideDuration: 2000,
         });

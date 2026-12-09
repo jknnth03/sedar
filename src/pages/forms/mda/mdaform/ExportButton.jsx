@@ -92,21 +92,14 @@ const ExportButton = ({ isLoading = false }) => {
   };
 
   const handleExport = async () => {
-    if (!startDate || !endDate) {
-      enqueueSnackbar("Please select both start and end dates", {
-        variant: "warning",
-        autoHideDuration: 2000,
-      });
-      return;
-    }
-
     setIsExporting(true);
 
     const params = {
       form_code: "mda",
       mda_type: "data-change",
-      start_date: format(startDate, "yyyy-MM-dd"),
-      end_date: format(endDate, "yyyy-MM-dd"),
+      // No dates exports everything; each date also works alone.
+      start_date: startDate ? format(startDate, "yyyy-MM-dd") : undefined,
+      end_date: endDate ? format(endDate, "yyyy-MM-dd") : undefined,
     };
 
     await triggerExport(params);
@@ -262,7 +255,7 @@ const ExportButton = ({ isLoading = false }) => {
                 onClick={handleExport}
                 variant="contained"
                 fullWidth
-                disabled={!startDate || !endDate || isExporting}
+                disabled={isExporting}
                 sx={{
                   height: "40px",
                   textTransform: "none",
@@ -441,7 +434,7 @@ const ExportButton = ({ isLoading = false }) => {
               onClick={handleExport}
               variant="contained"
               fullWidth
-              disabled={!startDate || !endDate || isExporting}
+              disabled={isExporting}
               sx={{
                 height: "40px",
                 textTransform: "none",

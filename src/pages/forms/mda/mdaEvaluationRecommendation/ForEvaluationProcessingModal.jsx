@@ -250,7 +250,10 @@ const ForEvaluationProcessingModal = ({
               </Tooltip>
             )}
           </Box>
-          <IconButton onClick={handleClose} sx={styles.closeIconButtonStyles}>
+          <IconButton
+            aria-label="Close"
+            onClick={handleClose}
+            sx={styles.closeIconButtonStyles}>
             <CloseIcon sx={styles.closeIconStyles} />
           </IconButton>
         </DialogTitle>

@@ -70,6 +70,7 @@ const PalettePickerDialog = ({ open, onClose, selectedPalette, onSelect }) => {
           </span>
         </div>
         <IconButton
+          aria-label="Close"
           className="palette-dialog__close"
           onClick={handleClose}
           size="small">

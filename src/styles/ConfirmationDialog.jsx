@@ -51,12 +51,29 @@ const ConfirmationDialog = ({
         return { text: "Save as Draft", tone: "primary" };
       case "create":
         return { text: "Create", tone: "primary" };
+      case "apply":
+        return { text: "Apply", tone: "primary" };
+      case "complete":
+        return { text: "Complete", tone: "primary" };
+      case "finalize":
+        return { text: "Finalize", tone: "primary" };
+      case "unfinalize":
+        return { text: "Unfinalize", tone: "warning" };
+      case "return":
+        return { text: "Return", tone: "warning" };
+      case "receive":
+        return { text: "Receive", tone: "success" };
       default:
         return { text: "proceed with", tone: "warning" };
     }
   };
 
   const actionConfig = getActionConfig();
+  const isCancel = action === "cancel";
+  const reasonLabel = isCancel ? "Reason for Cancellation" : remarksLabel;
+  const reasonPlaceholder = isCancel
+    ? "Please provide a reason for cancelling this form..."
+    : remarksPlaceholder;
   const hasRemarksError =
     remarksRequired && (!remarks || remarks.trim().length < remarksMinLength);
 
@@ -129,7 +146,7 @@ const ConfirmationDialog = ({
       onClose={handleClose}
       onConfirm={handleConfirm}
       tone={actionConfig.tone}
-      title="Confirmation"
+      title={action ? `Confirm ${actionConfig.text}` : "Confirmation"}
       message={
         <>
           Are you sure you want to <b>{actionConfig.text.toLowerCase()}</b> this{" "}
@@ -144,8 +161,8 @@ const ConfirmationDialog = ({
           fullWidth
           multiline
           rows={3}
-          label={remarksLabel}
-          placeholder={remarksPlaceholder}
+          label={reasonLabel}
+          placeholder={reasonPlaceholder}
           value={remarks}
           onChange={(e) => handleRemarksChange(e.target.value)}
           required={remarksRequired}

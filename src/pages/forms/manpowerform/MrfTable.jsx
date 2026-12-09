@@ -20,6 +20,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import RestoreIcon from "@mui/icons-material/Restore";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { styles } from "../manpowerform/FormSubmissionStyles";
+import { getChipColors } from "../../../reusable-components/detail/DetailParts";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import ActivityHistoryDialog from "../../../reusable-components/activity-history/ActivityHistoryDialog";
@@ -48,20 +49,13 @@ const MrfTable = ({
     React.useState(null);
   const [cancelRemarks, setCancelRemarks] = React.useState("");
 
-  const renderPosition = (positionTitle, jobLevel) => {
+  // Title only; the job level line ("S1") under it was removed.
+  const renderPosition = (positionTitle) => {
     if (!positionTitle) return "-";
     return (
-      <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
-          {positionTitle}
-        </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ fontSize: "0.875rem" }}>
-          {jobLevel || ""}
-        </Typography>
-      </Box>
+      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        {positionTitle}
+      </Typography>
     );
   };
 
@@ -125,11 +119,11 @@ const MrfTable = ({
       },
     };
 
-    const config = statusConfig[status] || {
-      color: "var(--text-muted)",
-      bgColor: "#f5f5f5",
+    const found = statusConfig[status] || {
       label: status?.toUpperCase() || "UNKNOWN",
     };
+    // Colours from the shared chip map, so the row matches its window (F86).
+    const config = { ...found, ...getChipColors(found.label) };
 
     return (
       <Chip label={config.label} size="small" sx={styles.statusChip(config)} />
@@ -167,8 +161,6 @@ const MrfTable = ({
       onCancel();
     }
   };
-
-
 
   const canCancelSubmission = (submission) => {
     const status = submission?.status?.toUpperCase() || "";
@@ -248,7 +240,7 @@ const MrfTable = ({
         canUpdateSubmission(submission) ||
         canResubmitSubmission(submission),
     );
-  const totalColumns = shouldShowActionsColumn ? 6 : 5;
+  const totalColumns = shouldShowActionsColumn ? 7 : 6;
 
   return (
     <>
@@ -257,7 +249,7 @@ const MrfTable = ({
           stickyHeader
           sx={{
             minWidth: 1200,
-            height: filteredSubmissions.length === 0 ? "100%" : "auto",
+            height: isLoadingState || filteredSubmissions.length === 0 ? "100%" : "auto",
           }}>
           <TableHead>
             <TableRow>
@@ -267,6 +259,9 @@ const MrfTable = ({
               <TableCell sx={styles.columnStyles.position}>POSITION</TableCell>
               <TableCell sx={styles.columnStyles.formName}>
                 REQUISITION TYPE
+              </TableCell>
+              <TableCell sx={styles.columnStyles.formName}>
+                EMPLOYEE TO BE REPLACED
               </TableCell>
               <TableCell sx={styles.columnStyles.status}>STATUS</TableCell>
               <TableCell align="center" sx={styles.columnStyles.history}>
@@ -281,7 +276,7 @@ const MrfTable = ({
           </TableHead>
           <TableBody
             sx={{
-              height: filteredSubmissions.length === 0 ? "100%" : "auto",
+              height: isLoadingState || filteredSubmissions.length === 0 ? "100%" : "auto",
             }}>
             {isLoadingState ? (
               <>
@@ -293,6 +288,9 @@ const MrfTable = ({
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
                       <Skeleton animation="wave" height={20} width="60%" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton animation="wave" height={30} />
                     </TableCell>
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
@@ -358,10 +356,7 @@ const MrfTable = ({
                       ...styles.columnStyles.position,
                       ...styles.cellContentStyles,
                     }}>
-                    {renderPosition(
-                      submission.position_title,
-                      submission.job_level,
-                    )}
+                    {renderPosition(submission.position_title)}
                   </TableCell>
                   <TableCell
                     sx={{
@@ -369,6 +364,16 @@ const MrfTable = ({
                       ...styles.cellContentStyles,
                     }}>
                     {submission.requisition_type || "-"}
+                  </TableCell>
+                  {/* Null on additional manpower (no one is replaced). */}
+                  <TableCell
+                    sx={{
+                      ...styles.columnStyles.formName,
+                      ...styles.cellContentStyles,
+                    }}>
+                    {submission.employee_to_be_replaced?.full_name || (
+                      <span style={{ color: "#9ca3af" }}>—</span>
+                    )}
                   </TableCell>
                   <TableCell sx={styles.columnStyles.status}>
                     {renderStatusChip(submission)}
@@ -391,6 +396,8 @@ const MrfTable = ({
                             </IconButton>
                           </Tooltip>
                           <Menu
+                            // Keep clicks (incl. click-away) from reaching the row, which opens the record.
+                            onClick={(e) => e.stopPropagation()}
                             anchorEl={menuAnchor[submission.id]}
                             open={Boolean(menuAnchor[submission.id])}
                             onClose={() => handleMenuClose(submission.id)}
@@ -453,11 +460,11 @@ const MrfTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage={getNoDataMessage()} />
                   </Box>
@@ -481,7 +488,6 @@ const MrfTable = ({
         remarksRequired={true}
         remarksLabel="Cancellation Remarks *"
         remarksPlaceholder="Please provide a reason for cancellation (minimum 10 characters)"
-        remarksMinLength={10}
         onSuccess={handleCancelSuccess}
       />
 

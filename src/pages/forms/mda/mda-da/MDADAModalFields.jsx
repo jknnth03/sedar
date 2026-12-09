@@ -1,38 +1,48 @@
-import { useFormContext } from "react-hook-form";
-import { Grid, Typography, Box } from "@mui/material";
+import React from "react";
+import { Controller, useFormContext } from "react-hook-form";
+import { TextField } from "@mui/material";
+import dayjs from "dayjs";
 import {
-  infoSectionContainerStyles,
-  infoFieldContainerStyles,
-  infoFieldLabelStyles,
-  infoFieldValueStyles,
-  infoBoxStyles,
-  addressGridStyles,
-} from "../mdaform/MDAFormModalFields.styles";
-import { FromPositionFields } from "./MDADAModalFromPosition";
-import { ToPositionFields } from "./MDADAModalToPosition";
+  ChangesTable,
+  Fact,
+  FactGrid,
+  Section,
+  getFactColumns,
+} from "../../../../reusable-components/detail/DetailParts";
+import {
+  AMOUNT_INPUT_PROPS,
+  ToPositionFields,
+  toAmountInput,
+} from "../mdaform/MDAFormModalToPosition";
+import {
+  ScheduleToField,
+  getScheduleLabel,
+} from "../mdaform/MdaScheduleFields";
+import { useGetAllShowSchedulesQuery } from "../../../../features/api/extras/schedulesApi";
+import { textFieldStyles } from "../../201datachange/DataChangeModalStyles";
 
-const InfoSection = ({ children }) => (
-  <Box sx={infoSectionContainerStyles}>{children}</Box>
-);
+// Same read layout as the regular MDA window (F119): employee facts, then one
+// From → To table. On create / edit the To inputs sit above the table; a DA
+// MDA also has Schedule To and DA Allowance To.
 
-const InfoField = ({ label, value }) => (
-  <Box sx={infoFieldContainerStyles}>
-    <Typography variant="subtitle2" sx={infoFieldLabelStyles}>
-      {label}
-    </Typography>
-    <Typography variant="body2" sx={infoFieldValueStyles}>
-      {value || "-"}
-    </Typography>
-  </Box>
-);
+const shortDate = (value) =>
+  value && dayjs(value).isValid() ? dayjs(value).format("MMM D, YYYY") : "";
+
+const formatCurrency = (amount) => {
+  if (amount === null || amount === undefined || amount === "") return "";
+  const number = parseFloat(amount);
+  if (Number.isNaN(number)) return "";
+  return `₱${number.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+};
 
 const MDADAModalFields = ({
-  isCreate = true,
   isReadOnly = false,
   currentMode = "create",
   positions = [],
   jobLevels = [],
-  initialData = null,
 }) => {
   const {
     control,
@@ -42,113 +52,159 @@ const MDADAModalFields = ({
 
   const formValues = watch();
 
-  const formatDate = (date) => {
-    if (!date) return "-";
-    const d = new Date(date);
-    return d.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+  // The prefill and a saved MDA send only the schedule name; show the same
+  // full label as the Schedule To dropdown on both sides.
+  const { data: schedulesData } = useGetAllShowSchedulesQuery();
+  const schedules = Array.isArray(schedulesData?.result?.data)
+    ? schedulesData.result.data
+    : Array.isArray(schedulesData?.result)
+      ? schedulesData.result
+      : Array.isArray(schedulesData)
+        ? schedulesData
+        : [];
+  const scheduleLabel = (scheduleId, fallback) => {
+    const schedule = schedules.find((item) => item.id === scheduleId);
+    return schedule ? getScheduleLabel(schedule) : fallback;
   };
+  const fromSchedule = scheduleLabel(
+    formValues.from_schedule_id,
+    formValues.from_schedule,
+  );
+  const toSchedule = scheduleLabel(
+    formValues.to_schedule_id,
+    formValues.to_schedule,
+  );
 
-  const formatCurrency = (amount) => {
-    if (!amount && amount !== 0) return "-";
-    return `₱${parseFloat(amount).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
-  };
+  const levelRate = (jobLevelId) =>
+    (Array.isArray(jobLevels) ? jobLevels : []).find(
+      (level) => level.id === jobLevelId,
+    )?.job_rate;
 
   return (
-    <Grid container spacing={2}>
-      <Grid item xs={12}>
-        <Grid container spacing={0}>
-          <Grid item xs={12} md={6}>
-            <Box sx={infoBoxStyles.employeeInfo1}>
-              <InfoSection>
-                <InfoField
-                  label="Employee Code"
-                  value={formValues.employee_number}
-                />
-                <InfoField label="Gender" value={formValues.gender} />
-                <InfoField label="Nationality" value={formValues.nationality} />
-              </InfoSection>
-            </Box>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Box sx={infoBoxStyles.employeeInfo2}>
-              <InfoSection>
-                <InfoField label="Full Name" value={formValues.employee_name} />
-                <InfoField
-                  label="Birth Date"
-                  value={formatDate(formValues.birth_date)}
-                />
-                <InfoField
-                  label="Civil Status"
-                  value={formValues.civil_status}
-                />
-              </InfoSection>
-            </Box>
-          </Grid>
-        </Grid>
-      </Grid>
+    <>
+      <FactGrid
+        columns={getFactColumns(4)}
+        facts={[
+          {
+            label: "EMPLOYEE",
+            value: formValues.employee_name,
+            caption: formValues.employee_number,
+          },
+          { label: "MOVEMENT TYPE", value: formValues.action_type },
+          {
+            label: "EFFECTIVE DATE",
+            value: shortDate(formValues.effective_date),
+          },
+          { label: "BIRTH DATE", value: shortDate(formValues.birth_date) },
+          { label: "GENDER", value: formValues.gender },
+          { label: "CIVIL STATUS", value: formValues.civil_status },
+          { label: "NATIONALITY", value: formValues.nationality },
+          { label: "BIRTH PLACE", value: formValues.birth_place },
+          { label: "SSS NUMBER", value: formValues.sss_number },
+          { label: "PHILHEALTH NUMBER", value: formValues.philhealth_number },
+          { label: "PAG-IBIG NUMBER", value: formValues.pag_ibig_number },
+          { label: "TIN NUMBER", value: formValues.tin_number },
+        ]}>
+        <Fact
+          label="ADDRESS"
+          value={formValues.address}
+          sx={{ gridColumn: "1 / -1" }}
+        />
+      </FactGrid>
 
-      <Grid item xs={12}>
-        <Box sx={infoBoxStyles.birthPlaceInfo}>
-          <InfoSection>
-            <InfoField label="Birth Place" value={formValues.birth_place} />
-            <InfoField label="SSS Number" value={formValues.sss_number} />
-            <InfoField
-              label="PhilHealth Number"
-              value={formValues.philhealth_number}
-            />
-          </InfoSection>
-        </Box>
-      </Grid>
+      <Section title="Changes">
+        <ToPositionFields
+          control={control}
+          errors={errors}
+          isReadOnly={isReadOnly}
+          formValues={formValues}
+          currentMode={currentMode}
+          positions={positions}
+          jobLevels={jobLevels}
+          lockPosition>
+          <ScheduleToField
+            disabled={isReadOnly}
+            sx={textFieldStyles.outlinedInput}
+          />
+          <Controller
+            name="to_da_allowance"
+            control={control}
+            rules={{
+              pattern: {
+                value: /^\d+(\.\d{1,2})?$/,
+                message: "Please enter a valid amount",
+              },
+            }}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                value={field.value || ""}
+                label="DA Allowance To"
+                sx={textFieldStyles.outlinedInput}
+                fullWidth
+                onChange={(e) =>
+                  field.onChange(toAmountInput(e.target.value))
+                }
+                error={!!errors.to_da_allowance}
+                helperText={errors.to_da_allowance?.message}
+                disabled={isReadOnly}
+                inputProps={AMOUNT_INPUT_PROPS}
+              />
+            )}
+          />
+        </ToPositionFields>
 
-      <Grid item xs={12} md={6}>
-        <Box sx={infoBoxStyles.tinInfo}>
-          <InfoSection>
-            <InfoField label="TIN Number" value={formValues.tin_number} />
-            <InfoField
-              label="Pag-IBIG Number"
-              value={formValues.pag_ibig_number}
-            />
-          </InfoSection>
-        </Box>
-      </Grid>
-
-      <Grid item xs={12} sx={addressGridStyles}>
-        <InfoSection>
-          <InfoField label="Address" value={formValues.address} />
-        </InfoSection>
-      </Grid>
-
-      <FromPositionFields
-        control={control}
-        errors={errors}
-        isReadOnly={true}
-        isCreate={isCreate}
-        showSummary={true}
-        formValues={formValues}
-        formatCurrency={formatCurrency}
-        currentMode={currentMode}
-        initialData={initialData}
-      />
-
-      <ToPositionFields
-        control={control}
-        errors={errors}
-        isReadOnly={isReadOnly}
-        isCreate={isCreate}
-        showSummary={false}
-        formValues={formValues}
-        currentMode={currentMode}
-        positions={positions}
-        jobLevels={jobLevels}
-      />
-    </Grid>
+        <ChangesTable
+          rows={[
+            {
+              label: "Position",
+              from: formValues.from_position_title,
+              to: formValues.to_position_title,
+            },
+            {
+              label: "Department",
+              from: formValues.from_department,
+              to: formValues.to_department,
+            },
+            {
+              label: "Sub unit",
+              from: formValues.from_sub_unit,
+              to: formValues.to_sub_unit,
+            },
+            {
+              label: "Job level",
+              from: formValues.from_job_level,
+              to: formValues.to_job_level,
+            },
+            (fromSchedule || toSchedule) && {
+              label: "Schedule",
+              from: fromSchedule,
+              to: toSchedule,
+            },
+            {
+              label: "Job rate",
+              from: formatCurrency(levelRate(formValues.from_job_level_id)),
+              to: formatCurrency(levelRate(formValues.to_job_level_id)),
+            },
+            {
+              label: "Salary rate",
+              from: formatCurrency(formValues.from_salary_rate),
+              to: formatCurrency(formValues.to_salary_rate),
+            },
+            {
+              label: "Allowance",
+              from: formatCurrency(formValues.from_allowance),
+              to: formatCurrency(formValues.to_allowance),
+            },
+            {
+              label: "DA allowance",
+              from: formatCurrency(formValues.from_da_allowance),
+              to: formatCurrency(formValues.to_da_allowance),
+            },
+          ]}
+        />
+      </Section>
+    </>
   );
 };
 

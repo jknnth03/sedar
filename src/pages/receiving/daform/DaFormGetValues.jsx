@@ -84,6 +84,8 @@ export const getViewEditModeFormData = (selectedEntry) => {
       signed_document_path: assessment.signed_document_path || null,
       correction_remarks: assessment.correction_remarks || null,
       template: assessment.template || null,
+      // B42: true on a CAT 2 that a DA extension replaced (read-only).
+      is_earlier_period: assessment.is_earlier_period === true,
     })),
     da_pdp: daPdp
       ? {

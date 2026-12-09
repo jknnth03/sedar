@@ -54,6 +54,10 @@ export const getViewEditModeFormData = (selectedEntry) => {
       target_percentage: obj.target_percentage || 0,
       actual_performance: obj.actual_performance || null,
       remarks: obj.remarks || "",
+      // B31: read-only here; the recommend call keeps them.
+      column_1: obj.column_1 ?? null,
+      column_2: obj.column_2 ?? null,
+      column_3: obj.column_3 ?? null,
     })),
     for_permanent_appointment: finalRecommendation === "FOR PERMANENT",
     not_for_permanent_appointment: finalRecommendation === "NOT FOR PERMANENT",

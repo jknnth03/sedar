@@ -302,9 +302,40 @@ const mainApi = sedarApi
         }),
         invalidatesTags: (result, error, body) => [
           { type: "employees", id: body?.id },
+          { type: "employees", id: `UPDATE_HISTORY_${body?.id}` },
           { type: "employees", id: "LIST" },
           { type: "employees", id: "ALL_LIST" },
           { type: "employees", id: "GENERAL_INFO" },
+        ],
+      }),
+
+      // Registered employee: what an UPDATE would change (saves nothing). Same FormData as the update.
+      previewEmployeeUpdate: build.mutation({
+        query: (body) => ({
+          url: `employees/${body?.id}/update-preview`,
+          method: "POST",
+          body: body?.data,
+        }),
+      }),
+
+      cancelPendingEmployeeUpdate: build.mutation({
+        query: (employeeId) => ({
+          url: `employees/${employeeId}/pending-update`,
+          method: "DELETE",
+        }),
+        invalidatesTags: (result, error, employeeId) => [
+          { type: "employees", id: employeeId },
+          { type: "employees", id: `UPDATE_HISTORY_${employeeId}` },
+        ],
+      }),
+
+      getEmployeeUpdateHistory: build.query({
+        query: ({ id, page = 1, perPage = 10 }) => ({
+          url: `employees/${id}/update-history`,
+          params: { page, per_page: perPage },
+        }),
+        providesTags: (result, error, { id }) => [
+          { type: "employees", id: `UPDATE_HISTORY_${id}` },
         ],
       }),
 
@@ -325,6 +356,9 @@ const mainApi = sedarApi
   });
 
 export const {
+  usePreviewEmployeeUpdateMutation,
+  useCancelPendingEmployeeUpdateMutation,
+  useGetEmployeeUpdateHistoryQuery,
   useGetEmployeesQuery,
   useLazyGetEmployeesQuery,
   useGetAllEmployeesQuery,

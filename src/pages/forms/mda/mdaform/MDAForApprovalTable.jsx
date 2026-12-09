@@ -358,6 +358,8 @@ const MDAForApprovalTable = ({
                           </IconButton>
                         </Tooltip>
                         <Menu
+                          // Keep clicks (incl. click-away) from reaching the row, which opens the record.
+                          onClick={(e) => e.stopPropagation()}
                           anchorEl={menuAnchor[submission.id]}
                           open={Boolean(menuAnchor[submission.id])}
                           onClose={() => handleMenuClose(submission.id)}
@@ -445,7 +447,6 @@ const MDAForApprovalTable = ({
         remarksRequired={true}
         remarksLabel="Cancellation Remarks *"
         remarksPlaceholder="Please provide a reason for cancellation (minimum 10 characters)"
-        remarksMinLength={10}
         onSuccess={handleCancelSuccess}
       />
     </>

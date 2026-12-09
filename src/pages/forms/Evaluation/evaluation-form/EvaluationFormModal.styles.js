@@ -1,6 +1,6 @@
 export const dialogPaperStyles = {
   width: "90vw",
-  maxWidth: "1200px",
+  maxWidth: "960px", // two field columns; wider only stretches the fields
   maxHeight: "min(900px, 90vh)",
   m: 2,
   borderRadius: 1,

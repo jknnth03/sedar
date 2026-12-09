@@ -180,10 +180,11 @@ const GROUPS = [
 // permission id -> full path, taken from the sidebar modules
 const getPaths = (modules, parent = "") =>
   Object.values(modules).reduce((paths, { permissionId, path, children }) => {
-    const fullPath = parent ? `${parent}/${path}` : path;
+    // A menu group without a path adds no segment (concern 13).
+    const fullPath = parent ? (path ? `${parent}/${path}` : parent) : path;
     return {
       ...paths,
-      [permissionId]: fullPath,
+      ...(permissionId ? { [permissionId]: fullPath } : {}),
       ...(children ? getPaths(children, fullPath) : {}),
     };
   }, {});

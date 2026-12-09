@@ -20,7 +20,7 @@ const BUTTON_STYLES = {
 };
 
 // saved: the e_signature object of GET employees/{id}; undefined while registering.
-const ESignatureField = ({ saved, isRequired, isReadOnly, isDisabled }) => {
+const ESignatureField = ({ saved, isReadOnly, isDisabled }) => {
   const { control, setError, clearErrors } = useFormContext();
   const { field, fieldState } = useController({ name: "e_signature", control });
   const [isDrawing, setIsDrawing] = useState(false);
@@ -76,22 +76,6 @@ const ESignatureField = ({ saved, isRequired, isReadOnly, isDisabled }) => {
 
   return (
     <Box sx={{ position: "relative" }}>
-      <Typography
-        component="span"
-        sx={{
-          position: "absolute",
-          top: "-9px",
-          left: "10px",
-          px: 0.5,
-          fontSize: "0.75rem",
-          lineHeight: 1.5,
-          color: error ? ERROR : "rgba(0, 0, 0, 0.6)",
-          backgroundColor: "var(--bg-paper)",
-        }}>
-        E-Signature
-        {isRequired && <span style={{ color: "red" }}> *</span>}
-      </Typography>
-
       <Box
         sx={{
           display: "flex",

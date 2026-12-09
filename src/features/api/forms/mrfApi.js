@@ -7,6 +7,8 @@ const mrfApi = sedarApi
       "mrfPositions",
       "mrfEmployees",
       "mrfMovementSources",
+      "dataChangeSubmissions",
+      "daSubmissions",
     ],
   })
   .injectEndpoints({
@@ -103,6 +105,27 @@ const mrfApi = sedarApi
           };
         },
         providesTags: ["mrfSubmissions"],
+      }),
+
+      // Concern 14: MRFs waiting for a move (the Pending tab). A filed data
+      // change / DA drops a row and a cancel brings it back, so it listens to
+      // those lists' tags too.
+      getPendingMoveMrfs: build.query({
+        query: ({ form_type, page = 1, per_page = 10, search = "" }) => {
+          const queryParams = new URLSearchParams({
+            form_type,
+            pagination: "1",
+            page: String(page),
+            per_page: String(per_page),
+          });
+          if (search) queryParams.append("search", search);
+          return { url: `mrf/open?${queryParams.toString()}`, method: "GET" };
+        },
+        providesTags: [
+          "mrfSubmissions",
+          "dataChangeSubmissions",
+          "daSubmissions",
+        ],
       }),
 
       getSingleMrfSubmission: build.query({
@@ -384,6 +407,7 @@ export const {
   useGetMrfSubmissionsQuery,
   useLazyGetMrfSubmissionsQuery,
   useGetAllMrfSubmissionsQuery,
+  useGetPendingMoveMrfsQuery,
   useLazyGetAllMrfSubmissionsQuery,
   useGetSingleMrfSubmissionQuery,
   useLazyGetSingleMrfSubmissionQuery,

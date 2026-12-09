@@ -89,16 +89,15 @@ const ContactForm = ({
   };
 
   return (
-    <Box sx={{ width: "100%", maxWidth: "1200px", overflow: "0" }}>
+    <Box
+      className="general-form"
+      sx={{ width: "100%", maxWidth: "1200px", overflow: "0" }}>
       <EmployeeHeader getValues={getValues} selectedGeneral={employeeData} />
 
       <Box sx={{ px: 2 }}>
         <Box
           sx={{
             mb: 2,
-            border: "1px solid var(--border-color)",
-            borderRadius: 2,
-            p: 2,
           }}>
           <Box
             sx={{

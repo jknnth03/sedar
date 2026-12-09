@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
@@ -8,19 +8,22 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Tab,
+  Tabs,
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
 import { getPdpLists } from "./pdpFormUtils";
+import { getStatusLabel } from "./PdpModalStyles";
 
 const BORDER = "1px solid #d5dae3";
 
 const tableSx = {
   minWidth: 720,
   tableLayout: "fixed",
-  backgroundColor: "var(--bg-paper)",
+  backgroundColor: "white",
   "& .MuiTableCell-root": {
-    fontSize: "0.875rem",
+    fontSize: "14px",
     verticalAlign: "top",
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
@@ -28,7 +31,7 @@ const tableSx = {
     "&:not(:last-child)": { borderRight: BORDER },
   },
   "& .MuiTableHead-root .MuiTableCell-root": {
-    fontSize: "0.7813rem",
+    fontSize: "12.5px",
     fontWeight: 600,
     color: "white",
     backgroundColor: "var(--palette-primary)",
@@ -41,7 +44,7 @@ const tableSx = {
 const labelSx = {
   fontWeight: 600,
   color: "#4b5563",
-  backgroundColor: "var(--bg-subtle)",
+  backgroundColor: "#f3f6fa",
 };
 
 const formatDate = (date) =>
@@ -113,7 +116,7 @@ const PartTable = ({ title, columns, rows, emptyText }) => (
   <Box sx={{ mt: 2.5 }}>
     <Typography
       component="h3"
-      sx={{ mb: 1, fontSize: "0.9375rem", fontWeight: 700, color: "var(--accent-on-bg)" }}>
+      sx={{ mb: 1, fontSize: "15px", fontWeight: 700, color: "var(--accent-on-bg)" }}>
       {title}
     </Typography>
     <TableContainer sx={{ border: BORDER }}>
@@ -169,7 +172,7 @@ const PdpView = ({ task }) => {
         component="h3"
         sx={{
           mb: 2,
-          fontSize: "1.125rem",
+          fontSize: "18px",
           fontWeight: 700,
           textAlign: "center",
           color: "var(--accent-on-bg)",
@@ -224,6 +227,51 @@ const PdpView = ({ task }) => {
     </>
   );
 };
+
+const tabsSx = {
+  minHeight: 40,
+  borderBottom: "1px solid #e0e0e0",
+  mb: 2,
+  "& .MuiTabs-indicator": { backgroundColor: "var(--palette-primary)" },
+  "& .MuiTab-root": {
+    minHeight: 40,
+    fontSize: "12px",
+    fontWeight: 700,
+    letterSpacing: "0.5px",
+    color: "text.secondary",
+  },
+  "& .Mui-selected": { color: "var(--accent-on-bg) !important" },
+};
+
+// Concern 18 (B38): a PDP 2 carries its DA's PDP 1 as `pdp1`. It shows
+// read-only in a second tab, with the employee and movement of the PDP 2.
+// Without `pdp1` only the children show.
+export const PdpOneTabs = ({ task, children }) => {
+  const [tab, setTab] = useState(0);
+  if (!task?.pdp1) return children;
+
+  const pdpOne = { ...task, ...task.pdp1 };
+  return (
+    <>
+      <Tabs value={tab} onChange={(event, value) => setTab(value)} sx={tabsSx}>
+        <Tab label="PDP 2" />
+        <Tab label="PDP 1" />
+      </Tabs>
+      {tab === 0 ? (
+        children
+      ) : (
+        <>
+          <Typography sx={{ mb: 1.5, fontSize: "13px", color: "#5b6472" }}>
+            PDP 1 � {getStatusLabel(task.pdp1.status)}
+          </Typography>
+          <PdpView task={pdpOne} />
+        </>
+      )}
+    </>
+  );
+};
+
+PdpOneTabs.propTypes = { task: PropTypes.object, children: PropTypes.node };
 
 PartTable.propTypes = {
   title: PropTypes.string,

@@ -1,9 +1,10 @@
+import { statusChipColors } from "../../../styles/statusChip";
 import { Chip, Tooltip } from "@mui/material";
 
 const HEADCOUNT_CHIP_COLORS = {
-  exact: { backgroundColor: "#e8f5e8", color: "#2e7d32", border: "none" },
-  short: { backgroundColor: "#fdf3d8", color: "#8a6100", border: "none" },
-  over: { backgroundColor: "#fdecec", color: "#d32f2f", border: "none" },
+  exact: { ...statusChipColors("#2e7d32"), border: "none" },
+  short: { ...statusChipColors("#8a6100"), border: "none" },
+  over: { ...statusChipColors("#d32f2f"), border: "none" },
   noLimit: {
     backgroundColor: "transparent",
     color: "text.secondary",
@@ -20,14 +21,11 @@ const getHeadcountVariant = (hasBudget, filled, budget) => {
 };
 
 // Filled compared with the budget: "▲ 1" = 1 over, "▼ 2" = 2 short, nothing when exact.
+// No hover text: the pill says it all (F84).
 const getHeadcountIndicator = (filled, budget) => {
   const difference = filled - Number(budget);
-  if (difference > 0) {
-    return { text: `▲ ${difference}`, hint: `${difference} over` };
-  }
-  if (difference < 0) {
-    return { text: `▼ ${-difference}`, hint: `${-difference} short` };
-  }
+  if (difference > 0) return { text: `▲ ${difference}` };
+  if (difference < 0) return { text: `▼ ${-difference}` };
   return null;
 };
 
@@ -46,7 +44,6 @@ const HeadcountPill = ({ position }) => {
   }
 
   const filled = Number(summary.filled ?? 0);
-  const incoming = Number(summary.incoming ?? 0);
 
   const label =
     summary.label ||
@@ -57,33 +54,19 @@ const HeadcountPill = ({ position }) => {
 
   const indicator = hasBudget ? getHeadcountIndicator(filled, budget) : null;
 
-  const tooltipText = [
-    indicator?.hint,
-    `Budget: ${hasBudget ? budget : "no limit"}`,
-    `Filled: ${filled}`,
-    `Incoming: ${incoming}`,
-    hasBudget && summary.available !== undefined && summary.available !== null
-      ? `Available: ${summary.available}`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
   return (
-    <Tooltip title={tooltipText} arrow placement="top">
-      <Chip
-        label={indicator ? `${label}  ${indicator.text}` : label}
-        size="small"
-        sx={{
-          ...colors,
-          fontWeight: 700,
-          fontSize: "0.6875rem",
-          height: "22px",
-          borderRadius: "11px",
-          "& .MuiChip-label": { padding: "0 8px", whiteSpace: "pre" },
-        }}
-      />
-    </Tooltip>
+    <Chip
+      label={indicator ? `${label}  ${indicator.text}` : label}
+      size="small"
+      sx={{
+        ...colors,
+        fontWeight: 700,
+        fontSize: "11px",
+        height: "22px",
+        borderRadius: "11px",
+        "& .MuiChip-label": { padding: "0 8px", whiteSpace: "pre" },
+      }}
+    />
   );
 };
 

@@ -32,7 +32,6 @@ import PendingRegistrationRejected from "./PendingRegistrationRejected";
 import PendingRegistrationCancelled from "./PendingRegistrationCancelled";
 import EmployeeWizardForm from "../employees/employee-wizard/EmployeeWizardForm.jsx";
 import {
-  DateFilterDialog,
   ConfirmationDialog,
 } from "./PendingRegistrationDialog";
 import { format } from "date-fns";
@@ -43,6 +42,8 @@ import {
   StyledTabs,
   StyledTab,
 } from "../forms/manpowerform/FormSubmissionStyles.jsx";
+import { getApiErrorMessage } from "../../utils/apiError";
+import DateFilterDialog from "../../reusable-components/date-filter/DateFilterDialog";
 
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
@@ -187,12 +188,10 @@ const PendingRegistration = () => {
       refetchOnReconnect: true,
     });
 
-  const {
-    data: dashboardData,
-    refetch: refetchDashboard,
-  } = useShowDashboardQuery(undefined, {
-    refetchOnMountOrArgChange: true,
-  });
+  const { data: dashboardData, refetch: refetchDashboard } =
+    useShowDashboardQuery(undefined, {
+      refetchOnMountOrArgChange: true,
+    });
 
   const openMrfsCount = dashboardData?.result?.employees?.open_mrfs || 0;
 
@@ -228,7 +227,7 @@ const PendingRegistration = () => {
     const baseParams = {
       pagination: true,
       page: 1,
-      per_page: 10,
+      per_page: 25,
       ...additionalParams,
     };
 
@@ -301,8 +300,8 @@ const PendingRegistration = () => {
         setCreateModalMode("view");
         setEditData(result?.result || employee);
         setCreateModalOpen(true);
-      } catch  {
-        enqueueSnackbar("Failed to load employee details", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load employee details"), {
           variant: "error",
           autoHideDuration: 3000,
         });
@@ -315,7 +314,6 @@ const PendingRegistration = () => {
     },
     [getSingleEmployee, enqueueSnackbar],
   );
-
 
   const handleConfirmSave = useCallback(async () => {
     if (!pendingEmployeeData) return;
@@ -354,12 +352,8 @@ const PendingRegistration = () => {
     (error) => {
       setApiError(error);
 
-      if (error?.status === 401) {
-        enqueueSnackbar("Authentication required. Please log in again.", {
-          variant: "error",
-          autoHideDuration: 5000,
-        });
-      } else if (error?.status >= 500) {
+      // 401 (session expired) is handled app-wide by sessionMiddleware.
+      if (error?.status >= 500) {
         enqueueSnackbar("Server try again later.", {
           variant: "error",
           autoHideDuration: 5000,
@@ -402,8 +396,8 @@ const PendingRegistration = () => {
         );
 
         handleCloseCreateModal();
-      } catch  {
-        enqueueSnackbar(`Failed to ${mode} employee. Please try again.`, {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, `Failed to ${mode} employee. Please try again.`), {
           variant: "error",
           autoHideDuration: 3000,
         });

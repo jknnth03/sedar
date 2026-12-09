@@ -4,26 +4,14 @@ import { useState, useEffect } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import {
   Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   Box,
   Button,
   Typography,
-  IconButton,
   CircularProgress,
-  Tooltip,
 } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import {
-  Close as CloseIcon,
-  Description as DescriptionIcon,
-  Add as AddIcon,
-  Edit as EditIcon,
-  Send as SendIcon,
-} from "@mui/icons-material";
-import EditOffIcon from "@mui/icons-material/EditOff";
+import { Edit as EditIcon, Send as SendIcon } from "@mui/icons-material";
 import dayjs from "dayjs";
 import { useSnackbar } from "notistack";
 import {
@@ -37,28 +25,24 @@ import {
   useGetAllPositionsQuery,
 } from "../../../../features/api/forms/mdaApi";
 import MDADAModalFields from "./MDADAModalFields";
+import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
 import {
   getCreateModeInitialValues,
   setPrefillFormValues,
   setSubmissionFormValues,
 } from "./MDADAFieldsGetValues";
 import {
-  dialogPaperStyles,
-  dialogTitleStyles,
-  titleBoxStyles,
-  descriptionIconStyles,
-  titleTypographyStyles,
-  editIconButtonStyles,
-  editIconStyles,
-  cancelEditIconButtonStyles,
-  editOffIconStyles,
-  closeIconButtonStyles,
-  closeIconStyles,
-  dialogContentStyles,
-  dialogActionsStyles,
-  saveButtonStyles,
-  resubmitButtonStyles,
-} from "../mdaform/MDAFornModal.styles";
+  DETAIL_BODY_SX,
+  DETAIL_FOOTER_SX,
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  DetailLoading,
+  FormFooter,
+  NAVY,
+  NavyOutlinedButton,
+} from "../../../../reusable-components/detail/DetailParts";
+
+const CONFIRM_MODULE = "Manpower Data Authority";
 
 const MDADAModal = ({
   open = false,
@@ -268,23 +252,13 @@ const MDADAModal = ({
     }
 
     setIsConfirmingResubmit(true);
+    // The page's onResubmit shows the success / error message (shown twice before).
     try {
       await onResubmit(idToUse);
-      enqueueSnackbar("MDA (DA) resubmitted successfully!", {
-        variant: "success",
-        autoHideDuration: 3000,
-      });
       setShowResubmitConfirmation(false);
       handleClose();
-    } catch (error) {
-      const errorMessage =
-        error?.data?.message ||
-        error?.message ||
-        "An error occurred while resubmitting. Please try again.";
-      enqueueSnackbar(errorMessage, {
-        variant: "error",
-        autoHideDuration: 3000,
-      });
+    } catch {
+      // Already reported by onResubmit; keep the confirm open to retry.
     } finally {
       setIsConfirmingResubmit(false);
     }
@@ -389,10 +363,13 @@ const MDADAModal = ({
   const isViewMode = currentMode === "view";
   const isEditMode = currentMode === "edit";
 
-  const getTitle = () => {
-    if (currentMode === "create") return "CREATE MDA (DA)";
-    if (currentMode === "edit") return "EDIT MDA (DA)";
-    return "VIEW MDA (DA)";
+  const isCreate = currentMode === "create";
+
+  const getTitle = (subject) => {
+    if (isCreate) return "New MDA";
+    if (currentMode === "edit")
+      return ["Edit", subject].filter(Boolean).join(" · ");
+    return subject || "Manpower data authority";
   };
 
   const showResubmitButton = () => {
@@ -400,15 +377,23 @@ const MDADAModal = ({
     return isViewMode && status === "AWAITING RESUBMISSION";
   };
 
-  const getInitialData = () => {
-    if (currentMode === "create" && prefillData) {
-      return prefillData.result || prefillData;
-    }
-    if ((currentMode === "view" || currentMode === "edit") && submissionData) {
-      return submissionData.result || submissionData;
-    }
-    return null;
-  };
+  const root = selectedEntry?.result || selectedEntry || {};
+  const dataSource = root.submittable || root;
+  const subject = [
+    dataSource.reference_number || root.reference_number,
+    methods.watch("employee_name"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const createdAt = root.created_at || root.requested_at;
+  const showHeaderMeta = !isCreate && !showLoadingState;
+  const canEdit = shouldEnableEditButton();
+  const showResubmit = showResubmitButton() && !showLoadingState;
+  // "Manpower Data Authority - MDA-0003" (or the employee before it has one).
+  const confirmItemName =
+    dataSource.reference_number ||
+    root.reference_number ||
+    methods.watch("employee_name");
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -416,187 +401,148 @@ const MDADAModal = ({
         <Dialog
           open={open}
           onClose={handleClose}
-          maxWidth={false}
-          PaperProps={{ sx: dialogPaperStyles }}>
-          <DialogTitle sx={dialogTitleStyles}>
-            <Box sx={titleBoxStyles}>
-              <DescriptionIcon sx={descriptionIconStyles} />
-              <Typography
-                variant="h6"
-                component="div"
-                sx={titleTypographyStyles}>
-                {getTitle()}
-              </Typography>
-              {isViewMode && (
-                <Tooltip title="EDIT MDA" arrow placement="top">
-                  <span>
-                    <IconButton
-                      onClick={() => handleModeChange("edit")}
-                      disabled={!shouldEnableEditButton() || isProcessing}
-                      size="small"
-                      sx={editIconButtonStyles}>
-                      <EditIcon
-                        sx={editIconStyles(
-                          !shouldEnableEditButton() || isProcessing,
-                        )}
-                      />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-              )}
-              {isEditMode && originalMode === "view" && (
-                <Tooltip title="CANCEL EDIT">
-                  <span>
-                    <IconButton
-                      onClick={handleCancelEdit}
-                      disabled={isProcessing}
-                      size="small"
-                      sx={cancelEditIconButtonStyles}>
-                      <EditOffIcon sx={editOffIconStyles} />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-              )}
-            </Box>
-            <IconButton onClick={handleClose} sx={closeIconButtonStyles}>
-              <CloseIcon sx={closeIconStyles} />
-            </IconButton>
-          </DialogTitle>
+          maxWidth="lg"
+          fullWidth
+          PaperProps={{ sx: DETAIL_PAPER_SX }}>
+          <DetailHeader
+            formType="Manpower data authority · Developmental assignment"
+            title={getTitle(subject)}
+            status={showHeaderMeta ? root.status : ""}
+            requestedBy={
+              showHeaderMeta
+                ? root.submitted_by?.full_name || root.requested_by?.full_name
+                : ""
+            }
+            meta={
+              showHeaderMeta
+                ? [
+                    methods.watch("from_department"),
+                    createdAt ? dayjs(createdAt).format("MMM D, YYYY") : "",
+                  ]
+                : []
+            }
+            onClose={handleClose}
+            closeDisabled={isProcessing}
+          />
 
-          <form onSubmit={handleSubmit(onSubmit)} key={formKey}>
-            <DialogContent sx={dialogContentStyles}>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            key={formKey}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              flex: 1,
+              minHeight: 0,
+            }}>
+            <Box sx={DETAIL_BODY_SX}>
               {showLoadingState ? (
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    minHeight: "400px",
-                    gap: 2,
-                  }}>
-                  <FormSkeleton fields={6} />
-                  <Typography variant="body1" color="text.secondary">
-                    {isJobLevelsLoading || isPositionsLoading
+                <DetailLoading
+                  text={
+                    isJobLevelsLoading || isPositionsLoading
                       ? "Loading form data..."
-                      : "Loading employee data..."}
-                  </Typography>
-                </Box>
+                      : "Loading employee data..."
+                  }
+                />
               ) : prefillError || submissionError ? (
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    minHeight: "400px",
-                  }}>
-                  <Typography color="error">
-                    Failed to load data. Please try again.
-                  </Typography>
-                </Box>
+                <Typography color="error" sx={{ py: 6, textAlign: "center" }}>
+                  Failed to load data. Please try again.
+                </Typography>
               ) : (
                 <MDADAModalFields
                   key={formKey}
-                  isCreate={currentMode === "create"}
                   isReadOnly={isReadOnly}
                   currentMode={currentMode}
                   positions={positions}
                   jobLevels={jobLevels}
-                  initialData={getInitialData()}
                 />
               )}
-            </DialogContent>
+            </Box>
 
-            <DialogActions sx={dialogActionsStyles}>
-              {showResubmitButton() && !showLoadingState && (
-                <Button
-                  onClick={handleResubmitClick}
-                  variant="contained"
-                  disabled={!shouldEnableResubmitButton() || isProcessing}
-                  startIcon={
-                    isProcessing ? <CircularProgress size={16} /> : <SendIcon />
-                  }
-                  sx={resubmitButtonStyles(
-                    shouldEnableResubmitButton(),
-                    isProcessing,
-                  )}>
-                  {isProcessing ? "Resubmitting..." : "Resubmit"}
-                </Button>
-              )}
+            {isViewMode && !showLoadingState && (canEdit || showResubmit) && (
+              <Box sx={DETAIL_FOOTER_SX}>
+                {canEdit && (
+                  <NavyOutlinedButton
+                    onClick={() => handleModeChange("edit")}
+                    disabled={isProcessing}
+                    startIcon={<EditIcon />}>
+                    Edit
+                  </NavyOutlinedButton>
+                )}
+                {showResubmit && (
+                  <Button
+                    onClick={handleResubmitClick}
+                    variant="contained"
+                    disabled={!shouldEnableResubmitButton() || isProcessing}
+                    startIcon={
+                      isProcessing ? (
+                        <CircularProgress size={16} color="inherit" />
+                      ) : (
+                        <SendIcon />
+                      )
+                    }
+                    sx={{
+                      width: 150,
+                      height: "40px",
+                      fontSize: "14px",
+                      fontWeight: 600,
+                      borderRadius: 1,
+                      boxShadow: "none",
+                      backgroundColor: NAVY,
+                      "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+                    }}>
+                    {isProcessing ? "Resubmitting..." : "Resubmit"}
+                  </Button>
+                )}
+              </Box>
+            )}
 
-              {!isReadOnly && !showLoadingState && (
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={isProcessing}
-                  startIcon={
-                    isProcessing ? (
-                      <CircularProgress size={16} />
-                    ) : currentMode === "create" ? (
-                      <AddIcon />
-                    ) : (
-                      <EditIcon />
-                    )
+            {!isReadOnly &&
+              !showLoadingState &&
+              !prefillError &&
+              !submissionError && (
+                <FormFooter
+                  onCancel={
+                    isEditMode && originalMode === "view"
+                      ? handleCancelEdit
+                      : handleClose
                   }
-                  sx={saveButtonStyles}>
-                  {isProcessing
-                    ? "Saving..."
-                    : currentMode === "create"
-                      ? "Create"
-                      : "Update"}
-                </Button>
+                  onSubmit={handleSubmit(onSubmit)}
+                  submitLabel={isCreate ? "Submit" : "Save"}
+                  submitIcon={isCreate ? <SendIcon /> : <EditIcon />}
+                  isSubmitting={isProcessing}
+                />
               )}
-            </DialogActions>
           </form>
         </Dialog>
 
-        <ConfirmDialog
+        <ConfirmationDialog
           open={showResubmitConfirmation}
           onClose={handleCancelResubmit}
           onConfirm={handleConfirmResubmit}
-          tone="primary"
-          message={
-            <>
-              Are you sure you want to <strong>Resubmit</strong> this MDA Form?
-            </>
-          }
-          detail={
-            selectedEntry &&
-            (selectedEntry?.result?.reference_number ||
-              selectedEntry?.reference_number)
-          }
-          loading={!!isConfirmingResubmit}
+          isLoading={isConfirmingResubmit}
+          action="resubmit"
+          module={CONFIRM_MODULE}
+          itemName={confirmItemName}
         />
 
-        <ConfirmDialog
+        <ConfirmationDialog
           open={showUpdateConfirmation}
           onClose={handleCancelUpdate}
           onConfirm={handleConfirmUpdate}
-          tone="primary"
-          message={
-            <>
-              Are you sure you want to <strong>Update</strong> this MDA Form?
-            </>
-          }
-          detail={
-            selectedEntry &&
-            (selectedEntry?.result?.reference_number ||
-              selectedEntry?.reference_number)
-          }
-          loading={!!isConfirmingUpdate}
+          isLoading={isConfirmingUpdate}
+          action="update"
+          module={CONFIRM_MODULE}
+          itemName={confirmItemName}
         />
 
-        <ConfirmDialog
+        <ConfirmationDialog
           open={showCreateConfirmation}
           onClose={handleCancelCreate}
           onConfirm={handleConfirmCreate}
-          tone="primary"
-          message={
-            <>
-              Are you sure you want to <strong>Create</strong> this MDA Form?
-            </>
-          }
-          loading={!!isConfirmingCreate}
+          isLoading={isConfirmingCreate}
+          action="submit"
+          module={CONFIRM_MODULE}
+          itemName={confirmItemName}
         />
       </FormProvider>
     </LocalizationProvider>

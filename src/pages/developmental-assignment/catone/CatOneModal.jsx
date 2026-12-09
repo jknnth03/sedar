@@ -28,11 +28,13 @@ import dayjs from "dayjs";
 import CatOneModalFields from "./CarOneModalFields";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 import CatPrintForm from "../shared/CatPrintForm";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const StyledDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": {
     maxWidth: "1200px",
     width: "100%",
+    height: "90vh",
     maxHeight: "90vh",
     display: "flex",
     flexDirection: "column",
@@ -166,7 +168,6 @@ const CatOneModal = ({
   const [confirmAction, setConfirmAction] = useState(null);
   const [pendingFormData, setPendingFormData] = useState(null);
   const [showPrintDialog, setShowPrintDialog] = useState(false);
-
 
   const shouldShowEditButton = () => {
     const status = selectedEntry?.status;
@@ -321,8 +322,8 @@ const CatOneModal = ({
       const action = isForApprovalStatus() ? "update" : "submit";
       setConfirmAction(action);
       setConfirmOpen(true);
-    } catch  {
-      alert("An error occurred while submitting the form. Please try again.");
+    } catch (error) {
+      alert(getApiErrorMessage(error, "An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -358,8 +359,8 @@ const CatOneModal = ({
       setPendingFormData({ formData: draftData, entryId: entryIdToUse });
       setConfirmAction("draft");
       setConfirmOpen(true);
-    } catch  {
-      alert("An error occurred while saving as draft. Please try again.");
+    } catch (error) {
+      alert(getApiErrorMessage(error, "An error occurred while saving as draft. Please try again."));
     }
   };
 
@@ -410,8 +411,8 @@ const CatOneModal = ({
       setConfirmOpen(false);
       setPendingFormData(null);
       setConfirmAction(null);
-    } catch  {
-      alert("An error occurred. Please try again.");
+    } catch (error) {
+      alert(getApiErrorMessage(error, "An error occurred. Please try again."));
     } finally {
       setIsUpdating(false);
     }
@@ -565,6 +566,7 @@ const CatOneModal = ({
               )}
             </Box>
             <IconButton
+              aria-label="Close"
               onClick={handleClose}
               sx={{
                 width: 32,
@@ -574,7 +576,9 @@ const CatOneModal = ({
                 "&:hover": { backgroundColor: "var(--bg-subtle)" },
                 transition: "all 0.2s ease-in-out",
               }}>
-              <CloseIcon sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }} />
+              <CloseIcon
+                sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }}
+              />
             </IconButton>
           </StyledDialogTitle>
 
@@ -618,7 +622,8 @@ const CatOneModal = ({
                         : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
                     },
                     "&:disabled": {
-                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
+                      backgroundColor:
+                        "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
                       color: "rgba(255, 255, 255, 0.5)",
                     },
                     mr: 2,

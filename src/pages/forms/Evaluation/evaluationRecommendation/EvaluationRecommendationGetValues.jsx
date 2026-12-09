@@ -42,7 +42,8 @@ export const isCompetencyAssessmentEvaluation = (selectedEntry) => {
   const submittable =
     selectedEntry?.submittable || selectedEntry?.result?.submittable;
 
-  return submittable?.evaluation_number === 3;
+  // Concern 16: the last (month 5) evaluation carries CAT 1 + CDP.
+  return submittable?.is_final === true;
 };
 
 export const getCompetencyAssessmentTemplate = (selectedEntry) => {

@@ -48,17 +48,9 @@ const DAFormTable = ({
   const renderEmployee = (submission) => {
     if (!submission?.employee_name) return "-";
     return (
-      <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
-          {submission.employee_name}
-        </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ fontSize: "0.875rem" }}>
-          {submission.employee_code || ""}
-        </Typography>
-      </Box>
+      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        {submission.employee_name}
+      </Typography>
     );
   };
 
@@ -228,7 +220,7 @@ const DAFormTable = ({
     statusFilter === "FOR MDA PROCESSING" ||
     statusFilter === "MDA IN PROGRESS";
   const shouldShowActionsColumn = !shouldHideActions;
-  const totalColumns = shouldShowActionsColumn ? 7 : 6;
+  const totalColumns = shouldShowActionsColumn ? 8 : 7;
 
   return (
     <>
@@ -246,8 +238,9 @@ const DAFormTable = ({
               </TableCell>
               <TableCell sx={styles.columnStyles.position}>EMPLOYEE</TableCell>
               <TableCell sx={styles.columnStyles.formName}>
-                CHARGING NAME
+                FROM POSITION → TO POSITION
               </TableCell>
+              <TableCell sx={styles.columnStyles.formName}>DA PERIOD</TableCell>
               <TableCell sx={styles.columnStyles.status}>STATUS</TableCell>
               <TableCell align="center" sx={styles.columnStyles.history}>
                 HISTORY
@@ -276,6 +269,9 @@ const DAFormTable = ({
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
                       <Skeleton animation="wave" height={20} width="60%" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton animation="wave" height={30} />
                     </TableCell>
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
@@ -352,7 +348,18 @@ const DAFormTable = ({
                         ...styles.columnStyles.formName,
                         ...styles.cellContentStyles,
                       }}>
-                      {submission.charging_name || "-"}
+                      {`${submission.from_position?.title || "-"} → ${
+                        submission.to_position?.title || "-"
+                      }`}
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        ...styles.columnStyles.formName,
+                        ...styles.cellContentStyles,
+                      }}>
+                      {submission.start_date && submission.end_date
+                        ? `${dayjs(submission.start_date).format("MMM D, YYYY")} – ${dayjs(submission.end_date).format("MMM D, YYYY")}`
+                        : "-"}
                     </TableCell>
                     <TableCell sx={styles.columnStyles.status}>
                       {renderStatusChip(submission)}
@@ -382,6 +389,8 @@ const DAFormTable = ({
                           </IconButton>
                         </Tooltip>
                         <Menu
+                          // Keep clicks (incl. click-away) from reaching the row, which opens the record.
+                          onClick={(e) => e.stopPropagation()}
                           anchorEl={menuAnchor[submission.id]}
                           open={Boolean(menuAnchor[submission.id])}
                           onClose={() => handleMenuClose(submission.id)}
@@ -447,11 +456,11 @@ const DAFormTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage={getNoDataMessage()} />
                   </Box>

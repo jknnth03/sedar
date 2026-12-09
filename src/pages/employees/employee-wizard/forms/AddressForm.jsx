@@ -383,7 +383,7 @@ const AddressForm = ({
                     renderInput={(params) => (
                       <TextField
                         {...params}
-                        label="Province (Leave blank if none)"
+                        label="Province"
                         InputProps={{
                           ...params.InputProps,
                           readOnly: isReadOnly,

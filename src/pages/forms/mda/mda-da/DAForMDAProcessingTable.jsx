@@ -47,19 +47,9 @@ const DAForMDAProcessingTable = ({
   const renderEmployee = (submission) => {
     if (!submission?.employee_name) return "-";
     return (
-      <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
-          {submission.employee_name}
-        </Typography>
-        {submission.employee_code && (
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ fontSize: "0.875rem" }}>
-            {submission.employee_code}
-          </Typography>
-        )}
-      </Box>
+      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        {submission.employee_name}
+      </Typography>
     );
   };
 
@@ -192,7 +182,7 @@ const DAForMDAProcessingTable = ({
   };
 
   const totalColumns =
-    (hideStatusColumn ? 0 : 1) + (shouldShowActionsColumn ? 1 : 0) + 5;
+    (hideStatusColumn ? 0 : 1) + (shouldShowActionsColumn ? 1 : 0) + 6;
 
   return (
     <>
@@ -210,8 +200,9 @@ const DAForMDAProcessingTable = ({
               </TableCell>
               <TableCell sx={styles.columnStyles.position}>EMPLOYEE</TableCell>
               <TableCell sx={styles.columnStyles.formName}>
-                CHARGING NAME
+                FROM POSITION → TO POSITION
               </TableCell>
+              <TableCell sx={styles.columnStyles.formName}>DA PERIOD</TableCell>
               {!hideStatusColumn && (
                 <TableCell sx={styles.columnStyles.status}>STATUS</TableCell>
               )}
@@ -240,6 +231,9 @@ const DAForMDAProcessingTable = ({
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
                       <Skeleton animation="wave" height={20} width="60%" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton animation="wave" height={30} />
                     </TableCell>
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
@@ -320,7 +314,18 @@ const DAForMDAProcessingTable = ({
                         ...styles.columnStyles.formName,
                         ...styles.cellContentStyles,
                       }}>
-                      {submission.charging_name || "-"}
+                      {`${submission.from_position?.title || "-"} → ${
+                        submission.to_position?.title || "-"
+                      }`}
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        ...styles.columnStyles.formName,
+                        ...styles.cellContentStyles,
+                      }}>
+                      {submission.start_date && submission.end_date
+                        ? `${dayjs(submission.start_date).format("MMM D, YYYY")} – ${dayjs(submission.end_date).format("MMM D, YYYY")}`
+                        : "-"}
                     </TableCell>
                     {!hideStatusColumn && (
                       <TableCell sx={styles.columnStyles.status}>
@@ -377,11 +382,11 @@ const DAForMDAProcessingTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage={getNoDataMessage()} />
                   </Box>

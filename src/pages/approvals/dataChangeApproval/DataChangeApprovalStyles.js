@@ -232,11 +232,11 @@ export const cancelButtonStyles = {
   borderRadius: 2,
   minWidth: 80,
   height: "40px",
-  borderColor: "#dc3545",
-  color: "#dc3545",
+  borderColor: "#d1d5db",
+  color: "#4b5563",
   "&:hover": {
-    borderColor: "#c82333",
-    backgroundColor: "rgba(220, 53, 69, 0.04)",
+    borderColor: "#9ca3af",
+    backgroundColor: "rgba(107, 114, 128, 0.04)",
   },
 };
 

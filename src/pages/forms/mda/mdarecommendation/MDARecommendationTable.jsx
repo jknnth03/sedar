@@ -445,7 +445,6 @@ const MDARecommendationTable = ({
         remarksRequired={true}
         remarksLabel="Cancellation Remarks *"
         remarksPlaceholder="Please provide a reason for cancellation (minimum 10 characters)"
-        remarksMinLength={10}
         onSuccess={handleCancelSuccess}
       />
     </>

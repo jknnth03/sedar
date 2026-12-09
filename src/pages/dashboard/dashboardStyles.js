@@ -1,4 +1,5 @@
-export const NAVY = "rgb(33, 61, 112)";
+// Selected-card outline; follows the palette and reads on light and dark.
+export const NAVY = "var(--accent-on-bg)";
 export const MUTED = "var(--text-muted)";
 export const OVERDUE = "#b3261e";
 export const BORDER = "1px solid var(--border-color)";

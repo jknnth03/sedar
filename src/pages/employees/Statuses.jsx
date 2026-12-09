@@ -8,6 +8,9 @@ import StatusesTable from "./StatusesTable";
 import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
 import "../../pages/GeneralStyle.scss";
 import "../../pages/GeneralTable.scss";
+import "../GeneralStyle.scss";
+import "../GeneralTable.scss";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 const Status = ({
   searchQuery,
@@ -20,7 +23,8 @@ const Status = ({
   const { enqueueSnackbar } = useSnackbar();
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [menuAnchor, setMenuAnchor] = useState({});
 
   const [selectedStatuses, setSelectedStatuses] = useState([]);
   const [selectedStatusTypes, setSelectedStatusTypes] = useState([]);
@@ -233,6 +237,41 @@ const Status = ({
     setStatusModalMode(mode);
     setStatusModalOpen(true);
   }, []);
+
+  const handleDownloadAttachment = useCallback(
+    (employeeStatus, event) => {
+      if (event) event.stopPropagation();
+
+      if (employeeStatus.employee_status_attachment) {
+        try {
+          const link = document.createElement("a");
+          link.href = employeeStatus.employee_status_attachment;
+          link.download = `employee_${employeeStatus.employee_id}_status_attachment`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          enqueueSnackbar("Attachment downloaded successfully!", {
+            variant: "success",
+            autoHideDuration: 3000,
+          });
+        } catch (error) {
+          enqueueSnackbar(getApiErrorMessage(error, "Failed to download attachment"), {
+            variant: "error",
+            autoHideDuration: 3000,
+          });
+        }
+      } else {
+        enqueueSnackbar("No attachment available", {
+          variant: "warning",
+          autoHideDuration: 3000,
+        });
+      }
+    },
+    [enqueueSnackbar]
+  );
 
   const handleRowClick = useCallback(
     (employeeStatus) => {

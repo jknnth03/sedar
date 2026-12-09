@@ -11,6 +11,7 @@ import {
   infoBoxStyles,
   sectionHeaderStyles,
 } from "../mdaform/MDAFormModalFields.styles";
+import { ScheduleToField } from "../mdaform/MdaScheduleFields";
 
 const InfoSection = ({ title, children }) => (
   <Box sx={infoSectionContainerStyles}>
@@ -482,6 +483,23 @@ export const ToPositionFields = ({
 
           <Grid item sx={{ width: "336px", minWidth: "336px" }}>
             <Controller
+              name="to_schedule"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  value={field.value || ""}
+                  label="Schedule To"
+                  fullWidth
+                  disabled={true}
+                  InputLabelProps={{ shrink: true }}
+                />
+              )}
+            />
+          </Grid>
+
+          <Grid item sx={{ width: "336px", minWidth: "336px" }}>
+            <Controller
               name="to_allowance"
               control={control}
               render={({ field }) => (
@@ -700,6 +718,11 @@ export const ToPositionFields = ({
               />
             )}
           />
+        </Grid>
+
+        {/* B39: preselected from the prefill's to.schedule_id; HR can change it. */}
+        <Grid item sx={{ width: "336px", minWidth: "336px" }}>
+          <ScheduleToField />
         </Grid>
 
         <Grid item sx={{ width: "336px", minWidth: "336px" }}>

@@ -1,41 +1,17 @@
 import SearchBar from "../../../reusable-components/table-search/TableSearch";
 import React, { useState, useMemo, useCallback } from "react";
-import {
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  List,
-  ListItem,
-  ListItemText,
-  Tooltip,
-  IconButton,
-  Box,
-  useMediaQuery,
-  useTheme,
-  Skeleton,
-} from "@mui/material";
+import { Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Dialog, DialogTitle, DialogContent, DialogActions, List, ListItem, ListItemText, Tooltip, IconButton, Box, useMediaQuery, useTheme, Skeleton } from "@mui/material";
 import { useSnackbar } from "notistack";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import SyncIcon from "@mui/icons-material/Sync";
 import "../../GeneralStyle.scss";
 
 import { useGetCitiesQuery } from "../../../features/api/masterlist/onerdfApi";
-import {
-  useGetShowMunicipalitiesQuery,
-  usePostMunicipalitiesMutation,
-} from "../../../features/api/administrative/municipalitiesApi";
+import { useGetShowMunicipalitiesQuery, usePostMunicipalitiesMutation } from "../../../features/api/administrative/municipalitiesApi";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const CustomSearchBar = (props) => (
   <SearchBar {...props} placeholder="Search municipalities..." />
@@ -48,7 +24,7 @@ const Municipalities = () => {
   const isVerySmall = useMediaQuery("(max-width:369px)");
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const { enqueueSnackbar } = useSnackbar();
   const [openDialog, setOpenDialog] = useState(false);
@@ -113,8 +89,8 @@ const Municipalities = () => {
         enqueueSnackbar("Successfully synced!", { variant: "success" });
         refetchMunicipalities();
       }
-    } catch  {
-      enqueueSnackbar("An error occurred while syncing!", { variant: "error" });
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "An error occurred while syncing!"), { variant: "error" });
     }
   };
 

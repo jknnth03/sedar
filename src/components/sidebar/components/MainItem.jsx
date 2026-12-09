@@ -123,6 +123,10 @@ NavRow.propTypes = {
   hasOverdue: PropTypes.bool,
 };
 
+// A menu group without a path (e.g. "201 Data Change") adds no URL segment,
+// so its pages keep their URLs (concern 13).
+const joinPath = (base, segment) => (segment ? `${base}/${segment}` : base);
+
 const isPathActive = (pathname, path) =>
   pathname === path || pathname.startsWith(`${path}/`);
 
@@ -144,7 +148,7 @@ export const MainItem = ({
   const checkChildrenActive = (children, basePath) => {
     if (!children) return false;
     return Object.values(children).some((item) => {
-      const fullChildPath = `${basePath}/${item.path}`;
+      const fullChildPath = joinPath(basePath, item.path);
       return (
         isPathActive(location.pathname, fullChildPath) ||
         (item.children && checkChildrenActive(item.children, fullChildPath))
@@ -171,8 +175,10 @@ export const MainItem = ({
     if (subItem && checkChildrenActive(subItem, path)) setOpenChildren(true);
   }, [location.pathname]);
 
+  // A group also counts its own number (e.g. "201 Data Change" holds the
+  // Pending MRFs, which belong to neither page; concern 15).
   const hasChildNotifications = subItem
-    ? checkNestedNotifications(subItem)
+    ? notificationCount > 0 || checkNestedNotifications(subItem)
     : false;
   const displayNotificationCount = subItem
     ? hasChildNotifications
@@ -214,7 +220,7 @@ export const MainItem = ({
         <Collapse in={openChildren && sidebarOpen}>
           <div>
             {Object.values(subItem).map((item, subIndex) => {
-              const fullChildPath = `${path}/${item.path}`;
+              const fullChildPath = joinPath(path, item.path);
 
               if (item.children) {
                 return (

@@ -2,13 +2,7 @@ import SearchBar from "../../../reusable-components/table-search/TableSearch";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
   TablePagination,
-  TableRow,
   Box,
   useTheme,
   useMediaQuery,
@@ -24,9 +18,8 @@ import {
   useRejectSubmissionMutation,
 } from "../../../features/api/approvalsetting/submissionApprovalApi.js";
 import { useShowDashboardQuery } from "../../../features/api/usermanagement/dashboardApi";
-import dayjs from "dayjs";
+import MrfReceivingTable from "../../receiving/mrf/MrfReceivingTable";
 import SubmissionDetailsDialog from "./SubmissionDetailsDialog.jsx";
-import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import {
   styles,
   StyledTabs,
@@ -78,11 +71,10 @@ const SubmissionApprovalTable = ({
   status,
   searchQuery,
   isMobile,
-  isVerySmall,
   onRowClick,
 }) => {
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const debounceValue = useDebounce(searchQuery, 500);
 
@@ -137,237 +129,17 @@ const SubmissionApprovalTable = ({
         flexDirection: "column",
         backgroundColor: "var(--bg-paper)",
       }}>
-      <TableContainer
-        sx={{
-          flex: 1,
-          overflow: "auto",
-          "& .MuiTableCell-head": {
-            backgroundColor: "var(--bg-paper)",
-            fontWeight: 700,
-            fontSize: isVerySmall ? "0.875rem" : isMobile ? "1rem" : "1.125rem",
-            color: "var(--accent-on-bg)",
-            textTransform: "uppercase",
-            letterSpacing: "0.5px",
-            borderBottom: "none",
-            position: "sticky",
-            top: 0,
-            zIndex: 10,
-            height: isMobile ? "44px" : "48px",
-            padding: isMobile ? "6px 12px" : "8px 16px",
-          },
-          "& .MuiTableCell-body": {
-            fontSize: isVerySmall ? "0.75rem" : isMobile ? "0.875rem" : "1rem",
-            color: "var(--text-primary)",
-            borderBottom: "1px solid var(--border-color)",
-            padding: isMobile ? "6px 12px" : "8px 16px",
-            height: isMobile ? "48px" : "52px",
-          },
-          "& .MuiTableRow-root": {
-            transition: "background-color 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: "var(--bg-subtle)",
-            },
-          },
-        }}>
-        <Table
-          stickyHeader
-          sx={{
-            height: submissionApprovalsList.length === 0 ? "100%" : "auto",
-          }}>
-          <TableHead>
-            <TableRow>
-              <TableCell
-                sx={{
-                  width: isVerySmall ? "120px" : isMobile ? "150px" : "180px",
-                  minWidth: isVerySmall
-                    ? "120px"
-                    : isMobile
-                      ? "150px"
-                      : "180px",
-                }}>
-                {isVerySmall ? "REF #" : "REFERENCE NO."}
-              </TableCell>
-              <TableCell
-                sx={{
-                  width: isVerySmall ? "180px" : isMobile ? "220px" : "280px",
-                  minWidth: isVerySmall
-                    ? "180px"
-                    : isMobile
-                      ? "220px"
-                      : "280px",
-                }}>
-                POSITION
-              </TableCell>
-              <TableCell
-                sx={{
-                  width: isVerySmall ? "150px" : isMobile ? "180px" : "220px",
-                  minWidth: isVerySmall
-                    ? "150px"
-                    : isMobile
-                      ? "180px"
-                      : "220px",
-                }}>
-                {isVerySmall ? "REQ TYPE" : "REQUISITION TYPE"}
-              </TableCell>
-              <TableCell
-                sx={{
-                  width: isVerySmall ? "150px" : isMobile ? "180px" : "220px",
-                  minWidth: isVerySmall
-                    ? "150px"
-                    : isMobile
-                      ? "180px"
-                      : "220px",
-                }}>
-                {isVerySmall ? "REQ BY" : "REQUESTED BY"}
-              </TableCell>
-              <TableCell
-                sx={{
-                  width: isVerySmall ? "120px" : isMobile ? "150px" : "180px",
-                  minWidth: isVerySmall
-                    ? "120px"
-                    : isMobile
-                      ? "150px"
-                      : "180px",
-                }}>
-                {isVerySmall ? "DEPT" : "DEPARTMENT"}
-              </TableCell>
-              <TableCell
-                sx={{
-                  width: isVerySmall ? "120px" : isMobile ? "140px" : "170px",
-                  minWidth: isVerySmall
-                    ? "120px"
-                    : isMobile
-                      ? "140px"
-                      : "170px",
-                }}>
-                {isVerySmall ? "DATE" : "DATE CREATED"}
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody
-            sx={{
-              height: submissionApprovalsList.length === 0 ? "100%" : "auto",
-            }}>
-            {isLoadingState ? (
-              <TableSkeletonRows columns={6} />
-            ) : error ? (
-              <TableRow sx={{ height: "100%" }}>
-                <TableCell
-                  colSpan={6}
-                  align="center"
-                  sx={{ py: 4, height: "100%", verticalAlign: "middle" }}>
-                  <Typography
-                    color="error"
-                    sx={{ fontSize: isVerySmall ? "0.75rem" : "0.875rem" }}>
-                    Error loading data: {error.message || "Unknown error"}
-                  </Typography>
-                </TableCell>
-              </TableRow>
-            ) : submissionApprovalsList.length > 0 ? (
-              submissionApprovalsList.map((submission) => {
-                return (
-                  <TableRow
-                    key={submission.id}
-                    onClick={() => onRowClick(submission)}
-                    sx={{
-                      cursor: "pointer",
-                      "&:hover": {
-                        backgroundColor: "var(--bg-subtle)",
-                      },
-                    }}>
-                    <TableCell
-                      sx={{
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                        fontWeight: 600,
-                      }}>
-                      {submission.reference_number || "-"}
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}>
-                      {submission.position_title || "Unknown Position"}
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}>
-                      {submission.requisition_type || "-"}
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}>
-                      {submission.requested_by || "Unknown"}
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}>
-                      {submission.department_name || "-"}
-                    </TableCell>
-                    <TableCell>
-                      {submission.created_at
-                        ? dayjs(submission.created_at).format(
-                            isVerySmall ? "M/D/YY" : "MMM D, YYYY",
-                          )
-                        : "-"}
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            ) : (
-              <TableRow
-                sx={{
-                  height: "100%",
-                  pointerEvents: "none",
-                  "&:hover": {
-                    backgroundColor: "transparent !important",
-                    cursor: "default !important",
-                  },
-                }}>
-                <TableCell
-                  colSpan={999}
-                  rowSpan={999}
-                  align="center"
-                  sx={{
-                    height: "100%",
-                    verticalAlign: "middle",
-                    border: "none",
-                    borderBottom: "none",
-                    padding: 0,
-                    pointerEvents: "none",
-                    "&:hover": {
-                      backgroundColor: "transparent !important",
-                      cursor: "default !important",
-                    },
-                  }}>
-                  <Box
-                    sx={{
-                      position: "fixed",
-                      left: "56%",
-                      top: "60%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
-                    }}>
-                    <NoDataFound message="" subMessage="" />
-                  </Box>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      {/* Same table as MRF Receiving (columns, text sizes, loader). The
+          approver's own status: PENDING reads "FOR APPROVAL". */}
+      <MrfReceivingTable
+        submissionsList={submissionApprovalsList.map((row) => ({
+          ...row,
+          status: row.status === "PENDING" ? "FOR APPROVAL" : row.status,
+        }))}
+        isLoadingState={isLoadingState}
+        error={error}
+        onRowClick={onRowClick}
+      />
 
       <Box
         sx={{
@@ -442,13 +214,11 @@ const SubmissionApproval = () => {
 
   const selectedSubmissionId = detailsDialog.submission?.id;
 
-  const {
-    data: submissionDetails,
-    isLoading: detailsLoading,
-  } = useGetSingleSubmissionApprovalQuery(selectedSubmissionId, {
-    skip: !selectedSubmissionId,
-    refetchOnMountOrArgChange: true,
-  });
+  const { data: submissionDetails, isLoading: detailsLoading } =
+    useGetSingleSubmissionApprovalQuery(selectedSubmissionId, {
+      skip: !selectedSubmissionId,
+      refetchOnMountOrArgChange: true,
+    });
 
   const [approveSubmission, { isLoading: approveLoading }] =
     useApproveSubmissionMutation();
@@ -633,7 +403,6 @@ const SubmissionApproval = () => {
                 status={tab.status}
                 searchQuery={searchQuery}
                 isMobile={isMobile}
-                isVerySmall={isVerySmall}
                 onRowClick={handleRowClick}
               />
             </TabPanel>

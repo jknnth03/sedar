@@ -104,11 +104,13 @@ const MDADA = () => {
     };
   }, [dateFilters]);
 
+  // Same numbers as the sidebar badge (NotificationBadge mdaDaTotal).
+  const mdaDaDashboard = dashboardData?.result?.requisition?.mda?.da || {};
   const mdaDaCounts = {
-    forMDAProcessing: 0,
+    forMDAProcessing: mdaDaDashboard.pending_mda_creation || 0,
     forApproval: 0,
-    rejected: 0,
-    awaitingResubmission: 0,
+    rejected: mdaDaDashboard.rejected || 0,
+    awaitingResubmission: mdaDaDashboard.awaiting_resubmission || 0,
     approved: 0,
     cancelled: 0,
   };

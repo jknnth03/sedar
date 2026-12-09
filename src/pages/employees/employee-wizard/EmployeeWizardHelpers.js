@@ -5,7 +5,7 @@ export const STEPS = [
   "General Info",
   "Address",
   "Position",
-  "Emp Type",
+  "Employment Type",
   "Attainment",
   "Account",
   "Contact",

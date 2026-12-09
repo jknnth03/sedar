@@ -35,6 +35,7 @@ import ApprovalFlowModal from "./approvalFlowModal";
 import ApproversDialog from "../approvers/approversDialog";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const CustomSearchBar = (props) => (
   <SearchBar {...props} placeholder="Search approval flows..." />
@@ -68,7 +69,7 @@ const ApprovalFlow = () => {
 
   // Pagination state (MUI TablePagination is 0-based, API is 1-based)
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -199,8 +200,8 @@ const ApprovalFlow = () => {
         { variant: "success", autoHideDuration: 2000 },
       );
       refetch();
-    } catch  {
-      enqueueSnackbar("Action failed. Please try again.", {
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "Action failed. Please try again."), {
         variant: "error",
         autoHideDuration: 2000,
       });

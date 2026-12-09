@@ -1,33 +1,16 @@
 import SearchBar from "../../../reusable-components/table-search/TableSearch";
 import React, { useState, useMemo, useCallback } from "react";
-import {
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Button,
-  Box,
-  Tooltip,
-  IconButton,
-  useMediaQuery,
-  useTheme,
-  Skeleton,
-} from "@mui/material";
+import { Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Box, Tooltip, IconButton, useMediaQuery, useTheme, Skeleton } from "@mui/material";
 import { useSnackbar } from "notistack";
 import SyncIcon from "@mui/icons-material/Sync";
 import "../../GeneralStyle.scss";
 
-import {
-  useGetShowSubMunicipalitiesQuery,
-  usePostSubMunicipalitiesMutation,
-} from "../../../features/api/administrative/subMunicipalitiesApi";
+import { useGetShowSubMunicipalitiesQuery, usePostSubMunicipalitiesMutation } from "../../../features/api/administrative/subMunicipalitiesApi";
 import { useGetSubmunicipalitiesQuery } from "../../../features/api/masterlist/onerdfApi";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const CustomSearchBar = (props) => (
   <SearchBar {...props} placeholder="Search sub municipalities..." />
@@ -40,7 +23,7 @@ const SubMunicipalities = () => {
   const isVerySmall = useMediaQuery("(max-width:369px)");
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
@@ -103,8 +86,8 @@ const SubMunicipalities = () => {
         enqueueSnackbar("Successfully synced!", { variant: "success" });
         refetchSubMunicipalities();
       }
-    } catch  {
-      enqueueSnackbar("An error occurred while syncing!", { variant: "error" });
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "An error occurred while syncing!"), { variant: "error" });
     }
   };
 

@@ -17,6 +17,7 @@ import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
 import DARecommendationModal from "./DARecommendationModal";
 import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
+import { getApiErrorMessage } from "../../../../utils/apiError";
 
 const DARecommendationAwaitingResubmission = ({
   searchQuery,
@@ -30,7 +31,7 @@ const DARecommendationAwaitingResubmission = ({
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10,
+    parseInt(queryParams?.rowsPerPage) || 25,
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSubmissionId, setSelectedSubmissionId] = useState(null);
@@ -112,7 +113,7 @@ const DARecommendationAwaitingResubmission = ({
         await triggerGetSubmission(submission.id);
       } catch (error) {
         console.error("Error fetching submission details:", error);
-        enqueueSnackbar("Error fetching submission details", {
+        enqueueSnackbar(getApiErrorMessage(error, "Error fetching submission details"), {
           variant: "error",
           autoHideDuration: 2000,
         });

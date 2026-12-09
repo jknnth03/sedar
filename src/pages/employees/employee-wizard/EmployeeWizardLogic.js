@@ -233,8 +233,17 @@ export const useFormSubmission = ({
     return null;
   };
 
-  const processSubmission = async (data, isUpdate = false) => {
+  // extraFields: e.g. { effective_date } for a registered employee's update.
+  const processSubmission = async (
+    data,
+    isUpdate = false,
+    extraFields = {},
+  ) => {
     const transformedData = transformEmployeeData(data, isUpdate);
+    Object.entries(extraFields).forEach(([key, value]) => {
+      if (value !== null && value !== undefined)
+        transformedData.set(key, value);
+    });
     Object.keys(transformedData).forEach((key) => {
       if (transformedData[key] === undefined) delete transformedData[key];
     });
@@ -329,19 +338,24 @@ export const useFormSubmission = ({
     }
   };
 
-  const handleUpdateAtStep = async () => {
-    if (isDisabled) return;
+  // Returns null on success, or the error (a registered employee's Review Changes
+  // dialog keeps itself open on an effective date error).
+  const saveUpdate = async (extraFields = {}) => {
+    if (isDisabled) return null;
 
     setIsProcessing(true);
     setSubmissionResult(null);
 
     try {
       const currentData = getValues();
-      await processSubmission(currentData, true);
+      const result = await processSubmission(currentData, true, extraFields);
 
       setSubmissionResult({
         type: "success",
-        message: "Employee updated successfully!",
+        // A registered employee's save says when it applies ("Saved. Applies on ...").
+        message: extraFields.effective_date
+          ? result?.message || "Employee updated successfully!"
+          : "Employee updated successfully!",
       });
 
       if (autoCloseAfterUpdate) {
@@ -360,10 +374,14 @@ export const useFormSubmission = ({
         "Failed to update employee. Please try again.";
 
       setSubmissionResult({ type: "error", message: errorMessage });
+      return error;
     } finally {
       setIsProcessing(false);
     }
+    return null;
   };
+
+  const handleUpdateAtStep = () => saveUpdate();
 
   const onError = (errors) => {
     if (isDisabled) return;
@@ -377,7 +395,14 @@ export const useFormSubmission = ({
     setSubmissionResult({ type: "error", message: errorMessage });
   };
 
-  return { processSubmission, onSubmit, handleUpdateAtStep, onError };
+  return {
+    processSubmission,
+    onSubmit,
+    handleUpdateAtStep,
+    saveUpdate,
+    onError,
+    handleBackendValidationErrors,
+  };
 };
 
 export const useStepNavigation = (

@@ -63,6 +63,7 @@ const evaluationFormApi = sedarApi
         providesTags: (result, error, evaluationId) => [
           { type: "probationaryEvaluations", id: evaluationId },
           "probationaryEvaluations",
+          "employeesProbationary",
         ],
       }),
 
@@ -72,7 +73,7 @@ const evaluationFormApi = sedarApi
           method: "POST",
           body,
         }),
-        invalidatesTags: ["probationaryEvaluations"],
+        invalidatesTags: ["probationaryEvaluations", "employeesProbationary"],
       }),
 
       updateProbationaryEvaluation: build.mutation({
@@ -121,6 +122,7 @@ const evaluationFormApi = sedarApi
         invalidatesTags: (result, error, { id }) => [
           { type: "probationaryEvaluations", id },
           "probationaryEvaluations",
+          "employeesProbationary",
         ],
       }),
 
@@ -179,6 +181,7 @@ const evaluationFormApi = sedarApi
         invalidatesTags: (result, error, submissionId) => [
           { type: "probationaryEvaluations", id: submissionId },
           "probationaryEvaluations",
+          "employeesProbationary",
         ],
       }),
 
@@ -190,6 +193,7 @@ const evaluationFormApi = sedarApi
         invalidatesTags: (result, error, submissionId) => [
           { type: "probationaryEvaluations", id: submissionId },
           "probationaryEvaluations",
+          "employeesProbationary",
         ],
       }),
     }),

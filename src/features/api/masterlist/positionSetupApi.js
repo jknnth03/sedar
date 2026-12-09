@@ -1,30 +1,7 @@
 import { sedarApi } from "..";
+import { makeDownloadHandler } from "../../../utils/downloadFile";
 
-const downloadFileHandler = async (response) => {
-  if (!response.ok) {
-    try {
-      return await response.json();
-    } catch  {
-      return null;
-    }
-  }
-
-  const blob = await response.blob();
-  const disposition = response.headers.get("Content-Disposition") || "";
-  const match = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
-  const filename = match ? decodeURIComponent(match[1]) : "position-setup.xlsx";
-
-  const url = window.URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.URL.revokeObjectURL(url);
-
-  return { filename };
-};
+const downloadFileHandler = makeDownloadHandler("position-setup.xlsx");
 
 const positionSetupApi = sedarApi
   .enhanceEndpoints({ addTagTypes: ["positionSetups", "positions"] })

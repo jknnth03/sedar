@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from "react";
 import {
-  Button,
   TextField,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogTitle,
   Box,
   Alert,
   FormControlLabel,
@@ -16,16 +13,11 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  IconButton,
-  CircularProgress,
 } from "@mui/material";
 import {
   ExpandMore as ExpandMoreIcon,
-  Close as CloseIcon,
-  Security as SecurityIcon,
   Add as AddIcon,
   Edit as EditIcon,
-  Visibility as VisibilityIcon,
 } from "@mui/icons-material";
 import { useSnackbar } from "notistack";
 import {
@@ -33,6 +25,11 @@ import {
   useUpdateRoleMutation,
 } from "../../../features/api/usermanagement/rolesApi";
 import { useEnhancedModules } from "../../../config/router/index.jsx";
+import {
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  FormFooter,
+} from "../../../reusable-components/detail/DetailParts";
 
 export default function RolesModal({
   open,
@@ -62,7 +59,10 @@ export default function RolesModal({
 
       result.push({
         name: child.displayName || child.name,
-        permission: child.permissionId,
+        // A menu group without its own key (e.g. "201 Data Change") only
+        // groups its children; it is never saved on a role (concern 13).
+        permission: child.permissionId || null,
+        key: child.permissionId || `group:${child.name}`,
         icon: child.icon,
         level: level,
         hasChildren: hasChildren,
@@ -113,17 +113,26 @@ export default function RolesModal({
 
   const hierarchicalPermissions = createHierarchicalPermissions();
 
+  // Every key at every depth (nested pages too), never a group's empty key.
   const getAllPermissions = () => {
     return Object.values(hierarchicalPermissions).flatMap((group) => [
       ...(group.parent.permission ? [group.parent.permission] : []),
-      ...group.children.map((child) => child.permission),
+      ...getAllChildPermissions(group.children),
     ]);
   };
 
-  const getAllChildPermissions = (children) => {
+  // Keys of the open/close state of every nested group, at any depth.
+  const getNestedGroupKeys = (children) =>
+    children.flatMap((child) =>
+      child.hasChildren
+        ? [child.key, ...getNestedGroupKeys(child.children)]
+        : [],
+    );
+
+  function getAllChildPermissions(children) {
     let permissions = [];
     children.forEach((child) => {
-      permissions.push(child.permission);
+      if (child.permission) permissions.push(child.permission);
       if (child.children) {
         permissions = [
           ...permissions,
@@ -132,7 +141,25 @@ export default function RolesModal({
       }
     });
     return permissions;
-  };
+  }
+
+  // Every group starts open so all permissions show at once (style B).
+  function expandAllGroups() {
+    setExpandedPanels(
+      new Set(
+        Object.keys(hierarchicalPermissions).filter(
+          (parentName) => !hierarchicalPermissions[parentName].isStandalone,
+        ),
+      ),
+    );
+    setExpandedChildren(
+      new Set(
+        Object.values(hierarchicalPermissions).flatMap((group) =>
+          getNestedGroupKeys(group.children),
+        ),
+      ),
+    );
+  }
 
   useEffect(() => {
     if (open) {
@@ -144,28 +171,12 @@ export default function RolesModal({
         const totalPermissions = getAllPermissions().length;
         setSelectAll(permissions.length === totalPermissions);
 
-        if (isViewMode) {
-          const allPanelNames = Object.keys(hierarchicalPermissions).filter(
-            (parentName) => !hierarchicalPermissions[parentName].isStandalone,
-          );
-          setExpandedPanels(new Set(allPanelNames));
-
-          const allChildKeys = [];
-          Object.values(hierarchicalPermissions).forEach((group) => {
-            group.children.forEach((child) => {
-              if (child.hasChildren) {
-                allChildKeys.push(child.permission);
-              }
-            });
-          });
-          setExpandedChildren(new Set(allChildKeys));
-        }
+        expandAllGroups();
       } else {
         setRoleName("");
         setSelectedPermissions([]);
         setSelectAll(false);
-        setExpandedPanels(new Set());
-        setExpandedChildren(new Set());
+        expandAllGroups();
       }
       setErrorMessage(null);
     }
@@ -238,7 +249,9 @@ export default function RolesModal({
     event.stopPropagation();
 
     const childPermissions = getAllChildPermissions(child.children);
-    const allPermissions = [child.permission, ...childPermissions];
+    const allPermissions = [child.permission, ...childPermissions].filter(
+      Boolean,
+    );
 
     const allSelected = allPermissions.every((permission) =>
       selectedPermissions.includes(permission),
@@ -274,15 +287,13 @@ export default function RolesModal({
       );
       setExpandedPanels(new Set(allPanelNames));
 
-      const allChildKeys = [];
-      Object.values(hierarchicalPermissions).forEach((group) => {
-        group.children.forEach((child) => {
-          if (child.hasChildren) {
-            allChildKeys.push(child.permission);
-          }
-        });
-      });
-      setExpandedChildren(new Set(allChildKeys));
+      setExpandedChildren(
+        new Set(
+          Object.values(hierarchicalPermissions).flatMap((group) =>
+            getNestedGroupKeys(group.children),
+          ),
+        ),
+      );
     }
   };
 
@@ -323,7 +334,9 @@ export default function RolesModal({
     if (!child.children) return false;
 
     const childPermissions = getAllChildPermissions(child.children);
-    const allPermissions = [child.permission, ...childPermissions];
+    const allPermissions = [child.permission, ...childPermissions].filter(
+      Boolean,
+    );
 
     return allPermissions.every((permission) =>
       selectedPermissions.includes(permission),
@@ -334,7 +347,9 @@ export default function RolesModal({
     if (!child.children) return false;
 
     const childPermissions = getAllChildPermissions(child.children);
-    const allPermissions = [child.permission, ...childPermissions];
+    const allPermissions = [child.permission, ...childPermissions].filter(
+      Boolean,
+    );
 
     const selectedInGroup = allPermissions.filter((permission) =>
       selectedPermissions.includes(permission),
@@ -419,8 +434,10 @@ export default function RolesModal({
   };
 
   const getModalTitle = () => {
-    if (isViewMode) return "VIEW ROLE PERMISSIONS";
-    return selectedRole ? "EDIT ROLE" : "CREATE NEW ROLE";
+    if (!selectedRole) return "New role";
+    return [!isViewMode && "Edit", selectedRole.role_name]
+      .filter(Boolean)
+      .join(" · ");
   };
 
   const renderNestedChildren = (children, parentPadding = 0) => {
@@ -429,10 +446,10 @@ export default function RolesModal({
 
       if (child.hasChildren && child.children) {
         return (
-          <Grid item xs={12} key={child.permission}>
+          <Grid item xs={12} key={child.key}>
             <Accordion
-              expanded={expandedChildren.has(child.permission)}
-              onChange={() => handleChildAccordionToggle(child.permission)}
+              expanded={expandedChildren.has(child.key)}
+              onChange={() => handleChildAccordionToggle(child.key)}
               sx={{
                 boxShadow: "none",
                 border: "1px solid var(--border-color)",
@@ -509,7 +526,10 @@ export default function RolesModal({
               </AccordionSummary>
 
               <AccordionDetails
-                sx={{ padding: "8px 16px", backgroundColor: "var(--bg-paper)" }}>
+                sx={{
+                  padding: "8px 16px",
+                  backgroundColor: "var(--bg-paper)",
+                }}>
                 <Grid container spacing={1.5}>
                   {renderNestedChildren(child.children, paddingLeft)}
                 </Grid>
@@ -581,55 +601,16 @@ export default function RolesModal({
     <Dialog
       open={open}
       onClose={handleCloseModal}
-      maxWidth="lg"
+      maxWidth={false}
       fullWidth
-      PaperProps={{
-        sx: {
-          height: "85vh",
-          maxHeight: "85vh",
-        },
-      }}>
-      <DialogTitle
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          pb: 1,
-          backgroundColor: isViewMode ? "var(--bg-subtle)" : "var(--bg-paper)",
-        }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          {isViewMode ? (
-            <VisibilityIcon sx={{ color: "var(--accent-on-bg)" }} />
-          ) : (
-            <SecurityIcon sx={{ color: "var(--accent-on-bg)" }} />
-          )}
-          <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
-            {getModalTitle()}
-          </Typography>
-        </Box>
-
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <IconButton
-            onClick={handleCloseModal}
-            sx={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              backgroundColor: "var(--bg-paper)",
-              "&:hover": {
-                backgroundColor: "var(--bg-subtle)",
-              },
-              transition: "all 0.2s ease-in-out",
-            }}>
-            <CloseIcon
-              sx={{
-                fontSize: "1.125rem",
-                color: "var(--text-primary)",
-              }}
-            />
-          </IconButton>
-        </Box>
-      </DialogTitle>
+      // Permission rows are short; wider than this only adds empty space.
+      PaperProps={{ sx: { ...DETAIL_PAPER_SX, maxWidth: "760px" } }}>
+      <DetailHeader
+        formType="Role permissions"
+        title={getModalTitle()}
+        onClose={handleCloseModal}
+        closeDisabled={isLoading}
+      />
 
       <DialogContent
         sx={{
@@ -670,7 +651,7 @@ export default function RolesModal({
                           disabled={isLoading}
                         />
                       }
-                      label="SELECT ALL"
+                      label="All permissions"
                       sx={{
                         "& .MuiFormControlLabel-label": {
                           fontWeight: "bold",
@@ -684,11 +665,12 @@ export default function RolesModal({
                 <TextField
                   label={
                     <span>
-                      Role Name{" "}
+                      Role name{" "}
                       {!isViewMode && <span style={{ color: "red" }}>*</span>}
                     </span>
                   }
                   variant="outlined"
+                  size="small"
                   fullWidth
                   value={roleName}
                   onChange={(e) => setRoleName(e.target.value)}
@@ -700,7 +682,9 @@ export default function RolesModal({
                   sx={{
                     marginBottom: 2,
                     "& .MuiInputBase-input": {
-                      color: isViewMode ? "var(--text-muted) !important" : "inherit",
+                      color: isViewMode
+                        ? "var(--text-muted) !important"
+                        : "inherit",
                       WebkitTextFillColor: isViewMode
                         ? "#999 !important"
                         : "inherit",
@@ -856,43 +840,15 @@ export default function RolesModal({
       </DialogContent>
 
       {!isViewMode && (
-        <DialogActions sx={{ px: 3, py: 2, backgroundColor: "var(--bg-paper)" }}>
-          <Button
-            onClick={handleSubmit}
-            variant="contained"
-            disabled={isLoading || !roleName.trim()}
-            startIcon={
-              isLoading ? (
-                <CircularProgress size={16} />
-              ) : selectedRole ? (
-                <EditIcon />
-              ) : (
-                <AddIcon />
-              )
-            }
-            sx={{
-              backgroundColor: "#4CAF50 !important",
-              color: "white !important",
-              fontWeight: 600,
-              textTransform: "uppercase",
-              px: 3,
-              py: 1,
-              borderRadius: "8px",
-              border: "none !important",
-              boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-              "&:hover": {
-                backgroundColor: "#45a049 !important",
-                border: "none !important",
-              },
-              "&:disabled": {
-                backgroundColor: "var(--bg-subtle) !important",
-                color: "var(--text-muted) !important",
-                border: "none !important",
-              },
-            }}>
-            {isLoading ? "Saving..." : selectedRole ? "Update" : "Create"}
-          </Button>
-        </DialogActions>
+        <FormFooter
+          reasonText={roleName.trim() ? "" : "Type a role name first"}
+          onCancel={handleCloseModal}
+          onSubmit={handleSubmit}
+          submitLabel={selectedRole ? "Save" : "Submit"}
+          submitIcon={selectedRole ? <EditIcon /> : <AddIcon />}
+          isSubmitting={isLoading}
+          submitDisabled={!roleName.trim()}
+        />
       )}
     </Dialog>
   );

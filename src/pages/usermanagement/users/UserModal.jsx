@@ -17,6 +17,7 @@ import {
 } from "../../../features/api/usermanagement/userApi";
 import { resetModal } from "../../../features/slice/modalSlice";
 import { useGetAllShowRolesQuery } from "../../../features/api/usermanagement/rolesApi";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const UserModal = ({ open, handleClose, refetch, selectedUser }) => {
   const dispatch = useDispatch();
@@ -79,8 +80,8 @@ const UserModal = ({ open, handleClose, refetch, selectedUser }) => {
 
       await refetch();
       handleCloseModal();
-    } catch  {
-      enqueueSnackbar("An error occurred. Please try again.", {
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "An error occurred. Please try again."), {
         variant: "error",
       });
     }

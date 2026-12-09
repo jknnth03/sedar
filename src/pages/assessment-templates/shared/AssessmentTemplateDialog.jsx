@@ -28,11 +28,10 @@ import {
   toSectionsPayload,
 } from "./assessmentTemplateUtils";
 
-
 const headingSx = {
   color: "var(--accent-on-bg)",
   fontWeight: 700,
-  fontSize: "0.75rem",
+  fontSize: "12px",
   letterSpacing: "0.05em",
   textTransform: "uppercase",
 };
@@ -46,7 +45,7 @@ const chipSx = {
 const navyButtonSx = {
   backgroundColor: "var(--palette-primary)",
   fontWeight: 600,
-  "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
+  "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 85%, black)" },
 };
 
 const plural = (count, word) => `${word}${count === 1 ? "" : "s"}`;
@@ -59,11 +58,15 @@ const Detail = ({ label, children }) => (
     </Typography>
     <Typography
       component="div"
-      sx={{ fontSize: "0.9063rem", mt: 0.5, overflowWrap: "anywhere" }}>
+      sx={{ fontSize: "14.5px", mt: 0.5, overflowWrap: "anywhere" }}>
       {children || "—"}
     </Typography>
   </Box>
 );
+
+// Many positions share a name, so the chip shows the code too (CASHIER · PO-0121).
+const positionLabel = (position) =>
+  position.code ? `${position.name} · ${position.code}` : position.name;
 
 // Many positions share a name, so the code, charging and team are shown and searched too.
 const filterPositions = createFilterOptions({
@@ -78,6 +81,7 @@ const PositionsField = ({ value, onChange, error, disabled }) => {
   const options = (data?.result ?? []).map((position) => ({
     id: position.id,
     name: position.title?.name ?? "",
+    code: position.code ?? "",
     details: [position.code, position.charging?.name, position.team]
       .filter(Boolean)
       .join(" · "),
@@ -94,13 +98,17 @@ const PositionsField = ({ value, onChange, error, disabled }) => {
       disabled={disabled}
       filterOptions={filterPositions}
       getOptionLabel={(option) => option.name}
+      // One template = one title: once a position is picked, other titles are greyed out.
+      getOptionDisabled={(option) =>
+        value.length > 0 && option.name !== value[0].name
+      }
       getOptionKey={(option) => option.id}
       isOptionEqualToValue={(option, selected) => option.id === selected.id}
       renderOption={({ key, ...props }, option) => (
         <li key={key} {...props}>
           <Box>
-            <Typography sx={{ fontSize: "0.875rem" }}>{option.name}</Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: "#6b7280" }}>
+            <Typography sx={{ fontSize: "14px" }}>{option.name}</Typography>
+            <Typography sx={{ fontSize: "12px", color: "#6b7280" }}>
               {option.details}
             </Typography>
           </Box>
@@ -114,7 +122,7 @@ const PositionsField = ({ value, onChange, error, disabled }) => {
               key={key}
               {...tagProps}
               size="small"
-              label={position.name}
+              label={positionLabel(position)}
               title={position.details}
               sx={{
                 ...chipSx,
@@ -316,7 +324,7 @@ const TemplateBody = ({
             alignItems: "start",
             mt: 0.5,
             p: 2,
-            backgroundColor: "var(--bg-paper)",
+            backgroundColor: "white",
             border: "1px solid #d9dde5",
             borderRadius: "8px",
           }}>
@@ -331,7 +339,7 @@ const TemplateBody = ({
                         <Chip
                           key={position.id}
                           size="small"
-                          label={position.name}
+                          label={positionLabel(position)}
                           title={position.details}
                           sx={chipSx}
                         />
@@ -393,7 +401,7 @@ const TemplateBody = ({
           )}
           {note && (
             <Typography
-              sx={{ ...fullRowSx, fontSize: "0.8125rem", color: "#6b7280" }}>
+              sx={{ ...fullRowSx, fontSize: "13px", color: "#6b7280" }}>
               {note}
             </Typography>
           )}
@@ -419,7 +427,7 @@ const TemplateBody = ({
                   sx={{
                     color: "var(--accent-on-bg)",
                     borderColor: "var(--accent-on-bg)",
-                    backgroundColor: "var(--bg-paper)",
+                    backgroundColor: "white",
                     fontWeight: 600,
                     textTransform: "none",
                   }}>
@@ -438,11 +446,11 @@ const TemplateBody = ({
                   flexDirection: "column",
                   alignItems: "center",
                   gap: 2,
-                  backgroundColor: "var(--bg-paper)",
+                  backgroundColor: "white",
                   borderRadius: "8px",
                   border: `1px dashed ${showErrors ? "#d32f2f" : "#c4c8d0"}`,
                 }}>
-                <Typography sx={{ fontSize: "0.875rem", color: "#6b7280" }}>
+                <Typography sx={{ fontSize: "14px", color: "#6b7280" }}>
                   No sections yet
                 </Typography>
                 {!readOnly && (
@@ -485,7 +493,7 @@ const TemplateBody = ({
           py: 1.5,
           borderTop: "1px solid #e5e7eb",
         }}>
-        <Typography sx={{ flex: 1, fontSize: "0.8125rem", color: "#6b7280" }}>
+        <Typography sx={{ flex: 1, fontSize: "13px", color: "#6b7280" }}>
           {hasSections && (
             <>
               <b>{sections.length}</b> {plural(sections.length, "section")} ·{" "}
@@ -562,7 +570,7 @@ const AssessmentTemplateDialog = ({
         sx: {
           ...(config.hasSections === false
             ? { maxWidth: "560px" }
-            : { maxWidth: "1080px", height: "min(820px, calc(100% - 64px))" }),
+            : { maxWidth: "880px", height: "min(820px, calc(100% - 64px))" }),
           borderRadius: "10px",
         },
       }}>
@@ -580,7 +588,7 @@ const AssessmentTemplateDialog = ({
           sx={{
             color: "var(--accent-on-bg)",
             fontWeight: 700,
-            fontSize: "1.0625rem",
+            fontSize: "17px",
             textTransform: "uppercase",
           }}>
           {mode} {config.title} template

@@ -52,7 +52,6 @@ const extractList = (data) => {
   return [];
 };
 
-
 const ChangeSuperiorDialog = ({
   open,
   onClose,
@@ -159,18 +158,27 @@ const ChangeSuperiorDialog = ({
             }}
           />
           <Typography
-            sx={{ fontWeight: 700, fontSize: "0.9375rem", color: "var(--accent-on-bg)" }}
+            sx={{
+              fontWeight: 700,
+              fontSize: "0.9375rem",
+              color: "var(--accent-on-bg)",
+            }}
             component="span">
             CHANGE SUPERIOR
           </Typography>
         </Box>
-        <IconButton onClick={onClose} disabled={isSaving} size="small">
+        <IconButton
+          aria-label="Close"
+          onClick={onClose}
+          disabled={isSaving}
+          size="small">
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
 
       <DialogContent dividers sx={{ pt: 2 }}>
-        <Typography sx={{ fontSize: "0.75rem", color: "text.secondary", mb: 1.5 }}>
+        <Typography
+          sx={{ fontSize: "0.75rem", color: "text.secondary", mb: 1.5 }}>
           <b>
             {count} position{count === 1 ? "" : "s"}
           </b>{" "}
@@ -179,7 +187,8 @@ const ChangeSuperiorDialog = ({
           don&apos;t change.
         </Typography>
 
-        <Typography sx={{ fontSize: "0.6875rem", color: "text.secondary", mb: 0.5 }}>
+        <Typography
+          sx={{ fontSize: "0.6875rem", color: "text.secondary", mb: 0.5 }}>
           New superior
         </Typography>
         <TextField
@@ -235,7 +244,10 @@ const ChangeSuperiorDialog = ({
                     selected={isSelected}
                     onClick={() => setSelectedSuperior(option)}
                     disabled={isSaving || noAccount}
-                    sx={{ py: 0.5, borderBottom: "1px solid var(--border-color)" }}>
+                    sx={{
+                      py: 0.5,
+                      borderBottom: "1px solid var(--border-color)",
+                    }}>
                     <Radio
                       checked={isSelected}
                       size="small"
@@ -325,7 +337,10 @@ const ChangeSuperiorDialog = ({
           onClick={onClose}
           disabled={isSaving}
           variant="outlined"
-          sx={{ color: "var(--accent-on-bg)", borderColor: "var(--border-color)" }}>
+          sx={{
+            color: "var(--accent-on-bg)",
+            borderColor: "var(--border-color)",
+          }}>
           CANCEL
         </Button>
         <Button

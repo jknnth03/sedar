@@ -1,11 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
   TextField,
-  Button,
   Box,
   Alert,
   Autocomplete,
@@ -16,18 +13,14 @@ import {
   Skeleton,
 } from "@mui/material";
 import {
-  Close as CloseIcon,
+  Add as AddIcon,
   Edit as EditIcon,
-  WorkOutline as WorkOutlineIcon,
   Visibility as VisibilityIcon,
 } from "@mui/icons-material";
-import EditOffIcon from "@mui/icons-material/EditOff";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
 import { useSnackbar } from "notistack";
-import JobRateToggle, {
-  HIDDEN_JOB_RATE,
-} from "./JobRateToggle";
+import JobRateToggle, { HIDDEN_JOB_RATE } from "./JobRateToggle";
 import {
   usePostPositionMutation,
   useUpdatePositionMutation,
@@ -37,12 +30,11 @@ import {
 import { useLazyGetAllShowTitlesQuery } from "../../../features/api/extras/titleApi";
 import { useLazyGetAllShowTeamsQuery } from "../../../features/api/extras/teamsApi";
 import { useLazyGetAllShowSchedulesQuery } from "../../../features/api/extras/schedulesApi";
-import { CONSTANT } from "../../../config/router";
 import { useLazyGetAllShowToolsQuery } from "../../../features/api/extras/toolsApi";
 import { useLazyGetAllOneRdfQuery } from "../../../features/api/masterlist/realonerdfApi";
 import { useGetAllJobLevelsQuery } from "../../../features/api/masterlist/jobLevelsApi";
 import { useGetAllJobbandsQuery } from "../../../features/api/masterlist/jobbandsApi";
-import { styles, getEditIconStyle } from "./PositionModalStyles";
+import { styles } from "./PositionModalStyles";
 import {
   mergeDropdownOptions,
   normalizeData,
@@ -60,6 +52,13 @@ import {
 } from "./PositionsModalGetValues";
 import PositionDialog from "./PositionDialog";
 import PositionViewContent from "./PositionViewContent";
+import {
+  DETAIL_FOOTER_SX,
+  DetailHeader,
+  FormFooter,
+  NavyOutlinedButton,
+} from "../../../reusable-components/detail/DetailParts";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const FORM_GRID = {
   display: "grid",
@@ -310,8 +309,8 @@ function PositionsModal({
             titlesList: buildTitleInitialOption(apiData),
           });
           setFormData(setFormValuesFromResponse(apiData));
-        } catch  {
-          enqueueSnackbar("Failed to load position details", {
+        } catch (error) {
+          enqueueSnackbar(getApiErrorMessage(error, "Failed to load position details"), {
             variant: "error",
             autoHideDuration: 2000,
           });
@@ -370,8 +369,8 @@ function PositionsModal({
           });
           setFormData(setFormValuesFromResponse(fullPositionData));
         }
-      } catch  {
-        enqueueSnackbar("Failed to load position details", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load position details"), {
           variant: "error",
           autoHideDuration: 2000,
         });
@@ -539,42 +538,22 @@ function PositionsModal({
   return (
     <>
       <Dialog open={open} onClose={handleClose} fullWidth maxWidth="md">
-        <DialogTitle sx={styles.dialogTitle}>
-          <Box sx={styles.titleContainer}>
-            <WorkOutlineIcon sx={styles.titleIcon} />
-            <Typography variant="h6" component="div" sx={styles.titleText}>
-              {getModalTitle(currentMode)}
-            </Typography>
-            {isViewMode && (
-              <Tooltip title="EDIT POSITION" arrow placement="top">
-                <IconButton
-                  onClick={() => handleModeChange("edit")}
-                  disabled={isProcessing}
-                  size="small"
-                  sx={styles.editButton}>
-                  <EditIcon sx={getEditIconStyle(isProcessing)} />
-                </IconButton>
-              </Tooltip>
-            )}
-            {isEditMode && originalMode === "view" && (
-              <Tooltip title="CANCEL EDIT">
-                <IconButton
-                  onClick={handleCancelEdit}
-                  disabled={isProcessing}
-                  size="small"
-                  sx={styles.cancelEditButton}>
-                  <EditOffIcon sx={styles.cancelEditIcon} />
-                </IconButton>
-              </Tooltip>
-            )}
-          </Box>
-
-          <Box sx={styles.actionsContainer}>
-            <IconButton onClick={handleClose} sx={styles.closeButton}>
-              <CloseIcon sx={styles.closeIcon} />
-            </IconButton>
-          </Box>
-        </DialogTitle>
+        <DetailHeader
+          formType="Position"
+          title={
+            currentMode === "create" || (!isViewMode && !isEditMode)
+              ? "New position"
+              : [
+                  isEditMode && "Edit",
+                  dataToDisplay?.code,
+                  dataToDisplay?.title_with_unit || displayTitle,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || getModalTitle(currentMode)
+          }
+          onClose={handleClose}
+          closeDisabled={isAdding || isUpdating}
+        />
 
         {errorMessage && (
           <DialogContentText dividers>
@@ -832,17 +811,18 @@ function PositionsModal({
                     fullWidth
                     InputLabelProps={{ shrink: true }}
                     InputProps={{
-                      endAdornment: jobRateDisplay || isEditMode ? (
-                        <JobRateToggle
-                          visible={showPay}
-                          onToggle={() => setShowPay((prev) => !prev)}
-                          what={
-                            isEditMode
-                              ? "job rate and expected salary"
-                              : "job rate"
-                          }
-                        />
-                      ) : null,
+                      endAdornment:
+                        jobRateDisplay || isEditMode ? (
+                          <JobRateToggle
+                            visible={showPay}
+                            onToggle={() => setShowPay((prev) => !prev)}
+                            what={
+                              isEditMode
+                                ? "job rate and expected salary"
+                                : "job rate"
+                            }
+                          />
+                        ) : null,
                     }}
                   />
 
@@ -1217,7 +1197,8 @@ function PositionsModal({
                     transition: "all 0.2s ease-in-out",
                     "&:hover": {
                       borderColor: "var(--accent-on-bg)",
-                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 5%, transparent)",
+                      backgroundColor:
+                        "color-mix(in srgb, var(--palette-primary) 5%, transparent)",
                     },
                   }}>
                   <input
@@ -1237,7 +1218,8 @@ function PositionsModal({
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
+                      backgroundColor:
+                        "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
                       color: "var(--accent-on-bg)",
                     }}>
                     {attachmentName ? (
@@ -1308,35 +1290,30 @@ function PositionsModal({
           )}
         </DialogContent>
 
-        <DialogActions sx={styles.dialogActions}>
-          {isViewMode && (
-            <Button
-              onClick={handleClose}
-              variant="outlined"
-              sx={{ color: "var(--accent-on-bg)", borderColor: "var(--border-color)" }}>
-              CLOSE
-            </Button>
-          )}
-          {!isReadOnly && (
-            <Button
-              onClick={handleSubmit}
-              variant="contained"
-              disabled={isProcessing || isAdding || isUpdating}>
-              {isAdding || isUpdating ? (
-                "Saving..."
-              ) : (
-                <>
-                  {isEditMode
-                    ? CONSTANT.BUTTONS.ADD.icon2
-                    : CONSTANT.BUTTONS.ADD.icon1}
-                  {isEditMode
-                    ? CONSTANT.BUTTONS.ADD.label2
-                    : CONSTANT.BUTTONS.ADD.label1}
-                </>
-              )}
-            </Button>
-          )}
-        </DialogActions>
+        {/* Read-only view closes with the X; edit and create save in navy. */}
+        {isViewMode ? (
+          <Box sx={DETAIL_FOOTER_SX}>
+            <NavyOutlinedButton
+              onClick={() => handleModeChange("edit")}
+              disabled={isProcessing}
+              startIcon={<EditIcon />}>
+              Edit
+            </NavyOutlinedButton>
+          </Box>
+        ) : (
+          <FormFooter
+            onCancel={
+              isEditMode && originalMode === "view"
+                ? handleCancelEdit
+                : handleClose
+            }
+            onSubmit={handleSubmit}
+            submitLabel={isEditMode ? "Save" : "Submit"}
+            submitIcon={isEditMode ? <EditIcon /> : <AddIcon />}
+            isSubmitting={isAdding || isUpdating}
+            submitDisabled={isProcessing}
+          />
+        )}
       </Dialog>
 
       {attachmentDialogOpen && (

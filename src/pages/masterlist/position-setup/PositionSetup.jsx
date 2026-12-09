@@ -38,7 +38,7 @@ const PositionSetup = () => {
   const { enqueueSnackbar } = useSnackbar();
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [createOpen, setCreateOpen] = useState(false);
   const [createTarget, setCreateTarget] = useState({
     year: null,
@@ -168,13 +168,13 @@ const PositionSetup = () => {
                         backgroundColor: "var(--palette-primary)",
                         color: "white",
                         borderRadius: "8px",
-                        "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
+                        "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 85%, black)" },
                         "&:disabled": {
-                          backgroundColor: "var(--bg-subtle)",
+                          backgroundColor: "#ccc",
                           color: "white",
                         },
                       }}>
-                      <AddIcon sx={{ fontSize: "1.125rem" }} />
+                      <AddIcon sx={{ fontSize: "18px" }} />
                     </IconButton>
                   ) : (
                     <Button
@@ -185,7 +185,7 @@ const PositionSetup = () => {
                       sx={{
                         ...styles.createButton,
                         backgroundColor: "var(--palette-primary)",
-                        "&:hover": { backgroundColor: "var(--palette-primary-dark)" },
+                        "&:hover": { backgroundColor: "color-mix(in srgb, var(--palette-primary) 85%, black)" },
                       }}>
                       CREATE
                     </Button>
@@ -209,16 +209,16 @@ const PositionSetup = () => {
             sx={{
               height: "36px",
               borderRadius: "8px",
-              borderColor: "var(--border-color)",
+              borderColor: "#ccc",
               color: "var(--accent-on-bg)",
-              fontSize: "0.75rem",
+              fontSize: "12px",
               fontWeight: 600,
               letterSpacing: "0.5px",
               whiteSpace: "nowrap",
-              backgroundColor: "var(--bg-paper)",
+              backgroundColor: "white",
               "&:hover": {
                 borderColor: "var(--accent-on-bg)",
-                backgroundColor: "var(--bg-subtle)",
+                backgroundColor: "#f5f5f5",
               },
             }}>
             {isVerySmall ? "EXPORT" : "EXPORT CURRENT POSITIONS"}

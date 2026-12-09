@@ -6,13 +6,14 @@ import {
   TableHead,
   TableRow,
   Typography,
-  Box,
   Chip,
   Skeleton,
   useTheme,
 } from "@mui/material";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import dayjs from "dayjs";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
+import { getChipColors } from "../../../reusable-components/detail/DetailParts";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 
 const MrfReceivingTable = ({
@@ -27,25 +28,10 @@ const MrfReceivingTable = ({
 
   const renderRequestedBy = (submission) => {
     const requestedBy = submission?.requested_by;
-    const department = submission?.department_name;
 
     if (!requestedBy) return "-";
 
-    return (
-      <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
-          {requestedBy}
-        </Typography>
-        {department && (
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ fontSize: "0.875rem" }}>
-            {department}
-          </Typography>
-        )}
-      </Box>
-    );
+    return requestedBy;
   };
 
   const renderStatusChip = (submission) => {
@@ -69,11 +55,9 @@ const MrfReceivingTable = ({
       },
     };
 
-    const config = statusConfig[status] || {
-      color: "var(--text-muted)",
-      bgColor: "#f5f5f5",
-      label: status || "UNKNOWN",
-    };
+    const found = statusConfig[status] || { label: status || "UNKNOWN" };
+    // Colours from the shared chip map, so the row matches its window (F86).
+    const config = { ...found, ...getChipColors(found.label) };
 
     return (
       <Chip label={config.label} size="small" sx={styles.statusChip(config)} />
@@ -93,28 +77,31 @@ const MrfReceivingTable = ({
           stickyHeader
           sx={{
             minWidth: 1200,
-            height: submissionsList.length === 0 ? "100%" : "auto",
+            height: isLoadingState || submissionsList.length === 0 ? "100%" : "auto",
           }}>
           <TableHead>
             <TableRow>
               <TableCell sx={styles.columnStyles.referenceNumber}>
                 REFERENCE NO.
               </TableCell>
-              <TableCell sx={styles.columnStyles.position}>
-                REQUESTED BY
-              </TableCell>
               <TableCell sx={styles.columnStyles.position}>POSITION</TableCell>
               <TableCell sx={styles.columnStyles.position}>
                 REQUISITION TYPE
               </TableCell>
+              <TableCell sx={styles.columnStyles.position}>
+                EMPLOYEE TO BE REPLACED
+              </TableCell>
               <TableCell sx={styles.columnStyles.status}>STATUS</TableCell>
+              <TableCell sx={styles.columnStyles.position}>
+                REQUESTED BY
+              </TableCell>
               <TableCell sx={styles.columnStyles.dateCreated}>
                 DATE SUBMITTED
               </TableCell>
             </TableRow>
           </TableHead>
           <TableBody
-            sx={{ height: submissionsList.length === 0 ? "100%" : "auto" }}>
+            sx={{ height: isLoadingState || submissionsList.length === 0 ? "100%" : "auto" }}>
             {isLoadingState ? (
               <>
                 {[...Array(5)].map((_, index) => (
@@ -124,7 +111,9 @@ const MrfReceivingTable = ({
                     </TableCell>
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
-                      <Skeleton animation="wave" height={20} width="60%" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton animation="wave" height={30} />
                     </TableCell>
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
@@ -148,9 +137,9 @@ const MrfReceivingTable = ({
               </>
             ) : error ? (
               <TableRow>
-                <TableCell colSpan={6} align="center" sx={styles.errorCell}>
+                <TableCell colSpan={7} align="center" sx={styles.errorCell}>
                   <Typography color="error">
-                    Error loading data: {error.message || "Unknown error"}
+                    {getApiErrorMessage(error, "Couldn't load the list. Please try again.")}
                   </Typography>
                 </TableCell>
               </TableRow>
@@ -179,23 +168,14 @@ const MrfReceivingTable = ({
                       ...styles.columnStyles.position,
                       ...styles.cellContentStyles,
                     }}>
-                    {renderRequestedBy(submission)}
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      ...styles.columnStyles.position,
-                      ...styles.cellContentStyles,
-                    }}>
-                    <Typography variant="body2" sx={{ fontSize: "0.875rem" }}>
-                      {submission.position_title || "-"}
-                    </Typography>
-                    {submission.job_level && (
+                    {submission.position_title ? (
                       <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{ fontSize: "0.75rem" }}>
-                        {submission.job_level}
+                        variant="body2"
+                        sx={{ fontWeight: 600, fontSize: "16px" }}>
+                        {submission.position_title}
                       </Typography>
+                    ) : (
+                      "-"
                     )}
                   </TableCell>
                   <TableCell
@@ -203,12 +183,26 @@ const MrfReceivingTable = ({
                       ...styles.columnStyles.position,
                       ...styles.cellContentStyles,
                     }}>
-                    <Typography variant="body2" sx={{ fontSize: "0.875rem" }}>
-                      {submission.requisition_type || "-"}
-                    </Typography>
+                    {submission.requisition_type || "-"}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...styles.columnStyles.position,
+                      ...styles.cellContentStyles,
+                    }}>
+                    {submission.employee_to_be_replaced?.full_name || (
+                      <span style={{ color: "#9ca3af" }}>—</span>
+                    )}
                   </TableCell>
                   <TableCell sx={styles.columnStyles.status}>
                     {renderStatusChip(submission)}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...styles.columnStyles.position,
+                      ...styles.cellContentStyles,
+                    }}>
+                    {renderRequestedBy(submission)}
                   </TableCell>
                   <TableCell
                     sx={{

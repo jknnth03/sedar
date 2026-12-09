@@ -1,3 +1,4 @@
+import RedirectToFirstChild from "./RedirectToFirstChild.jsx";
 import { CONSTANT, MODULES } from "./index.jsx";
 import PrivateRoutes from "../../pages/index.jsx";
 import Login from "../../pages/login/Login";
@@ -94,7 +95,7 @@ import Status from "../../pages/extras/status/Status.jsx";
 import PdpTwo from "../../pages/developmental-assignment/pdptwo/PdpTwo.jsx";
 import PdpTwoApproval from "../../pages/approvals/da-task/PdpTwoApproval.jsx";
 
-export const ROUTES = [
+const ROUTE_TREE = [
   {
     id: "UNAUTHORIZED",
     path: CONSTANT.PAGES.UNAUTHORIZED.path,
@@ -206,11 +207,11 @@ export const ROUTES = [
       },
       {
         id: "REQUEST.DEVELOPMENTALASSIGNMENTFORM",
-        path: `${MODULES.REQUEST.path}/${MODULES.REQUEST.children.DEVELOPMENTALASSIGNMENTFORM.path}`,
+        path: `${MODULES.REQUEST.path}/${MODULES.REQUEST.children.DATACHANGE.children.DEVELOPMENTALASSIGNMENTFORM.path}`,
         element: <DevelopmentalAssignmentForm />,
         handle: {
           permission:
-            MODULES.REQUEST.children.DEVELOPMENTALASSIGNMENTFORM.permissionId,
+            MODULES.REQUEST.children.DATACHANGE.children.DEVELOPMENTALASSIGNMENTFORM.permissionId,
         },
         children: [
           {
@@ -219,7 +220,7 @@ export const ROUTES = [
             element: <DAForm />,
             handle: {
               permission:
-                MODULES.REQUEST.children.DEVELOPMENTALASSIGNMENTFORM.children
+                MODULES.REQUEST.children.DATACHANGE.children.DEVELOPMENTALASSIGNMENTFORM.children
                   .DAFORM.permissionId,
             },
           },
@@ -229,7 +230,7 @@ export const ROUTES = [
             element: <DARecommendation />,
             handle: {
               permission:
-                MODULES.REQUEST.children.DEVELOPMENTALASSIGNMENTFORM.children
+                MODULES.REQUEST.children.DATACHANGE.children.DEVELOPMENTALASSIGNMENTFORM.children
                   .DARECOMMENDATION.permissionId,
             },
           },
@@ -237,11 +238,11 @@ export const ROUTES = [
       },
       {
         id: "REQUEST.DATACHANGEMAINCONTAINER",
-        path: `${MODULES.REQUEST.path}/${MODULES.REQUEST.children.DATACHANGEMAINCONTAINER.path}`,
+        path: `${MODULES.REQUEST.path}/${MODULES.REQUEST.children.DATACHANGE.children.DATACHANGEMAINCONTAINER.path}`,
         element: <DATACHANGEMAINCONTAINER />,
         handle: {
           permission:
-            MODULES.REQUEST.children.DATACHANGEMAINCONTAINER.permissionId,
+            MODULES.REQUEST.children.DATACHANGE.children.DATACHANGEMAINCONTAINER.permissionId,
         },
       },
       {
@@ -396,11 +397,11 @@ export const ROUTES = [
       },
       {
         id: "APPROVING.DATACHANGEAPPROVAL",
-        path: `${MODULES.APPROVING.path}/${MODULES.APPROVING.children.DATACHANGEAPPROVAL.path}`,
+        path: `${MODULES.APPROVING.path}/${MODULES.APPROVING.children.DATACHANGE.children.DATACHANGEAPPROVAL.path}`,
         element: <DataChangeApproval />,
         handle: {
           permission:
-            MODULES.APPROVING.children.DATACHANGEAPPROVAL.permissionId,
+            MODULES.APPROVING.children.DATACHANGE.children.DATACHANGEAPPROVAL.permissionId,
         },
       },
       {
@@ -455,11 +456,11 @@ export const ROUTES = [
       },
       {
         id: "APPROVING.DEVELOPMENTALASSIGNMENT",
-        path: `${MODULES.APPROVING.path}/${MODULES.APPROVING.children.DEVELOPMENTALASSIGNMENT.path}`,
+        path: `${MODULES.APPROVING.path}/${MODULES.APPROVING.children.DATACHANGE.children.DEVELOPMENTALASSIGNMENT.path}`,
         element: <DevelopmentalAssignment />,
         handle: {
           permission:
-            MODULES.APPROVING.children.DEVELOPMENTALASSIGNMENT.permissionId,
+            MODULES.APPROVING.children.DATACHANGE.children.DEVELOPMENTALASSIGNMENT.permissionId,
         },
         children: [
           {
@@ -468,7 +469,7 @@ export const ROUTES = [
             element: <DAFormApproval />,
             handle: {
               permission:
-                MODULES.APPROVING.children.DEVELOPMENTALASSIGNMENT.children
+                MODULES.APPROVING.children.DATACHANGE.children.DEVELOPMENTALASSIGNMENT.children
                   .DAFORMAPPROVAL.permissionId,
             },
           },
@@ -478,7 +479,7 @@ export const ROUTES = [
             element: <DaRecommendationApproval />,
             handle: {
               permission:
-                MODULES.APPROVING.children.DEVELOPMENTALASSIGNMENT.children
+                MODULES.APPROVING.children.DATACHANGE.children.DEVELOPMENTALASSIGNMENT.children
                   .DARECOMMENDATIONAPPROVAL.permissionId,
             },
           },
@@ -911,3 +912,28 @@ export const ROUTES = [
     ],
   },
 ];
+
+// Parent pages that only hold sub-pages get a default (index) route that
+// redirects to the first sub-page the user may open, instead of a blank page.
+const addParentRedirects = (routes) =>
+  routes.map((route) => {
+    if (!route.children) return route;
+    const children = addParentRedirects(route.children);
+    const childRoutes = children.filter((c) => c.path && !c.index);
+    const needsIndex =
+      route.path && childRoutes.length && !children.some((c) => c.index);
+    return {
+      ...route,
+      children: needsIndex
+        ? [
+            {
+              index: true,
+              element: <RedirectToFirstChild childRoutes={childRoutes} />,
+            },
+            ...children,
+          ]
+        : children,
+    };
+  });
+
+export const ROUTES = addParentRedirects(ROUTE_TREE);

@@ -18,7 +18,9 @@ import FileViewerDialog from "./FileViewerDialog";
 import AttachmentField from "./AttachmentField";
 import MrfReadinessAlert from "./MrfReadinessAlert";
 import { formStyles } from "./FormSubmissionFieldStyles";
+import { Fact } from "../../../reusable-components/detail/DetailParts";
 import {
+  getMrfIssues,
   getPickedRow,
   isAdditionalManpower,
   isReplacementDueToEmployeeMovement,
@@ -39,6 +41,8 @@ const MOVE_STATUS_INFO = {
 
 const fullRowSx = { gridColumn: "1 / -1" };
 const asteriskSx = { "& .MuiFormLabel-asterisk": { color: "red" } };
+// Same input look as the data change and MDA forms (F121): full size, 8px corners.
+const roundedSx = { "& .MuiOutlinedInput-root": { borderRadius: "8px" } };
 
 const toList = (data) => {
   const result = data?.result ?? data;
@@ -51,16 +55,11 @@ const formatPeso = (value) =>
     ? ""
     : `₱${Number(value).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;
 
-const getMoveLabel = (source) => {
-  const mrf = source.source_mrf;
-  const to = [source.new_position?.title, mrf?.department]
+// Movement picker: "NAME · MRF-0040" (the panel below shows the rest).
+const getMoveLabel = (source) =>
+  [source.employee?.full_name, source.source_mrf?.reference_number]
     .filter(Boolean)
-    .join(", ");
-  const from = mrf
-    ? ` · from ${mrf.reference_number} (${mrf.requisition_type})`
-    : "";
-  return `${source.employee?.full_name}${from} → ${to}`;
-};
+    .join(" · ");
 
 const getEmployeeLabel = (employee) =>
   [employee.full_name, employee.position_to_fill?.title]
@@ -96,15 +95,13 @@ const getDetails = (form, entry) => {
   };
 };
 
+// Values the form fills in by itself are read facts, not grey inputs (STYLE.md 3b).
+// Inset 14px so the text lines up with the text inside the inputs.
 const LockedField = ({ label, value, sx }) => (
-  <TextField
-    fullWidth
-    disabled
-    label={label}
-    value={value || ""}
-    sx={{ ...formStyles.textField(true), ...sx }}
-  />
+  <Fact label={label.toUpperCase()} value={value} sx={{ px: "14px", ...sx }} />
 );
+
+const TWO_COLUMNS = "repeat(2, minmax(0, 1fr))";
 
 const FormSubmissionFields = ({ mode, selectedEntry }) => {
   const { clearErrors, control, reset, setValue, watch } = useFormContext();
@@ -138,7 +135,8 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
     refetchOnMountOrArgChange: true,
   });
   // On edit it only tells whether the MRF's position is still ready.
-  const positions = useGetManpowerOptionsQuery(undefined, {
+  // On edit the MRF itself isn't counted against its position's headcount.
+  const positions = useGetManpowerOptionsQuery(isEdit ? entry?.id : undefined, {
     skip: !(isCreate && isAdditional) && !(isEdit && !isMovement),
     refetchOnMountOrArgChange: true,
   });
@@ -218,7 +216,6 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
       control={control}
       render={({ field: { onChange, value }, fieldState: { error } }) => (
         <Autocomplete
-          sx={fullRowSx}
           disabled={disabled}
           options={toList(query.currentData)}
           loading={query.isFetching}
@@ -235,7 +232,11 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
               key={key}
               {...props}
               sx={{
-                color: option.mrf_ready === false ? "#9ca3af" : undefined,
+                color:
+                  option.mrf_ready === false ||
+                  getMrfIssues(option, true).length > 0
+                    ? "#9ca3af"
+                    : undefined,
               }}>
               {getLabel(option)}
             </Box>
@@ -249,6 +250,7 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
               helperText={error?.message}
               sx={{
                 ...(disabled && formStyles.textField(true)),
+                ...roundedSx,
                 ...asteriskSx,
               }}
             />
@@ -275,6 +277,7 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
           helperText={error?.message}
           sx={{
             ...formStyles.textField(isLocked),
+            ...roundedSx,
             ...(canEdit && asteriskSx),
           }}>
           {options.map(({ id, name: optionName }) => (
@@ -305,6 +308,7 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
           helperText={error?.message}
           sx={{
             ...formStyles.textField(isLocked || locked),
+            ...roundedSx,
             ...fullRowSx,
             ...(canEdit && asteriskSx),
           }}
@@ -312,6 +316,17 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
       )}
     />
   );
+
+  // Filled in by the form itself (STYLE.md 3b, Q16). Two facts line up under
+  // the two inputs above instead of squeezing into quarter-width columns.
+  const autoFacts = [
+    !isAdditional && { label: "POSITION", value: details.position },
+    isMovement && { label: "NEW POSITION", value: details.newPosition },
+    isSeparation && { label: "DEPARTMENT", value: details.department },
+    { label: "JOB LEVEL", value: details.jobLevel },
+    { label: "EXPECTED SALARY", value: formatPeso(details.salary) },
+    isSeparation && { label: "CHARGING", value: details.charging },
+  ].filter(Boolean);
 
   return (
     <>
@@ -361,22 +376,13 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
             </>
           ) : (
             <>
-              <LockedField
-                label="Requisition Type"
-                value={type?.name}
-                sx={fullRowSx}
-              />
+              <LockedField label="Requisition Type" value={type?.name} />
               {isAdditional ? (
-                <LockedField
-                  label="Position"
-                  value={details.position}
-                  sx={fullRowSx}
-                />
+                <LockedField label="Position" value={details.position} />
               ) : (
                 <LockedField
                   label={isMovement ? "Employee" : "Employee to be Replaced"}
                   value={details.employee}
-                  sx={fullRowSx}
                 />
               )}
             </>
@@ -387,27 +393,34 @@ const FormSubmissionFields = ({ mode, selectedEntry }) => {
               {!isMovement && (
                 <MrfReadinessAlert
                   row={pickedRow}
+                  isAdditional={isAdditional}
                   footer={`Ask HR - OD to fix these before ${isEdit ? "resubmitting" : "creating"}.`}
                 />
               )}
 
-              {!isAdditional && (
-                <LockedField label="Position" value={details.position} />
-              )}
-              {isMovement && (
-                <LockedField label="New Position" value={details.newPosition} />
-              )}
-              {isSeparation && (
-                <LockedField label="Department" value={details.department} />
-              )}
-              <LockedField label="Job Level" value={details.jobLevel} />
-              <LockedField
-                label="Expected Salary"
-                value={formatPeso(details.salary)}
-              />
-              {isSeparation && (
-                <LockedField label="Charging" value={details.charging} />
-              )}
+              {/* Grey = filled in by the form. Same 2 columns as the inputs:
+                  14px inset like the input text, and a 44px gap so the right
+                  column starts where the right input's text starts. */}
+              <Box
+                sx={{
+                  ...fullRowSx,
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "minmax(0, 1fr)",
+                    sm: TWO_COLUMNS,
+                  },
+                  columnGap: "44px",
+                  rowGap: 2,
+                  px: "14px",
+                  py: 1.5,
+                  backgroundColor: "#f8f9fb",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                }}>
+                {autoFacts.map((fact) => (
+                  <Fact key={fact.label} {...fact} />
+                ))}
+              </Box>
 
               {renderSelect({
                 name: "employment_type",

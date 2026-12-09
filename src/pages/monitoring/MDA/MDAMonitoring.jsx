@@ -4,16 +4,10 @@ import {
   Box,
   Badge,
   Typography,
-  Button,
   TextField,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   useMediaQuery,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
@@ -33,6 +27,7 @@ import MDAMonitoringAwaitingResubmission from "./MDAMonitoringAwaitingResubmissi
 import MDAMonitoringRejected from "./MDAMonitoringRejected";
 import MDAMonitoringApproved from "./MDAMonitoringApproved";
 import MDAMonitoringCancelled from "./MDAMonitoringCancelled";
+import DateFilterDialog from "../../../reusable-components/date-filter/DateFilterDialog";
 
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
@@ -89,113 +84,6 @@ const filterDataBySearch = (data, searchQuery) => {
       item.employee_name.toLowerCase().includes(query) ||
       item.employee_code.toLowerCase().includes(query) ||
       item.action_type.toLowerCase().includes(query),
-  );
-};
-
-const DateFilterDialog = ({
-  open,
-  onClose,
-  dateFilters,
-  onDateFiltersChange,
-}) => {
-  const [tempStartDate, setTempStartDate] = useState(dateFilters.startDate);
-  const [tempEndDate, setTempEndDate] = useState(dateFilters.endDate);
-
-  useEffect(() => {
-    setTempStartDate(dateFilters.startDate);
-    setTempEndDate(dateFilters.endDate);
-  }, [dateFilters, open]);
-
-  const handleApply = () => {
-    onDateFiltersChange({
-      startDate: tempStartDate,
-      endDate: tempEndDate,
-    });
-    onClose();
-  };
-
-  const handleClear = () => {
-    setTempStartDate(null);
-    setTempEndDate(null);
-  };
-
-  const hasFilters = tempStartDate || tempEndDate;
-
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="xs"
-      fullWidth
-      PaperProps={{
-        sx: mdaMonitoringStyles.filterDialog,
-      }}>
-      <DialogTitle>
-        <Box sx={mdaMonitoringStyles.filterDialogTitle}>
-          <Box sx={mdaMonitoringStyles.filterDialogTitleLeft}>
-            <CalendarTodayIcon sx={mdaMonitoringStyles.filterIcon} />
-            <Typography
-              variant="h6"
-              sx={mdaMonitoringStyles.filterDialogTitleText}>
-              FILTER BY DATE
-            </Typography>
-          </Box>
-          <Button
-            size="small"
-            variant="outlined"
-            onClick={handleClear}
-            disabled={!hasFilters}
-            sx={mdaMonitoringStyles.selectAllButton}>
-            Clear All
-          </Button>
-        </Box>
-      </DialogTitle>
-
-      <DialogContent>
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
-          <Box sx={mdaMonitoringStyles.filterDialogContent}>
-            <DatePicker
-              label="Start Date"
-              value={tempStartDate}
-              onChange={(newValue) => setTempStartDate(newValue)}
-              renderInput={(params) => (
-                <TextField {...params} fullWidth size="small" />
-              )}
-              maxDate={tempEndDate || new Date()}
-            />
-            <DatePicker
-              label="End Date"
-              value={tempEndDate}
-              onChange={(newValue) => setTempEndDate(newValue)}
-              renderInput={(params) => (
-                <TextField {...params} fullWidth size="small" />
-              )}
-              minDate={tempStartDate}
-              maxDate={new Date()}
-            />
-          </Box>
-        </LocalizationProvider>
-      </DialogContent>
-
-      <DialogActions sx={mdaMonitoringStyles.filterDialogActions}>
-        <Box sx={mdaMonitoringStyles.dialogActionsContainer}>
-          <Box sx={mdaMonitoringStyles.dialogButtonsContainer}>
-            <Button
-              onClick={onClose}
-              variant="outlined"
-              sx={mdaMonitoringStyles.cancelButton}>
-              CANCEL
-            </Button>
-            <Button
-              onClick={handleApply}
-              variant="contained"
-              sx={mdaMonitoringStyles.applyFiltersButton}>
-              APPLY FILTERS
-            </Button>
-          </Box>
-        </Box>
-      </DialogActions>
-    </Dialog>
   );
 };
 

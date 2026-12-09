@@ -34,6 +34,7 @@ import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const CustomSearchBar = (props) => (
   <SearchBar {...props} placeholder="Search Templates..." />
@@ -48,7 +49,7 @@ const PdpTemplate = () => {
   const [currentParams, setQueryParams] = useRememberQueryParams();
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchQuery, setSearchQuery] = useState(currentParams?.q ?? "");
   const [showArchived, setShowArchived] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState(null);
@@ -138,8 +139,8 @@ const PdpTemplate = () => {
         { variant: "success" },
       );
       refetch();
-    } catch  {
-      enqueueSnackbar("Action failed. Please try again.", {
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "Action failed. Please try again."), {
         variant: "error",
       });
     } finally {

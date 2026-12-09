@@ -46,7 +46,7 @@ const PendingRegistrationRejected = ({
   const dispatch = useDispatch();
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [localSearchQuery, setLocalSearchQuery] = useState("");
   const [menuAnchor, setMenuAnchor] = useState({});
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -118,7 +118,7 @@ const PendingRegistrationRejected = ({
     const pagination = {
       total: resultData?.total || 0,
       current_page: resultData?.current_page || 1,
-      per_page: resultData?.per_page || 10,
+      per_page: resultData?.per_page || rowsPerPage,
       last_page: resultData?.last_page || 1,
     };
 

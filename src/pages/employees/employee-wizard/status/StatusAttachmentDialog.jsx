@@ -85,7 +85,7 @@ const StatusAttachmentDialog = ({ open, onClose, status }) => {
         const urlParts = status.employee_status_attachment.split("/");
         const filename = urlParts[urlParts.length - 1];
         return decodeURIComponent(filename);
-      } catch  {
+      } catch {
         return status.employee_status_attachment;
       }
     }
@@ -96,7 +96,7 @@ const StatusAttachmentDialog = ({ open, onClose, status }) => {
         const urlParts = status.status_attachment.split("/");
         const filename = urlParts[urlParts.length - 1];
         return decodeURIComponent(filename);
-      } catch  {
+      } catch {
         return status.status_attachment;
       }
     }
@@ -165,6 +165,7 @@ const StatusAttachmentDialog = ({ open, onClose, status }) => {
           Status Attachment - {currentFileName}
         </Typography>
         <IconButton
+          aria-label="Close"
           onClick={handleClose}
           size="small"
           sx={{

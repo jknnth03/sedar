@@ -82,7 +82,7 @@ const CatTwoApprovalTable = ({
   onRowClick,
 }) => {
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const debounceValue = useDebounce(searchQuery, 500);
 
@@ -319,6 +319,7 @@ const CatTwoApprovalTable = ({
                   rowSpan={999}
                   align="center"
                   sx={{
+                    position: "relative",
                     height: "100%",
                     verticalAlign: "middle",
                     border: "none",
@@ -332,11 +333,11 @@ const CatTwoApprovalTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "56%",
-                      top: "60%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage="" />
                   </Box>

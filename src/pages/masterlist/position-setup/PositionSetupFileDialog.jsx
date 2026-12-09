@@ -207,11 +207,16 @@ const PositionSetupFileDialog = ({
           gap: 1,
           cursor: "pointer",
           transition: "all 0.2s ease-in-out",
-          "&:hover": { borderColor: "var(--accent-on-bg)", backgroundColor: "var(--bg-subtle)" },
+          "&:hover": {
+            borderColor: "var(--accent-on-bg)",
+            backgroundColor: "var(--bg-subtle)",
+          },
         }}>
         {file ? (
           <>
-            <InsertDriveFileOutlinedIcon sx={{ color: "var(--accent-on-bg)", fontSize: 32 }} />
+            <InsertDriveFileOutlinedIcon
+              sx={{ color: "var(--accent-on-bg)", fontSize: 32 }}
+            />
             <Typography
               sx={{
                 fontSize: "0.875rem",
@@ -228,8 +233,15 @@ const PositionSetupFileDialog = ({
           </>
         ) : (
           <>
-            <UploadFileIcon sx={{ color: "var(--accent-on-bg)", fontSize: 32 }} />
-            <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--accent-on-bg)" }}>
+            <UploadFileIcon
+              sx={{ color: "var(--accent-on-bg)", fontSize: 32 }}
+            />
+            <Typography
+              sx={{
+                fontSize: "0.875rem",
+                fontWeight: 600,
+                color: "var(--accent-on-bg)",
+              }}>
               Choose an Excel file
             </Typography>
             <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
@@ -257,7 +269,13 @@ const PositionSetupFileDialog = ({
     <Box sx={{ textAlign: "center", pt: 3 }}>
       <HelpIcon sx={{ fontSize: 60, color: "#ff4400" }} />
       <Typography
-        sx={{ fontSize: "1.125rem", fontWeight: 700, color: "var(--accent-on-bg)", mt: 1, mb: 2 }}>
+        sx={{
+          fontSize: "1.125rem",
+          fontWeight: 700,
+          color: "var(--accent-on-bg)",
+          mt: 1,
+          mb: 2,
+        }}>
         {titles.confirm}
       </Typography>
       <Box
@@ -320,7 +338,11 @@ const PositionSetupFileDialog = ({
                 textAlign: "center",
               }}>
               <Typography
-                sx={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--accent-on-bg)" }}>
+                sx={{
+                  fontSize: "1.25rem",
+                  fontWeight: 700,
+                  color: "var(--accent-on-bg)",
+                }}>
                 {summary[field.key] ?? 0}
               </Typography>
               <Typography
@@ -380,7 +402,9 @@ const PositionSetupFileDialog = ({
                 <TableCell sx={{ fontSize: "0.8125rem", width: 140 }}>
                   {item.column || "—"}
                 </TableCell>
-                <TableCell sx={{ fontSize: "0.8125rem" }}>{item.message}</TableCell>
+                <TableCell sx={{ fontSize: "0.8125rem" }}>
+                  {item.message}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -485,6 +509,7 @@ const PositionSetupFileDialog = ({
           }}>
           {titles[step]}
           <IconButton
+            aria-label="Close"
             onClick={handleClose}
             disabled={isSubmitting}
             size="small"

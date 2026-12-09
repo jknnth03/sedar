@@ -16,9 +16,27 @@ import {
   FormControlLabel,
   Tooltip,
 } from "@mui/material";
+import { Lock as LockIcon } from "@mui/icons-material";
 import ImageUploadField from "./ImageUploadField";
 import ESignatureField from "./ESignatureField";
 import { setApprovalForm } from "../../../../features/slice/formSlice";
+
+// Lock mark on the top-right of a field that can't be changed here.
+const LockBadge = () => (
+  <Tooltip title="Can't be changed here">
+    <LockIcon
+      sx={{
+        position: "absolute",
+        top: -9,
+        right: 12,
+        fontSize: 16,
+        color: "#9ca3af",
+        backgroundColor: "#fff",
+        px: 0.25,
+      }}
+    />
+  </Tooltip>
+);
 
 const GeneralFormFields = ({
   control,
@@ -44,7 +62,14 @@ const GeneralFormFields = ({
   setValue,
   getNextId,
   validateIdUniqueness,
+  lockedFields = [],
+  datedReadOnly = false,
 }) => {
+  // Registered employee: locked fields stay read-only; while an update is pending every
+  // field here is read-only too (photo and e-signature above stay editable).
+  const isLocked = (name) => lockedFields.includes(name);
+  const disabledFor = (name) =>
+    isFieldDisabled || datedReadOnly || isLocked(name);
   const { clearErrors } = useFormContext();
   const dispatch = useDispatch();
   const [isManualIdEntry, setIsManualIdEntry] = useState(false);
@@ -171,7 +196,14 @@ const GeneralFormFields = ({
           },
           gap: 2,
         }}>
-        <Box sx={{ gridColumn: "1 / -1" }}>
+        {/* Photo and e-signature share one row when both are shown. */}
+        <Box
+          sx={{
+            gridColumn:
+              mode === "create" || initialData?.e_signature ? "auto" : "1 / -1",
+            display: "flex",
+            "& > *": { flex: 1 },
+          }}>
           <ImageUploadField
             control={control}
             errors={errors}
@@ -186,7 +218,7 @@ const GeneralFormFields = ({
 
         {/* The API leaves e_signature out for anyone who may not see it. */}
         {(mode === "create" || initialData?.e_signature) && (
-          <Box sx={{ gridColumn: "1 / -1", mt: 0.5 }}>
+          <Box sx={{ display: "flex", "& > *": { flex: 1 } }}>
             <ESignatureField
               saved={initialData?.e_signature}
               isRequired={
@@ -199,7 +231,7 @@ const GeneralFormFields = ({
           </Box>
         )}
 
-        <Box sx={{ gridColumn: "1 / -1" }}>
+        <Box sx={{ position: "relative", gridColumn: "1 / -1" }}>
           <Controller
             name="submission_title"
             control={control}
@@ -207,7 +239,9 @@ const GeneralFormFields = ({
               <FormControl
                 fullWidth
                 variant="outlined"
-                disabled={isFieldDisabled || approvalFormsLoading}>
+                disabled={
+                  disabledFor("submission_title") || approvalFormsLoading
+                }>
                 <Autocomplete
                   onChange={(event, item) => {
                     if (!isReadOnly) {
@@ -220,7 +254,7 @@ const GeneralFormFields = ({
                   value={value || null}
                   options={approvalForms ?? []}
                   loading={approvalFormsLoading}
-                  disabled={isFieldDisabled}
+                  disabled={disabledFor("submission_title")}
                   readOnly={isReadOnly}
                   getOptionLabel={(item) => {
                     if (!item || typeof item !== "object") return "";
@@ -276,9 +310,6 @@ const GeneralFormFields = ({
                           </>
                         ),
                       }}
-                      placeholder={
-                        approvalFormsLoading ? "Loading..." : "Select a form"
-                      }
                     />
                   )}
                   noOptionsText="No forms found"
@@ -287,6 +318,7 @@ const GeneralFormFields = ({
               </FormControl>
             )}
           />
+          {isLocked("submission_title") && <LockBadge />}
         </Box>
 
         <Box>
@@ -303,7 +335,7 @@ const GeneralFormFields = ({
                 }
                 variant="outlined"
                 fullWidth
-                disabled={isFieldDisabled}
+                disabled={disabledFor("first_name")}
                 error={!!errors.first_name}
                 helperText={errors.first_name?.message}
                 InputProps={{ readOnly: isReadOnly }}
@@ -322,7 +354,7 @@ const GeneralFormFields = ({
                 label="Middle Name (Optional)"
                 variant="outlined"
                 fullWidth
-                disabled={isFieldDisabled}
+                disabled={disabledFor("middle_name")}
                 InputProps={{ readOnly: isReadOnly }}
               />
             )}
@@ -343,7 +375,7 @@ const GeneralFormFields = ({
                 }
                 variant="outlined"
                 fullWidth
-                disabled={isFieldDisabled}
+                disabled={disabledFor("last_name")}
                 error={!!errors.last_name}
                 helperText={errors.last_name?.message}
                 InputProps={{ readOnly: isReadOnly }}
@@ -362,14 +394,14 @@ const GeneralFormFields = ({
                 label="Suffix (Optional)"
                 variant="outlined"
                 fullWidth
-                disabled={isFieldDisabled}
+                disabled={disabledFor("suffix")}
                 InputProps={{ readOnly: isReadOnly }}
               />
             )}
           />
         </Box>
 
-        <Box>
+        <Box sx={{ position: "relative" }}>
           <Controller
             name="prefix"
             control={control}
@@ -378,7 +410,7 @@ const GeneralFormFields = ({
                 fullWidth
                 variant="outlined"
                 error={!!errors.prefix}
-                disabled={isFieldDisabled || prefixesLoading}>
+                disabled={disabledFor("prefix") || prefixesLoading}>
                 <Autocomplete
                   onChange={async (event, item) => {
                     if (!isReadOnly) {
@@ -396,7 +428,7 @@ const GeneralFormFields = ({
                   value={value || null}
                   options={prefixes ?? []}
                   loading={prefixesLoading}
-                  disabled={isFieldDisabled}
+                  disabled={disabledFor("prefix")}
                   readOnly={isReadOnly}
                   getOptionLabel={(item) =>
                     item?.name || item?.title || item?.label || item?.code || ""
@@ -439,9 +471,10 @@ const GeneralFormFields = ({
               </FormControl>
             )}
           />
+          {isLocked("prefix") && <LockBadge />}
         </Box>
 
-        <Box>
+        <Box sx={{ position: "relative" }}>
           <Controller
             name="id_number"
             control={control}
@@ -463,7 +496,7 @@ const GeneralFormFields = ({
                 variant="outlined"
                 fullWidth
                 disabled={
-                  isFieldDisabled ||
+                  disabledFor("id_number") ||
                   nextIdLoading ||
                   (!isManualIdEntry && mode === "create") ||
                   mode === "edit" ||
@@ -492,7 +525,9 @@ const GeneralFormFields = ({
                                   handleManualIdToggle(e.target.checked)
                                 }
                                 size="small"
-                                disabled={isFieldDisabled || nextIdLoading}
+                                disabled={
+                                  disabledFor("id_number") || nextIdLoading
+                                }
                                 sx={{
                                   "& .MuiSwitch-switchBase": {
                                     color: "#ff4400",
@@ -553,6 +588,7 @@ const GeneralFormFields = ({
               />
             )}
           />
+          {isLocked("id_number") && <LockBadge />}
         </Box>
 
         <Box>
@@ -570,7 +606,7 @@ const GeneralFormFields = ({
                 type="date"
                 variant="outlined"
                 fullWidth
-                disabled={isFieldDisabled}
+                disabled={disabledFor("birth_date")}
                 error={!!errors.birth_date}
                 helperText={errors.birth_date?.message}
                 InputLabelProps={{ shrink: true }}
@@ -595,7 +631,7 @@ const GeneralFormFields = ({
                 }
                 variant="outlined"
                 fullWidth
-                disabled={isFieldDisabled}
+                disabled={disabledFor("birth_place")}
                 error={!!errors.birth_place}
                 helperText={errors.birth_place?.message}
                 InputProps={{ readOnly: isReadOnly }}
@@ -613,7 +649,7 @@ const GeneralFormFields = ({
                 fullWidth
                 variant="outlined"
                 error={!!errors.nationality}
-                disabled={isFieldDisabled || nationalitiesLoading}>
+                disabled={disabledFor("nationality") || nationalitiesLoading}>
                 <Autocomplete
                   onChange={(event, item) => {
                     if (!isReadOnly) {
@@ -623,7 +659,7 @@ const GeneralFormFields = ({
                   value={value || null}
                   options={nationalities ?? []}
                   loading={nationalitiesLoading}
-                  disabled={isFieldDisabled}
+                  disabled={disabledFor("nationality")}
                   readOnly={isReadOnly}
                   getOptionLabel={(item) => item?.name || ""}
                   isOptionEqualToValue={(option, value) => {
@@ -671,7 +707,7 @@ const GeneralFormFields = ({
                 fullWidth
                 variant="outlined"
                 error={!!errors.gender}
-                disabled={isFieldDisabled}>
+                disabled={disabledFor("gender")}>
                 <InputLabel>
                   Gender <span style={{ color: "red" }}>*</span>
                 </InputLabel>
@@ -702,7 +738,7 @@ const GeneralFormFields = ({
                 fullWidth
                 variant="outlined"
                 error={!!errors.civil_status}
-                disabled={isFieldDisabled}>
+                disabled={disabledFor("civil_status")}>
                 <InputLabel>
                   Civil Status <span style={{ color: "red" }}>*</span>
                 </InputLabel>
@@ -733,7 +769,7 @@ const GeneralFormFields = ({
                 fullWidth
                 variant="outlined"
                 error={!!errors.religion}
-                disabled={isFieldDisabled || religionsLoading}>
+                disabled={disabledFor("religion") || religionsLoading}>
                 <Autocomplete
                   onChange={(event, item) => {
                     if (!isReadOnly) {
@@ -743,7 +779,7 @@ const GeneralFormFields = ({
                   value={value || null}
                   options={religions ?? []}
                   loading={religionsLoading}
-                  disabled={isFieldDisabled}
+                  disabled={disabledFor("religion")}
                   readOnly={isReadOnly}
                   getOptionLabel={(item) => item?.name || ""}
                   isOptionEqualToValue={(option, value) => {
@@ -782,7 +818,7 @@ const GeneralFormFields = ({
           />
         </Box>
 
-        <Box>
+        <Box sx={{ position: "relative" }}>
           <Controller
             name="referred_by"
             control={control}
@@ -791,7 +827,7 @@ const GeneralFormFields = ({
                 <FormControl
                   fullWidth
                   variant="outlined"
-                  disabled={isFieldDisabled || generalsLoading}>
+                  disabled={disabledFor("referred_by") || generalsLoading}>
                   <Autocomplete
                     onChange={(event, item) => {
                       if (!isReadOnly) {
@@ -801,7 +837,7 @@ const GeneralFormFields = ({
                     value={value || null}
                     options={referrers ?? []}
                     loading={generalsLoading}
-                    disabled={isFieldDisabled}
+                    disabled={disabledFor("referred_by")}
                     readOnly={isReadOnly}
                     getOptionLabel={(item) => {
                       const label =
@@ -831,7 +867,7 @@ const GeneralFormFields = ({
                     renderInput={(params) => (
                       <TextField
                         {...params}
-                        label="Referred By (Optional)"
+                        label="Referred By"
                         InputProps={{
                           ...params.InputProps,
                           readOnly: isReadOnly,
@@ -843,6 +879,7 @@ const GeneralFormFields = ({
               );
             }}
           />
+          {isLocked("referred_by") && <LockBadge />}
         </Box>
 
         <Box>
@@ -855,7 +892,7 @@ const GeneralFormFields = ({
                 label="Remarks (Optional)"
                 variant="outlined"
                 fullWidth
-                disabled={isFieldDisabled}
+                disabled={disabledFor("remarks")}
                 placeholder="Additional notes or comments..."
                 InputProps={{
                   readOnly: isReadOnly,

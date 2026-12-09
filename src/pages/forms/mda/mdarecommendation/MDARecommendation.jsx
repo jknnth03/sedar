@@ -104,11 +104,14 @@ const MDARecommendation = () => {
     };
   }, [dateFilters]);
 
+  // Same numbers as the sidebar badge (NotificationBadge mdaDaRecommendationTotal).
+  const mdaRecommendationDashboard =
+    dashboardData?.result?.requisition?.mda?.da_recommendation || {};
   const mdaRecommendationCounts = {
-    daForMDAProcessing: 0,
+    daForMDAProcessing: mdaRecommendationDashboard.pending_final_mda || 0,
     forApproval: 0,
-    rejected: 0,
-    awaitingResubmission: 0,
+    rejected: mdaRecommendationDashboard.rejected || 0,
+    awaitingResubmission: mdaRecommendationDashboard.awaiting_resubmission || 0,
     approved: 0,
     cancelled: 0,
   };

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -7,16 +7,27 @@ import {
   Typography,
   TextField,
   Button,
-  IconButton,
   Box,
   CircularProgress,
-  Skeleton,
 } from "@mui/material";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
-import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
 import * as styles from "./DAMDAApprovalDialogStyles";
+import { useGetAllJobLevelsQuery } from "../../../../features/api/forms/mdaApi";
+import { useGetAllShowSchedulesQuery } from "../../../../features/api/extras/schedulesApi";
+import { getScheduleLabel } from "../../../forms/mda/mdaform/MdaScheduleFields";
+import {
+  ChangesTable,
+  DETAIL_BODY_SX,
+  DETAIL_PAPER_SX,
+  DecisionFooter,
+  DecisionSection,
+  DetailHeader,
+  DetailLoading,
+  Fact,
+  FactGrid,
+  Section,
+  getFactColumns,
+} from "../../../../reusable-components/detail/DetailParts";
 
 const DAMDAApprovalDialog = ({
   open,
@@ -31,7 +42,7 @@ const DAMDAApprovalDialog = ({
   const [actionType, setActionType] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
-  const reasonRef = useRef(null);
+  const [reason, setReason] = useState("");
 
   const handleApprove = () => {
     setActionType("approve");
@@ -49,8 +60,7 @@ const DAMDAApprovalDialog = ({
     if (confirmAction === "approve") {
       onApprove({ comments });
     } else if (confirmAction === "reject") {
-      const reasonValue = reasonRef.current?.value.trim() || "";
-      onReject({ reason: reasonValue, comments });
+      onReject({ reason: reason.trim(), comments });
     }
     setConfirmOpen(false);
     handleReset();
@@ -63,21 +73,29 @@ const DAMDAApprovalDialog = ({
 
   const handleReset = () => {
     setComments("");
-    if (reasonRef.current) {
-      reasonRef.current.value = "";
-    }
+    setReason("");
     setActionType(null);
     setConfirmAction(null);
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
+    if (!dateString) return "";
     const date = new Date(dateString);
     return date.toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
     });
+  };
+
+  const formatCurrency = (amount) => {
+    if (amount === null || amount === undefined || amount === "") return "";
+    const number = parseFloat(amount);
+    if (Number.isNaN(number)) return "";
+    return `₱${number.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
   };
 
   const submission = approval?.submission || {};
@@ -88,397 +106,175 @@ const DAMDAApprovalDialog = ({
   const fromDetails = formDetails.from || {};
   const toDetails = formDetails.to || {};
 
-  const renderSkeletonField = () => (
-    <Box sx={styles.skeletonFieldBoxStyles}>
-      <Skeleton
-        variant="text"
-        width="40%"
-        height={16}
-        sx={styles.skeletonTextStyles}
-      />
-      <Skeleton variant="text" width="80%" height={20} />
-    </Box>
-  );
-
-  const renderSkeletonRow = (fields = 3) => (
-    <Box sx={styles.skeletonRowStyles}>
-      {Array.from({ length: fields }).map((_, index) => (
-        <React.Fragment key={index}>{renderSkeletonField()}</React.Fragment>
-      ))}
-    </Box>
-  );
-
-  const renderSkeletonSection = (title, rows = 2) => (
-    <Box sx={styles.sectionBoxStyles}>
-      <Skeleton variant="text" width="30%" height={24} sx={{ mb: 2 }} />
-      {Array.from({ length: rows }).map((_, index) => (
-        <React.Fragment key={index}>{renderSkeletonRow()}</React.Fragment>
-      ))}
-    </Box>
-  );
+  // B71: from / to send job_level_id and schedule_id; look up the job level's
+  // rate and the full schedule label (same as the requester's window, F168).
+  const { data: jobLevelsData } = useGetAllJobLevelsQuery(undefined, {
+    skip: !open,
+  });
+  const { data: schedulesData } = useGetAllShowSchedulesQuery(undefined, {
+    skip: !open,
+  });
+  const toList = (data) =>
+    Array.isArray(data?.result?.data)
+      ? data.result.data
+      : Array.isArray(data?.result)
+        ? data.result
+        : Array.isArray(data)
+          ? data
+          : [];
+  const jobLevels = toList(jobLevelsData);
+  const schedules = toList(schedulesData);
+  const levelRate = (jobLevelId) =>
+    jobLevels.find((level) => level.id === jobLevelId)?.job_rate;
+  const scheduleLabel = (details) => {
+    const schedule = schedules.find((item) => item.id === details.schedule_id);
+    return schedule ? getScheduleLabel(schedule) : details.schedule;
+  };
+  const fromSchedule = scheduleLabel(fromDetails);
+  const toSchedule = scheduleLabel(toDetails);
 
   return (
     <>
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth="md"
+        maxWidth="lg"
         fullWidth
-        PaperProps={{ sx: styles.dialogPaperStyles }}>
-        <DialogTitle sx={styles.dialogTitleStyles}>
-          <Box sx={styles.titleBoxStyles}>
-            <Typography variant="h6" sx={styles.titleTextStyles}>
-              VIEW DA MDA REQUEST
-            </Typography>
-            <IconButton onClick={handleClose} size="small">
-              <CloseIcon sx={styles.closeIconStyles} />
-            </IconButton>
-          </Box>
-        </DialogTitle>
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="Manpower data authority · Developmental assignment"
+          title={
+            [formDetails.reference_number, formDetails.employee_name]
+              .filter(Boolean)
+              .join(" · ") || "DA MDA"
+          }
+          status={isLoadingData ? "" : approval?.status}
+          requestedBy={isLoadingData ? "" : submission.requested_by}
+          meta={
+            isLoadingData
+              ? []
+              : [fromDetails.department, formatDate(submission.created_at)]
+          }
+          onClose={handleClose}
+          closeDisabled={isLoading}
+        />
 
-        <DialogContent>
+        <Box sx={DETAIL_BODY_SX}>
           {isLoadingData ? (
-            <>
-              {renderSkeletonSection("Employee Information", 6)}
-              {renderSkeletonSection("Developmental Assignment Details", 4)}
-            </>
+            <DetailLoading />
           ) : (
             <>
-              <Box sx={styles.sectionBoxStyles}>
-                <Typography variant="subtitle2" sx={styles.sectionTitleStyles}>
-                  Employee Information
-                </Typography>
+              {/* Same layout as the requester's MDA (DA) window (F168). */}
+              <FactGrid
+                columns={getFactColumns(4)}
+                facts={[
+                  {
+                    label: "EMPLOYEE",
+                    value: formDetails.employee_name,
+                    caption: formDetails.employee_number,
+                  },
+                  { label: "MOVEMENT TYPE", value: formDetails.movement_type },
+                  {
+                    label: "EFFECTIVE DATE",
+                    value: formatDate(formDetails.effective_date),
+                  },
+                  {
+                    label: "BIRTH DATE",
+                    value: formatDate(formDetails.birth_date),
+                  },
+                  { label: "GENDER", value: formDetails.gender },
+                  { label: "CIVIL STATUS", value: formDetails.civil_status },
+                  { label: "NATIONALITY", value: formDetails.nationality },
+                  { label: "BIRTH PLACE", value: formDetails.birth_place },
+                  { label: "SSS NUMBER", value: formDetails.sss_number },
+                  {
+                    label: "PHILHEALTH NUMBER",
+                    value: formDetails.philhealth_number,
+                  },
+                  {
+                    label: "PAG-IBIG NUMBER",
+                    value: formDetails.pag_ibig_number,
+                  },
+                  { label: "TIN NUMBER", value: formDetails.tin_number },
+                ]}>
+                <Fact
+                  label="ADDRESS"
+                  value={formDetails.address}
+                  sx={{ gridColumn: "1 / -1" }}
+                />
+              </FactGrid>
 
-                <Box>
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        EMPLOYEE NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.employee_number || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        EMPLOYEE NAME
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.employee_name || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        REFERENCE NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.reference_number || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
+              <Section title="Changes">
+                <ChangesTable
+                  rows={[
+                    {
+                      label: "Position",
+                      from: fromDetails.position,
+                      to: toDetails.position,
+                    },
+                    {
+                      label: "Department",
+                      from: fromDetails.department,
+                      to: toDetails.department,
+                    },
+                    {
+                      label: "Sub unit",
+                      from: fromDetails.sub_unit,
+                      to: toDetails.sub_unit,
+                    },
+                    {
+                      label: "Job level",
+                      from: fromDetails.job_level,
+                      to: toDetails.job_level,
+                    },
+                    (fromSchedule || toSchedule) && {
+                      label: "Schedule",
+                      from: fromSchedule,
+                      to: toSchedule,
+                    },
+                    {
+                      label: "Job rate",
+                      from: formatCurrency(levelRate(fromDetails.job_level_id)),
+                      to: formatCurrency(levelRate(toDetails.job_level_id)),
+                    },
+                    {
+                      label: "Salary rate",
+                      from: formatCurrency(fromDetails.salary_rate),
+                      to: formatCurrency(toDetails.salary_rate),
+                    },
+                    {
+                      label: "Allowance",
+                      from: formatCurrency(fromDetails.allowance),
+                      to: formatCurrency(toDetails.allowance),
+                    },
+                    {
+                      label: "DA allowance",
+                      from: formatCurrency(fromDetails.da_allowance),
+                      to: formatCurrency(toDetails.da_allowance),
+                    },
+                  ]}
+                />
+              </Section>
 
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        BIRTH DATE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formatDate(formDetails.birth_date)}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        BIRTH PLACE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.birth_place || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        GENDER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.gender || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        NATIONALITY
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.nationality || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        TIN NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.tin_number || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        SSS NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.sss_number || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        PAG-IBIG NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.pag_ibig_number || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        PHILHEALTH NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.philhealth_number || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles} />
-                  </Box>
-
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        ADDRESS
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.address || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.fieldRowLastStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        REQUESTED BY
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {submission.requested_by || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles} />
-                    <Box sx={styles.fieldBoxStyles} />
-                  </Box>
-                </Box>
-              </Box>
-
-              <Box sx={styles.sectionBoxStyles}>
-                <Typography variant="subtitle2" sx={styles.sectionTitleStyles}>
-                  Developmental Assignment Details
-                </Typography>
-
-                <Box>
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        MOVEMENT TYPE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.movement_type || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        EFFECTIVE DATE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formatDate(formDetails.effective_date)}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles} />
-                  </Box>
-
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        FROM POSITION
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {fromDetails.position || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        TO POSITION
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {toDetails.position || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        FROM DEPARTMENT
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {fromDetails.department || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        TO DEPARTMENT
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {toDetails.department || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.fieldRowStyles}>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        FROM SUB UNIT
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {fromDetails.sub_unit || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        TO SUB UNIT
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {toDetails.sub_unit || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.fieldRowLastStyles}>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        FROM JOB LEVEL
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {fromDetails.job_level || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        TO JOB LEVEL
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {toDetails.job_level || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Box>
-              </Box>
-
-              {isProcessed && (
-                <Box sx={styles.processedBoxStyles}>
-                  <Typography
-                    variant="h6"
-                    color="text.secondary"
-                    sx={styles.processedTextStyles}>
-                    This DA MDA request has already been {status}
-                  </Typography>
-                </Box>
-              )}
+              <DecisionSection
+                isProcessed={isProcessed}
+                status={status}
+                comments={comments}
+                onCommentsChange={setComments}
+                disabled={isLoading}
+              />
             </>
           )}
-        </DialogContent>
+        </Box>
 
-        <DialogActions sx={styles.dialogActionsStyles}>
-          {!isLoadingData && !isProcessed && (
-            <>
-              <Button
-                onClick={handleReject}
-                variant="contained"
-                sx={styles.rejectButtonStyles}
-                disabled={isLoading}
-                startIcon={
-                  isLoading && actionType === "reject" ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <CancelIcon />
-                  )
-                }>
-                {isLoading && actionType === "reject"
-                  ? "Processing..."
-                  : "REJECT"}
-              </Button>
-              <Button
-                onClick={handleApprove}
-                variant="contained"
-                sx={styles.approveButtonStyles}
-                disabled={isLoading}
-                startIcon={
-                  isLoading && actionType === "approve" ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <CheckCircleIcon />
-                  )
-                }>
-                {isLoading && actionType === "approve"
-                  ? "Processing..."
-                  : "APPROVE"}
-              </Button>
-            </>
-          )}
-        </DialogActions>
+        {!isLoadingData && !isProcessed && (
+          <DecisionFooter
+            onReject={handleReject}
+            onApprove={handleApprove}
+            isLoading={isLoading}
+            actionType={actionType}
+          />
+        )}
       </Dialog>
 
       <Dialog
@@ -508,22 +304,22 @@ const DAMDAApprovalDialog = ({
             gutterBottom
             sx={styles.confirmMessageStyles}>
             {confirmAction === "approve"
-              ? "Are you sure you want to Approve this DA MDA request?"
-              : "Are you sure you want to Reject this DA MDA request?"}
+              ? "Are you sure you want to approve this DA MDA request?"
+              : "Are you sure you want to reject this DA MDA request?"}
           </Typography>
           <Typography
             variant="body2"
             color="text.secondary"
             sx={styles.confirmIdStyles}>
-            DA MDA Request ID: {approval?.id || "N/A"}
+            {["DA MDA", formDetails.reference_number].filter(Boolean).join(" - ")}
           </Typography>
 
           {confirmAction === "reject" && (
             <TextField
-              inputRef={reasonRef}
               label="Reason for Rejection"
               placeholder="Please provide a reason for rejecting this request..."
-              defaultValue=""
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
               multiline
               rows={3}
               fullWidth
@@ -547,7 +343,9 @@ const DAMDAApprovalDialog = ({
               onClick={handleActionConfirm}
               variant="contained"
               sx={styles.confirmActionButtonStyles(confirmAction)}
-              disabled={isLoading}>
+              disabled={
+                isLoading || (confirmAction === "reject" && !reason.trim())
+              }>
               {isLoading ? (
                 <CircularProgress size={20} color="inherit" />
               ) : confirmAction === "approve" ? (

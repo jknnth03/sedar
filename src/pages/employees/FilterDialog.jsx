@@ -202,7 +202,9 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
           pb: 2,
         }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <FilterListIcon sx={{ color: "var(--accent-on-bg)", fontSize: "1.75rem" }} />
+          <FilterListIcon
+            sx={{ color: "var(--accent-on-bg)", fontSize: "1.75rem" }}
+          />
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Typography
               variant="h6"
@@ -219,12 +221,14 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
           </Box>
         </Box>
         <IconButton
+          aria-label="Close"
           onClick={onClose}
           size="small"
           sx={{
             color: "var(--accent-on-bg)",
             "&:hover": {
-              backgroundColor: "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
+              backgroundColor:
+                "color-mix(in srgb, var(--palette-primary) 8%, transparent)",
             },
           }}>
           <CloseIcon />
@@ -525,13 +529,13 @@ const FilterDialog = ({ open, onClose, filters, onApplyFilters, onExport }) => {
               }
               value={
                 positions.find(
-                  (p) => (p?.title?.name || p?.name) === localFilters.position
+                  (p) => (p?.title?.name || p?.name) === localFilters.position,
                 ) || null
               }
               onChange={(e, value) =>
                 handleFilterChange(
                   "position",
-                  value?.title?.name || value?.name || null
+                  value?.title?.name || value?.name || null,
                 )
               }
               onOpen={() => setShouldFetchPositions(true)}

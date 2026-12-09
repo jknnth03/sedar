@@ -24,6 +24,7 @@ import { styles } from "../manpowerform/FormSubmissionStyles";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import ActivityHistoryDialog from "../../../reusable-components/activity-history/ActivityHistoryDialog";
+import BatchChip from "./BatchChip";
 
 const DataChangeForApprovalTable = ({
   submissionsList = [],
@@ -380,6 +381,11 @@ const DataChangeForApprovalTable = ({
                       ...styles.referenceNumberCell,
                     }}>
                     {submission.reference_number}
+                    {submission.batch_reference && (
+                      <div>
+                        <BatchChip reference={submission.batch_reference} />
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell
                     sx={{
@@ -428,6 +434,8 @@ const DataChangeForApprovalTable = ({
                           </IconButton>
                         </Tooltip>
                         <Menu
+                          // Keep clicks (incl. click-away) from reaching the row, which opens the record.
+                          onClick={(e) => e.stopPropagation()}
                           anchorEl={menuAnchor[submission.id]}
                           open={Boolean(menuAnchor[submission.id])}
                           onClose={() => handleMenuClose(submission.id)}
@@ -512,7 +520,6 @@ const DataChangeForApprovalTable = ({
         remarksRequired={true}
         remarksLabel="Cancellation Remarks *"
         remarksPlaceholder="Please provide a reason for cancellation (minimum 10 characters)"
-        remarksMinLength={10}
         onSuccess={handleConfirmCancel}
       />
     </>

@@ -90,13 +90,23 @@ export const applyPalette = (paletteId) => {
     PALETTES.find((p) => p.id === paletteId) ??
     PALETTES.find((p) => p.id === DEFAULT_PALETTE_ID);
   const root = document.documentElement;
+  // The palette's light/rowBg colors are pastel tints made for light mode.
+  // In dark mode use a faint tint of the primary color on the dark page
+  // instead, so table rows and highlights don't turn pale behind light text.
+  const isDark = root.getAttribute("data-theme") === "dark";
+  const light = isDark
+    ? `color-mix(in srgb, ${palette.primary} 22%, var(--bg-paper))`
+    : palette.light;
+  const rowBg = isDark
+    ? `color-mix(in srgb, ${palette.primary} 10%, transparent)`
+    : palette.rowBg;
   root.style.setProperty("--palette-primary", palette.primary);
-  root.style.setProperty("--palette-primary-light", palette.light);
+  root.style.setProperty("--palette-primary-light", light);
   root.style.setProperty(
     "--palette-primary-dark",
     palette.dark ?? palette.primary,
   );
-  root.style.setProperty("--palette-row-bg", palette.rowBg);
+  root.style.setProperty("--palette-row-bg", rowBg);
   root.style.setProperty("--bg-left", palette.primary);
   localStorage.setItem("selectedPalette", palette.id);
   window.dispatchEvent(new CustomEvent("paletteChanged"));

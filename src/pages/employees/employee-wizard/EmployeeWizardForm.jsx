@@ -1,4 +1,3 @@
-import { FormSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
 import React, { useEffect, useCallback } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import {
@@ -16,6 +15,8 @@ import {
   StepLabel,
   StepIcon,
   Backdrop,
+  Alert,
+  Button,
 } from "@mui/material";
 import {
   Close as CloseIcon,
@@ -23,6 +24,8 @@ import {
   Error,
   Edit as EditIcon,
   EditOff,
+  History as HistoryIcon,
+  Lock as LockIcon,
 } from "@mui/icons-material";
 import { useSelector } from "react-redux";
 import "./Employee.scss";
@@ -31,7 +34,18 @@ import { getStepValidationSchema } from "../../../schema/employees/FlattenedEmpl
 import {
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
+  useGetSingleEmployeeQuery,
+  usePreviewEmployeeUpdateMutation,
+  useCancelPendingEmployeeUpdateMutation,
 } from "../../../features/api/employee/mainApi.js";
+import { transformEmployeeData } from "./EmployeeDataTransformer.js";
+import {
+  CancelPendingDialog,
+  PendingChangesDialog,
+  PendingUpdateBanner,
+  ReviewChangesDialog,
+  UpdateHistoryDialog,
+} from "./EmployeeUpdateDialogs.jsx";
 import { CustomStepIcon } from "./EmployeeWizardStyledComponents.jsx";
 import {
   STEPS,
@@ -58,6 +72,7 @@ import ContactForm from "./forms/ContactForm.jsx";
 import FileForm from "./forms/FileForm.jsx";
 import ReviewStep from "./forms/ReviewStep";
 import GeneralForm from "./forms/GeneralForm.jsx";
+import { FormSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
 
 const isEnableEditPermission = (permission) => {
   const value =
@@ -69,6 +84,26 @@ const isEnableEditPermission = (permission) => {
     .replace(/[\s._-]/g, "")
     .endsWith("ENABLEEDIT");
 };
+
+// Registered employee (concern 10): what is locked, and the steps that wait while an
+// update is pending (photo, e-signature and files stay editable).
+const GENERAL_LOCKS = {
+  mrf_id: "submission_title",
+  prefix_id: "prefix",
+  id_number: "id_number",
+  referrer_id: "referred_by",
+};
+const STEP_LOCKS = {
+  2: {
+    key: "position",
+    note: "Position, job level, salary and allowance can't be changed here. Use Data Change, DA or MDA.",
+  },
+  3: {
+    key: "employment_types",
+    note: "Employment type can't be changed here. Use regularization or a status change.",
+  },
+};
+const PENDING_READ_ONLY_STEPS = [1, 4, 5, 6];
 
 const EmployeeWizardForm = ({
   open,
@@ -148,6 +183,40 @@ const EmployeeWizardForm = ({
     initialData?.status === "INACTIVE" ||
     initialData?.general_info?.status === "INACTIVE";
   const canEditEmployee = canEdit && !isEmployeeInactive;
+
+  // Fresh copy of the employee so the pending update banner follows saves and cancels.
+  const employeeId = initialData?.id || initialData?.employee_id;
+  const liveEmployee = useGetSingleEmployeeQuery(employeeId, {
+    skip: !open || !employeeId || mode === "create",
+  });
+  const employeeMeta = liveEmployee.currentData?.result ?? initialData;
+  const isRegistered = !isCreateMode && employeeMeta?.is_registered === true;
+  const lockedFields = isRegistered ? (employeeMeta?.locked_fields ?? []) : [];
+  const pendingUpdate = isRegistered
+    ? (employeeMeta?.pending_update ?? null)
+    : null;
+  const generalLockedFields = lockedFields
+    .map((field) => GENERAL_LOCKS[field])
+    .filter(Boolean);
+  const isStepLocked = (step) =>
+    Boolean(STEP_LOCKS[step]) && lockedFields.includes(STEP_LOCKS[step].key);
+  const isStepPending = (step) =>
+    Boolean(pendingUpdate) && PENDING_READ_ONLY_STEPS.includes(step);
+
+  const employeeName =
+    employeeMeta?.general_info?.full_name ||
+    employeeMeta?.employee_name ||
+    getEmployeeFullName(initialData) ||
+    "";
+
+  const [review, setReview] = React.useState(null);
+  const [reviewDateError, setReviewDateError] = React.useState("");
+  const [showPending, setShowPending] = React.useState(false);
+  const [confirmCancel, setConfirmCancel] = React.useState(false);
+  const [showHistory, setShowHistory] = React.useState(false);
+  const [previewUpdate] = usePreviewEmployeeUpdateMutation();
+  const [cancelPendingUpdate, { isLoading: isCancelling }] =
+    useCancelPendingEmployeeUpdateMutation();
 
   const methods = useForm({
     defaultValues: getDefaultValues({ mode, initialData }),
@@ -231,7 +300,13 @@ const EmployeeWizardForm = ({
     }
   }, [activeStep, currentMode, getValues, setError]);
 
-  const { onSubmit, handleUpdateAtStep, onError } = useFormSubmission({
+  const {
+    onSubmit,
+    handleUpdateAtStep,
+    saveUpdate,
+    onError,
+    handleBackendValidationErrors,
+  } = useFormSubmission({
     isDisabled,
     isCreateMode,
     currentMode,
@@ -292,9 +367,31 @@ const EmployeeWizardForm = ({
     [currentMode, getValues],
   );
 
+  // Create mode: every step opened so far. One that was opened but isn't complete yet
+  // (you went back before finishing it) gets an outlined navy circle, not the grey
+  // of a step never reached.
+  const [visitedSteps, setVisitedSteps] = React.useState([]);
+
   useEffect(() => {
-    if (!open) setCompletedSteps([]);
+    if (!open) {
+      setCompletedSteps([]);
+      setVisitedSteps([]);
+    }
   }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      setVisitedSteps((prev) =>
+        prev.includes(activeStep) ? prev : [...prev, activeStep],
+      );
+    }
+  }, [open, activeStep]);
+
+  const isStepStarted = (index) =>
+    isCreateMode &&
+    index !== activeStep &&
+    visitedSteps.includes(index) &&
+    !completedSteps.includes(index);
 
   // Whether a step can be clicked in create mode: any step before the current one, or a step ahead
   // when every step between it and the current one is already completed (the next step is always
@@ -485,6 +582,63 @@ const EmployeeWizardForm = ({
     reset(formData);
   };
 
+  // UPDATE for a registered employee: ask the backend what would change first.
+  const handleUpdateClick = async () => {
+    if (!isRegistered) return handleUpdateAtStep();
+    if (isDisabled) return undefined;
+
+    wizardLogic.setIsProcessing(true);
+    setSubmissionResult(null);
+    clearErrors();
+    try {
+      const data = transformEmployeeData(getValues(), true);
+      data.set("_method", "PATCH");
+      const response = await previewUpdate({ id: employeeId, data }).unwrap();
+      setReviewDateError("");
+      setReview(response?.result ?? { changes: [], applies_now: [] });
+    } catch (error) {
+      setSubmissionResult({
+        type: "error",
+        message:
+          handleBackendValidationErrors(error) ||
+          error?.data?.message ||
+          "Could not check the changes. Please try again.",
+      });
+    } finally {
+      wizardLogic.setIsProcessing(false);
+    }
+    return undefined;
+  };
+
+  const handleReviewSave = async (effectiveDate) => {
+    const error = await saveUpdate(
+      effectiveDate ? { effective_date: effectiveDate } : {},
+    );
+    const dateError = error?.data?.errors?.effective_date?.[0];
+    if (dateError) {
+      setReviewDateError(dateError);
+      return;
+    }
+    setReview(null);
+  };
+
+  const handleConfirmCancel = async () => {
+    try {
+      await cancelPendingUpdate(employeeId).unwrap();
+      setSubmissionResult({
+        type: "success",
+        message: "Pending update cancelled.",
+      });
+    } catch (error) {
+      setSubmissionResult({
+        type: "error",
+        message: error?.data?.message || "Could not cancel the pending update.",
+      });
+    } finally {
+      setConfirmCancel(false);
+    }
+  };
+
   const stepComponents = {
     0: GeneralForm,
     1: AddressForm,
@@ -497,11 +651,55 @@ const EmployeeWizardForm = ({
     8: ReviewStep,
   };
   const CurrentStepComponent = stepComponents[activeStep];
+  // A locked step, or a dated step while an update is pending, shows as in view mode.
+  const isStepReadOnly =
+    isEditMode && (isStepLocked(activeStep) || isStepPending(activeStep));
+  const stepMode = isStepReadOnly ? "view" : currentMode;
+  const stepViewMode = isViewMode || isStepReadOnly;
   const isLastStep = activeStep === STEPS.length - 1;
   const isFirstStep = activeStep === 0;
   const hasErrors = Object.keys(errors).length > 0;
 
   const renderStepIcon = (props) => {
+    const stepNumber = props.icon;
+    if (isStepLocked(stepNumber - 1)) {
+      return (
+        <Box
+          sx={{
+            width: 24,
+            height: 24,
+            borderRadius: "50%",
+            backgroundColor: "#9ca3af",
+            color: "#fff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}>
+          <LockIcon sx={{ fontSize: 14 }} />
+        </Box>
+      );
+    }
+    if (isStepStarted(stepNumber - 1)) {
+      return (
+        <Box
+          sx={{
+            width: 24,
+            height: 24,
+            boxSizing: "border-box",
+            borderRadius: "50%",
+            border: "2px solid rgb(33, 61, 112)",
+            backgroundColor: "#fff",
+            color: "rgb(33, 61, 112)",
+            fontSize: "12px",
+            fontWeight: 700,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}>
+          {stepNumber}
+        </Box>
+      );
+    }
     return isViewOrEditMode ? (
       <CustomStepIcon {...props} isViewOrEditMode={isViewOrEditMode} />
     ) : (
@@ -636,6 +834,24 @@ const EmployeeWizardForm = ({
           </Typography>
         </Box>
 
+        {/* History sits on the right, next to the close button. */}
+        {isRegistered && (
+          <Button
+            size="small"
+            startIcon={<HistoryIcon />}
+            onClick={() => setShowHistory(true)}
+            disabled={isDisabled}
+            sx={{
+              position: "absolute",
+              right: 56,
+              top: 14,
+              color: "rgb(33, 61, 112)",
+              fontWeight: 600,
+            }}>
+            HISTORY
+          </Button>
+        )}
+
         <IconButton
           onClick={handleClose}
           disabled={isDisabled}
@@ -647,7 +863,11 @@ const EmployeeWizardForm = ({
       {isSubmitting && <LinearProgress className="employee-wizard-progress" />}
 
       <DialogContent className="employee-wizard-content">
-        <Box className="employee-wizard-content__inner">
+        {/* One input look for every step: 8px corners like the other forms
+            (STYLE.md 3b). Only the radius, so locked / disabled fills stay. */}
+        <Box
+          className="employee-wizard-content__inner"
+          sx={{ "& .MuiOutlinedInput-root": { borderRadius: "8px" } }}>
           {submissionResult && (
             <Fade in={true} timeout={300}>
               <Box
@@ -685,6 +905,15 @@ const EmployeeWizardForm = ({
             </Fade>
           )}
 
+          {pendingUpdate && (
+            <PendingUpdateBanner
+              pending={pendingUpdate}
+              canCancel={canEditEmployee}
+              onView={() => setShowPending(true)}
+              onCancel={() => setConfirmCancel(true)}
+            />
+          )}
+
           <Stepper
             activeStep={activeStep}
             alternativeLabel
@@ -715,6 +944,13 @@ const EmployeeWizardForm = ({
                         ? { opacity: 0.7 }
                         : {},
                     opacity: isDisabled ? 0.6 : 1,
+                    ...(isStepStarted(index) && {
+                      // Employee.scss sets step labels with !important.
+                      "& .MuiStepLabel-label": {
+                        color: "#374151 !important",
+                        fontWeight: "500 !important",
+                      },
+                    }),
                   }}
                   onClick={() => enhancedHandleStepClick(index)}
                   StepIconComponent={renderStepIcon}>
@@ -731,6 +967,14 @@ const EmployeeWizardForm = ({
                 opacity: isDisabled ? 0.6 : 1,
                 pointerEvents: isDisabled ? "none" : "auto",
               }}>
+              {isStepLocked(activeStep) && (
+                <Alert
+                  severity="info"
+                  icon={<LockIcon fontSize="small" />}
+                  sx={{ mb: 2, mx: 2 }}>
+                  {STEP_LOCKS[activeStep].note}
+                </Alert>
+              )}
               {CurrentStepComponent ? (
                 <CurrentStepComponent
                   selectedGeneral={activeStep === 0 ? initialData : undefined}
@@ -748,12 +992,14 @@ const EmployeeWizardForm = ({
                   initialData={initialData}
                   employeeData={initialData}
                   isLoading={isDisabled}
-                  mode={currentMode}
-                  isViewMode={isViewMode}
-                  isEditMode={isEditMode}
+                  mode={stepMode}
+                  isViewMode={stepViewMode}
+                  isEditMode={isEditMode && !isStepReadOnly}
                   isCreateMode={isCreateMode}
-                  readOnly={isViewMode || isDisabled}
-                  disabled={isViewMode || isDisabled}
+                  readOnly={stepViewMode || isDisabled}
+                  disabled={stepViewMode || isDisabled}
+                  lockedFields={generalLockedFields}
+                  datedReadOnly={isEditMode && Boolean(pendingUpdate)}
                   showErrors={true}
                 />
               ) : (
@@ -776,13 +1022,41 @@ const EmployeeWizardForm = ({
         isFirstStep={isFirstStep}
         isLastStep={isLastStep}
         hasErrors={hasErrors}
-        handleUpdateAtStep={handleUpdateAtStep}
+        handleUpdateAtStep={handleUpdateClick}
         handleBack={enhancedHandleBack}
         handleNext={enhancedHandleNext}
         handleClose={handleClose}
         handleSubmit={handleSubmit}
         onSubmit={onSubmit}
         onError={onError}
+      />
+
+      <ReviewChangesDialog
+        open={Boolean(review)}
+        review={review}
+        employeeName={employeeName}
+        isSaving={isSubmitting}
+        dateError={reviewDateError}
+        onBack={() => setReview(null)}
+        onSave={handleReviewSave}
+      />
+      <PendingChangesDialog
+        open={showPending}
+        pending={pendingUpdate}
+        onClose={() => setShowPending(false)}
+      />
+      <CancelPendingDialog
+        open={confirmCancel}
+        pending={pendingUpdate}
+        isCancelling={isCancelling}
+        onClose={() => setConfirmCancel(false)}
+        onConfirm={handleConfirmCancel}
+      />
+      <UpdateHistoryDialog
+        open={showHistory}
+        employeeId={employeeId}
+        employeeName={employeeName}
+        onClose={() => setShowHistory(false)}
       />
     </Dialog>
   );

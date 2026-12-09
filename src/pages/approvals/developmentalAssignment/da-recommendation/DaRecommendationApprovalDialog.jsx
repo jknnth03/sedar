@@ -7,16 +7,24 @@ import {
   Typography,
   TextField,
   Button,
-  IconButton,
   Box,
   CircularProgress,
-  Skeleton,
 } from "@mui/material";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
-import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
 import * as styles from "../../dataChangeApproval/DataChangeApprovalStyles";
+import {
+  ChangesTable,
+  DETAIL_BODY_SX,
+  DETAIL_PAPER_SX,
+  DataTable,
+  DecisionFooter,
+  DecisionSection,
+  DetailHeader,
+  DetailLoading,
+  FactGrid,
+  Section,
+  formatDateRange,
+} from "../../../../reusable-components/detail/DetailParts";
 
 const DaRecommendationApprovalDialog = ({
   open,
@@ -68,7 +76,7 @@ const DaRecommendationApprovalDialog = ({
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
+    if (!dateString) return "";
     const date = new Date(dateString);
     return date.toLocaleDateString("en-US", {
       year: "numeric",
@@ -87,354 +95,128 @@ const DaRecommendationApprovalDialog = ({
     return null;
   }
 
-  const renderSkeletonField = () => (
-    <Box sx={styles.fieldBoxStyles}>
-      <Skeleton variant="text" width="40%" height={16} sx={{ mb: 0.5 }} />
-      <Skeleton variant="text" width="80%" height={20} />
-    </Box>
-  );
-
-  const renderSkeletonSection = () => (
-    <Box sx={styles.sectionBoxStyles}>
-      <Skeleton variant="text" width="30%" height={24} sx={{ mb: 2 }} />
-      <Box>
-        <Box sx={styles.fieldContainerStyles}>
-          {renderSkeletonField()}
-          {renderSkeletonField()}
-          {renderSkeletonField()}
-        </Box>
-        <Box sx={styles.lastFieldContainerStyles}>
-          {renderSkeletonField()}
-          {renderSkeletonField()}
-          {renderSkeletonField()}
-        </Box>
-      </Box>
-    </Box>
-  );
-
   return (
     <>
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth="md"
+        maxWidth="lg"
         fullWidth
-        PaperProps={{ sx: styles.dialogPaperStyles }}>
-        <DialogTitle sx={styles.dialogTitleStyles}>
-          <Box sx={styles.titleBoxStyles}>
-            <Box sx={styles.titleInnerBoxStyles}>
-              📋
-              <Typography variant="h6" sx={styles.titleTextStyles}>
-                VIEW DA RECOMMENDATION REQUEST
-              </Typography>
-            </Box>
-            <IconButton onClick={handleClose} size="small">
-              <CloseIcon sx={styles.closeIconStyles} />
-            </IconButton>
-          </Box>
-        </DialogTitle>
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="DA recommendation"
+          title={
+            [formDetails.reference_number, formDetails.employee_name]
+              .filter(Boolean)
+              .join(" · ") || "DA recommendation"
+          }
+          status={isLoadingData ? "" : approval?.status}
+          requestedBy={isLoadingData ? "" : approval?.requested_by}
+          meta={
+            isLoadingData
+              ? []
+              : [
+                  fromPosition.department,
+                  formatDate(approval?.created_at),
+                  approval?.updated_at &&
+                  formatDate(approval.updated_at) !==
+                    formatDate(approval.created_at)
+                    ? `Updated ${formatDate(approval.updated_at)}`
+                    : "",
+                ]
+          }
+          onClose={handleClose}
+          closeDisabled={isLoading}
+        />
 
-        <DialogContent>
+        <Box sx={DETAIL_BODY_SX}>
           {isLoadingData ? (
-            <>
-              {renderSkeletonSection()}
-              {renderSkeletonSection()}
-            </>
+            <DetailLoading />
           ) : (
             <>
-              <Box sx={styles.sectionBoxStyles}>
-                <Typography variant="subtitle2" sx={styles.sectionTitleStyles}>
-                  Employee Information
-                </Typography>
+              <FactGrid
+                facts={[
+                  {
+                    label: "EMPLOYEE NUMBER",
+                    value: formDetails.employee_number,
+                  },
+                  { label: "SUB UNIT", value: fromPosition.sub_unit },
+                  { label: "CHARGING", value: toPosition.charging_name },
+                  {
+                    label: "DA PERIOD",
+                    value: formatDateRange(
+                      formDetails.start_date,
+                      formDetails.end_date,
+                    ),
+                  },
+                ]}
+              />
 
-                <Box>
-                  <Box sx={styles.fieldContainerStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        EMPLOYEE CODE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.employee_number || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        EMPLOYEE NAME
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.employee_name || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        REFERENCE NUMBER
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formDetails.reference_number || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
+              <Section title="Recommendation">
+                <ChangesTable
+                  rows={[
+                    {
+                      label: "Position",
+                      from: fromPosition.position_title,
+                      to: toPosition.position_title,
+                    },
+                  ]}
+                />
+              </Section>
 
-                  <Box sx={styles.lastFieldContainerStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        DEPARTMENT
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {fromPosition.department || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        SUB UNIT
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {fromPosition.sub_unit || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        POSITION
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {fromPosition.position_title || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Box>
-              </Box>
-
-              <Box sx={styles.sectionBoxStyles}>
-                <Typography variant="subtitle2" sx={styles.sectionTitleStyles}>
-                  Recommendation Details
-                </Typography>
-
-                <Box>
-                  <Box sx={styles.fieldContainerStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        FROM POSITION
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {fromPosition.position_title || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        TO POSITION
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {toPosition.position_title || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        REQUESTED BY
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {approval.requested_by || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.fieldContainerStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        START DATE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formatDate(formDetails.start_date)}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        END DATE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formatDate(formDetails.end_date)}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        STATUS
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {approval.status || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={styles.lastFieldContainerStyles}>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        CREATED DATE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formatDate(approval.created_at)}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        UPDATED DATE
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {formatDate(approval.updated_at)}
-                      </Typography>
-                    </Box>
-                    <Box sx={styles.fieldBoxStyles}>
-                      <Typography
-                        variant="caption"
-                        sx={styles.fieldLabelStyles}>
-                        CHARGING NAME
-                      </Typography>
-                      <Typography variant="body2" sx={styles.fieldValueStyles}>
-                        {toPosition.charging_name || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  {formDetails.objectives &&
-                    formDetails.objectives.length > 0 && (
-                      <Box sx={{ mt: 2 }}>
-                        <Typography
-                          variant="caption"
-                          sx={styles.fieldLabelStyles}>
-                          OBJECTIVES / KPIs
-                        </Typography>
-                        <Box sx={{ mt: 1 }}>
-                          {formDetails.objectives.map((objective, index) => (
-                            <Box
-                              key={objective.id}
-                              sx={{
-                                p: 1.5,
-                                mb: 1,
-                                border: "1px solid var(--border-color)",
-                                borderRadius: 1,
-                                backgroundColor: "var(--bg-subtle)",
-                              }}>
-                              <Typography
-                                variant="body2"
-                                sx={{ fontWeight: 600, mb: 0.5 }}>
-                                {index + 1}. {objective.objective_name} (
-                                {objective.distribution_percentage}%)
-                              </Typography>
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontSize: "0.8125rem",
-                                  color: "var(--text-muted)",
-                                  mb: 0.5,
-                                }}>
-                                {objective.deliverable}
-                              </Typography>
-                              <Box sx={{ display: "flex", gap: 2, mt: 1 }}>
-                                <Typography
-                                  variant="caption"
-                                  sx={{ color: "var(--text-muted)" }}>
-                                  Target: {objective.target_percentage}%
-                                </Typography>
-                                <Typography
-                                  variant="caption"
-                                  sx={{ color: "var(--text-muted)" }}>
-                                  Actual:{" "}
-                                  {objective.actual_performance || "N/A"}
-                                </Typography>
-                                {objective.remarks && (
-                                  <Typography
-                                    variant="caption"
-                                    sx={{ color: "var(--text-muted)" }}>
-                                    Remarks: {objective.remarks}
-                                  </Typography>
-                                )}
-                              </Box>
-                            </Box>
-                          ))}
-                        </Box>
-                      </Box>
-                    )}
-                </Box>
-              </Box>
-
-              {isProcessed && (
-                <Box sx={styles.processedBoxStyles}>
-                  <Typography
-                    variant="h6"
-                    color="text.secondary"
-                    sx={styles.processedTextStyles}>
-                    This DA recommendation request has already been {status}
-                  </Typography>
-                </Box>
+              {(formDetails.objectives || []).length > 0 && (
+                <Section
+                  title={`KPIs (${(formDetails.objectives || []).length})`}>
+                  <DataTable
+                    rows={formDetails.objectives}
+                    columns={[
+                      {
+                        key: "objective_name",
+                        label: "Objective",
+                        isKey: true,
+                      },
+                      { key: "deliverable", label: "Deliverable" },
+                      {
+                        key: "distribution_percentage",
+                        label: "Distribution %",
+                        align: "right",
+                      },
+                      {
+                        key: "target_percentage",
+                        label: "Target %",
+                        align: "right",
+                      },
+                      {
+                        key: "actual_performance",
+                        label: "Actual",
+                        align: "right",
+                        always: true,
+                      },
+                      { key: "remarks", label: "Remarks" },
+                    ]}
+                  />
+                </Section>
               )}
-            </>
-          )}
-        </DialogContent>
 
-        <DialogActions sx={styles.dialogActionsStyles}>
-          {!isLoadingData && !isProcessed && (
-            <>
-              <Button
-                onClick={handleReject}
-                variant="contained"
-                sx={styles.rejectButtonStyles}
+              <DecisionSection
+                isProcessed={isProcessed}
+                status={status}
+                comments={comments}
+                onCommentsChange={setComments}
                 disabled={isLoading}
-                startIcon={
-                  isLoading && actionType === "reject" ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <CancelIcon />
-                  )
-                }>
-                {isLoading && actionType === "reject"
-                  ? "Processing..."
-                  : "REJECT"}
-              </Button>
-              <Button
-                onClick={handleApprove}
-                variant="contained"
-                sx={styles.approveButtonStyles}
-                disabled={isLoading}
-                startIcon={
-                  isLoading && actionType === "approve" ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <CheckCircleIcon />
-                  )
-                }>
-                {isLoading && actionType === "approve"
-                  ? "Processing..."
-                  : "APPROVE"}
-              </Button>
+              />
             </>
           )}
-        </DialogActions>
+        </Box>
+
+        {!isLoadingData && !isProcessed && (
+          <DecisionFooter
+            onReject={handleReject}
+            onApprove={handleApprove}
+            isLoading={isLoading}
+            actionType={actionType}
+          />
+        )}
       </Dialog>
 
       <Dialog
@@ -464,14 +246,14 @@ const DaRecommendationApprovalDialog = ({
             gutterBottom
             sx={styles.confirmMessageStyles}>
             {confirmAction === "approve"
-              ? "Are you sure you want to Approve this DA recommendation request?"
-              : "Are you sure you want to Reject this DA recommendation request?"}
+              ? "Are you sure you want to approve this DA recommendation request?"
+              : "Are you sure you want to reject this DA recommendation request?"}
           </Typography>
           <Typography
             variant="body2"
             color="text.secondary"
             sx={styles.confirmIdStyles}>
-            Reference Number: {formDetails.reference_number || "N/A"}
+            {["DA Recommendation", formDetails.reference_number].filter(Boolean).join(" - ")}
           </Typography>
 
           {confirmAction === "reject" && (

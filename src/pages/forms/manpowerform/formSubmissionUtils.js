@@ -73,6 +73,24 @@ export const getMrfErrorMessage = (error, fallback) => {
   return `${message} ${issues.join(" ")}`;
 };
 
+// Additional Manpower only: the position has no headcount left (FULL or OVER).
+export const getHeadcountIssue = (row) => {
+  const headcount = row?.headcount_summary;
+  if (!["FULL", "OVER"].includes(headcount?.status)) return null;
+  return {
+    code: "HEADCOUNT_REACHED",
+    // Incoming MRFs / moves count as taken, so 7 filled + 1 incoming reads 8/8.
+    message: `Headcount reached (${headcount.filled + headcount.incoming}/${headcount.budget})`,
+  };
+};
+
+// Blocking issues for the picked row. mrf_issues comes from the API (incl. NO_KPIS
+// and NO_JOB_DESCRIPTION for every type, B65); headcount is Additional Manpower only.
+export const getMrfIssues = (row, isAdditional) => {
+  const extra = isAdditional ? [getHeadcountIssue(row)] : [];
+  return [...(row?.mrf_issues ?? []), ...extra.filter(Boolean)];
+};
+
 // The row picked on create: it carries mrf_ready, mrf_issues and mrf_warnings.
 export const getPickedRow = (form) =>
   isAdditionalManpower(form.requisition_type_id)

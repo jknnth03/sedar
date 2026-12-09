@@ -46,7 +46,7 @@ const FileFormTable = ({
   );
 
   return (
-    <Box sx={{ width: "100%", maxWidth: "1200px", overflow: "0" }}>
+    <Box sx={{ px: 2 }}>
       {fields.map((field, index) => (
         <Box key={field.id} sx={{ mb: 3 }}>
           <Box
@@ -221,7 +221,7 @@ const FileFormTable = ({
                   <TextField
                     {...controllerField}
                     value={controllerField.value || ""}
-                    label="File Description (optional)"
+                    label="File Description (Optional)"
                     variant="outlined"
                     fullWidth
                     disabled={isFieldDisabled}

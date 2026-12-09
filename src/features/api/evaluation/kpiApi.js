@@ -71,6 +71,29 @@ const kpiApi = sedarApi
         ],
       }),
 
+      // The KPI page works per year; named apart from the other getPositionKpis.
+      getPositionKpisForYear: build.query({
+        query: ({ positionId, year }) => ({
+          url: `me/positions/${positionId}/kpis`,
+          method: "GET",
+          params: { year },
+        }),
+        providesTags: (result, error, { positionId }) => [
+          { type: "kpis", id: positionId },
+          "kpis",
+        ],
+      }),
+
+      getKpiFileForYear: build.query({
+        query: ({ positionId, year }) => ({
+          url: `positions/${positionId}/kpi-attachment`,
+          method: "GET",
+          params: { year },
+          responseHandler: async (response) => await response.blob(),
+          cache: "no-cache",
+        }),
+      }),
+
       getKpiAttachment: build.query({
         query: (positionId) => ({
           url: `positions/${positionId}/kpi-attachment`,
@@ -87,6 +110,9 @@ export const {
   useUpdatePositionKpisMutation,
   useGetPositionKpisQuery,
   useGetKpiAttachmentQuery,
+  useGetPositionKpisForYearQuery,
+  useLazyGetPositionKpisForYearQuery,
+  useGetKpiFileForYearQuery,
 } = kpiApi;
 
 export default kpiApi;

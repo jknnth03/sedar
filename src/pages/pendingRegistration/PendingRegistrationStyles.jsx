@@ -521,14 +521,14 @@ export const pendingRegistrationStyles = {
   confirmCancelButton: {
     textTransform: "uppercase",
     fontWeight: 600,
-    borderColor: "#f44336",
-    color: "#f44336",
+    borderColor: "#d1d5db",
+    color: "#4b5563",
     paddingX: 3,
     paddingY: 1,
     borderRadius: 2,
     "&:hover": {
-      borderColor: "#d32f2f",
-      backgroundColor: "rgba(244, 67, 54, 0.04)",
+      borderColor: "#9ca3af",
+      backgroundColor: "rgba(107, 114, 128, 0.04)",
     },
   },
 

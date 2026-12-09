@@ -48,6 +48,7 @@ import {
   dialogActionsStyles,
   sectionTitleStyles,
 } from "../mdaform/MDAFornModal.styles";
+import { getApiErrorMessage } from "../../../../utils/apiError";
 
 const ForMDAProcessingModal = ({
   open = false,
@@ -119,7 +120,7 @@ const ForMDAProcessingModal = ({
         handleClose();
       } catch (error) {
         console.error("Error fetching prefill data:", error);
-        enqueueSnackbar("Failed to load prefill data", { variant: "error" });
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load prefill data"), { variant: "error" });
       }
     }
   };
@@ -168,7 +169,10 @@ const ForMDAProcessingModal = ({
                 </IconButton>
               )}
             </Box>
-            <IconButton onClick={handleClose} sx={closeIconButtonStyles}>
+            <IconButton
+              aria-label="Close"
+              onClick={handleClose}
+              sx={closeIconButtonStyles}>
               <CloseIcon sx={closeIconStyles} />
             </IconButton>
           </DialogTitle>

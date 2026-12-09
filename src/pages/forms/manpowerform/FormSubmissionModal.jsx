@@ -2,29 +2,20 @@ import { useEffect, useState } from "react";
 import { useForm, FormProvider, useFormContext } from "react-hook-form";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
   Button,
   Typography,
-  IconButton,
   Box,
   CircularProgress,
-  Tooltip,
   Skeleton,
 } from "@mui/material";
 import {
-  Close as CloseIcon,
   Edit as EditIcon,
-  Add as AddIcon,
-  Assignment as AssignmentIcon,
   Send as SendIcon,
 } from "@mui/icons-material";
-import EditOffIcon from "@mui/icons-material/EditOff";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { yupResolver } from "@hookform/resolvers/yup";
-import dayjs from "dayjs";
 import {
   createFormSubmissionSchema,
   formSubmissionDefaultValues,
@@ -32,12 +23,23 @@ import {
 import FormSubmissionFields from "./FormSubmissionFields";
 import { modalStyles } from "./FormSubmissionFieldStyles";
 import {
+  DETAIL_BODY_SX,
+  DETAIL_FOOTER_SX,
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  FormFooter,
+  NAVY,
+} from "../../../reusable-components/detail/DetailParts";
+import MrfReadView, { toMrfView } from "../../../reusable-components/detail/MrfReadView";
+import {
   shouldEnableEditButton,
   shouldEnableResubmitButton,
   shouldShowResubmitButton,
   buildCreatePayload,
   buildEditPayload,
+  getMrfIssues,
   getPickedRow,
+  isAdditionalManpower,
   safeRenderText,
 } from "./formSubmissionUtils";
 
@@ -51,13 +53,7 @@ const FormContent = ({
   onModeChange,
   backendErrors = {},
 }) => {
-  const {
-    watch,
-    trigger,
-    setError,
-    getValues,
-    reset,
-  } = useFormContext();
+  const { watch, trigger, setError, getValues, reset } = useFormContext();
 
   const [currentMode, setCurrentMode] = useState(mode);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -96,17 +92,15 @@ const FormContent = ({
     onClose();
   };
 
+  const mrf = toMrfView(selectedEntry);
+  const subject = [mrf?.referenceNumber, mrf?.positionTitle]
+    .filter(Boolean)
+    .join(" · ");
   const getModalTitle = () => {
-    switch (currentMode) {
-      case "create":
-        return "CREATE MANPOWER FORM";
-      case "view":
-        return "VIEW MANPOWER FORM";
-      case "edit":
-        return "EDIT MANPOWER FORM";
-      default:
-        return "MANPOWER FORM";
-    }
+    if (currentMode === "create") return "New manpower requisition";
+    if (currentMode === "edit")
+      return ["Edit", subject].filter(Boolean).join(" · ");
+    return subject || "Manpower Requisition";
   };
 
   const isCreateMode = currentMode === "create";
@@ -141,171 +135,166 @@ const FormContent = ({
   };
 
   const isProcessing = isLoading || isUpdating;
+  const canEdit = isViewMode && shouldEnableEditButton(selectedEntry);
+  const form = watch();
   const isNotReady =
-    isCreateMode && getPickedRow(watch())?.mrf_ready === false;
+    isCreateMode &&
+    getMrfIssues(
+      getPickedRow(form),
+      isAdditionalManpower(form.requisition_type_id),
+    ).length > 0;
 
   return (
     <>
-      <DialogTitle sx={modalStyles.dialogTitle}>
-        <Box sx={modalStyles.titleContainer}>
-          <AssignmentIcon sx={modalStyles.titleIcon} />
-          <Typography variant="h6" component="div" sx={modalStyles.titleText}>
-            {safeRenderText(getModalTitle())}
-          </Typography>
-          {isViewMode && shouldEnableEditButton(selectedEntry) && (
-            <Tooltip title="EDIT FORM" arrow placement="top">
-              <IconButton
-                onClick={() => handleModeChange("edit")}
-                disabled={isProcessing}
-                size="small"
-                sx={modalStyles.editButton(isProcessing)}>
-                <EditIcon sx={modalStyles.editIcon(isProcessing)} />
-              </IconButton>
-            </Tooltip>
-          )}
-          {isEditMode && (
-            <Tooltip title="CANCEL EDIT">
-              <IconButton
-                onClick={() => handleModeChange("view")}
-                disabled={isProcessing}
-                size="small"
-                sx={modalStyles.cancelEditButton(isProcessing)}>
-                <EditOffIcon sx={modalStyles.cancelEditIcon} />
-              </IconButton>
-            </Tooltip>
-          )}
-        </Box>
-        <Box sx={modalStyles.closeButtonContainer}>
-          <IconButton onClick={handleClose} sx={modalStyles.closeButton}>
-            <CloseIcon sx={modalStyles.closeIcon} />
-          </IconButton>
-        </Box>
-      </DialogTitle>
+      <DetailHeader
+        formType="Manpower Requisition Form"
+        title={safeRenderText(getModalTitle())}
+        status={isCreateMode || !mrf ? "" : mrf.status}
+        extraStatus={!isCreateMode && mrf?.isCancelled ? "CANCELLED" : ""}
+        requestedBy={isCreateMode ? "" : mrf?.requestedBy}
+        meta={
+          isCreateMode || !mrf
+            ? []
+            : [mrf.department, mrf.submittedOn, mrf.updatedOn]
+        }
+        onClose={handleClose}
+        closeDisabled={isProcessing}
+      />
 
-      <DialogContent sx={modalStyles.dialogContent}>
-        {hasBackendError && (
-          <Box sx={modalStyles.errorBanner}>
-            <Typography
-              variant="body2"
-              color="error"
-              sx={modalStyles.errorText}>
-              Error: The manpower form attachment field must be a file of type:
-              pdf, jpg, jpeg, png.
-            </Typography>
-          </Box>
-        )}
-
-        {!isCreateMode && selectedEntry && (
-          <Box sx={modalStyles.metadataContainer}>
-            {selectedEntry.updated_at && (
-              <Typography variant="body2" color="text.secondary">
-                Last Updated:{" "}
-                {dayjs(selectedEntry.updated_at).format("MMM DD, YYYY HH:mm")}
-              </Typography>
-            )}
-          </Box>
-        )}
-
-        {isLoading ||
-        (!selectedEntry &&
-          (currentMode === "view" || currentMode === "edit")) ? (
-          <Box sx={{ p: 1 }}>
+      {isViewMode && (
+        <Box sx={DETAIL_BODY_SX}>
+          {isLoading || !mrf ? (
             <Box
               sx={{
-                display: "grid",
-                gridTemplateColumns: "repeat(2, 1fr)",
-                gap: 2,
-                mb: 2,
+                minHeight: 300,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
               }}>
-              <Skeleton variant="rounded" height={56} />
-              <Skeleton variant="rounded" height={56} />
-              <Skeleton variant="rounded" height={56} />
-              <Skeleton variant="rounded" height={56} />
-              <Skeleton variant="rounded" height={56} />
-              <Skeleton variant="rounded" height={56} />
+              <CircularProgress size={40} />
             </Box>
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: "repeat(2, 1fr)",
-                gap: 2,
-                mb: 2,
-              }}>
-              <Skeleton variant="rounded" height={56} />
-              <Skeleton variant="rounded" height={56} />
-              <Skeleton variant="rounded" height={100} />
-              <Skeleton variant="rounded" height={100} />
-            </Box>
-            <Skeleton variant="rounded" height={80} />
-          </Box>
-        ) : (
-          <FormSubmissionFields
-            mode={currentMode}
-            selectedEntry={selectedEntry}
-          />
-        )}
-      </DialogContent>
+          ) : (
+            <MrfReadView mrf={mrf} />
+          )}
+        </Box>
+      )}
 
-      <DialogActions sx={modalStyles.dialogActions}>
-        {isViewMode && shouldShowResubmitButton(selectedEntry) && (
-          <Button
-            onClick={handleResubmit}
-            variant="contained"
-            disabled={
-              !shouldEnableResubmitButton(selectedEntry) || isProcessing
-            }
-            startIcon={
-              isProcessing ? <CircularProgress size={16} /> : <SendIcon />
-            }
-            sx={{
-              backgroundColor:
-                shouldEnableResubmitButton(selectedEntry) && !isProcessing
-                  ? "var(--palette-primary)"
-                  : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
-              "&:hover": {
-                backgroundColor:
-                  shouldEnableResubmitButton(selectedEntry) && !isProcessing
-                    ? "var(--palette-primary-dark)"
-                    : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
-              },
-              "&:disabled": {
-                backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
-                color: "rgba(255, 255, 255, 0.5)",
-              },
-              mr: 2,
-            }}>
-            {isProcessing ? "Resubmitting..." : "Resubmit"}
-          </Button>
-        )}
-
-        {(isCreateMode || isEditMode) && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            {isNotReady && (
-              <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
-                Fix the issues above first
-              </Typography>
-            )}
+      {isViewMode && (canEdit || shouldShowResubmitButton(selectedEntry)) && (
+        <Box sx={DETAIL_FOOTER_SX}>
+          {canEdit && (
             <Button
-              onClick={handleSaveClick}
+              onClick={() => handleModeChange("edit")}
+              variant="outlined"
+              disabled={isProcessing}
+              startIcon={<EditIcon />}
+              sx={{
+                width: 150,
+                height: "40px",
+                fontSize: "14px",
+                fontWeight: 600,
+                borderRadius: 1,
+                color: "var(--accent-on-bg)",
+                borderColor: NAVY,
+              }}>
+              Edit
+            </Button>
+          )}
+          {shouldShowResubmitButton(selectedEntry) && (
+            <Button
+              onClick={handleResubmit}
               variant="contained"
-              disabled={isProcessing || isNotReady}
+              disabled={
+                !shouldEnableResubmitButton(selectedEntry) || isProcessing
+              }
               startIcon={
                 isProcessing ? (
-                  <CircularProgress size={16} />
-                ) : isCreateMode ? (
-                  <AddIcon />
+                  <CircularProgress size={16} color="inherit" />
                 ) : (
-                  <EditIcon />
+                  <SendIcon />
                 )
               }
-              sx={modalStyles.saveButton}>
-              {safeRenderText(
-                isProcessing ? "Saving..." : isCreateMode ? "Create" : "Update",
-              )}
+              sx={{
+                width: 150,
+                height: "40px",
+                fontSize: "14px",
+                fontWeight: 600,
+                borderRadius: 1,
+                boxShadow: "none",
+                backgroundColor: NAVY,
+                "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+              }}>
+              {isProcessing ? "Resubmitting..." : "Resubmit"}
             </Button>
-          </Box>
-        )}
-      </DialogActions>
+          )}
+        </Box>
+      )}
+
+      {!isViewMode && (
+        <DialogContent sx={modalStyles.dialogContent}>
+          {hasBackendError && (
+            <Box sx={modalStyles.errorBanner}>
+              <Typography
+                variant="body2"
+                color="error"
+                sx={modalStyles.errorText}>
+                Error: The manpower form attachment field must be a file of
+                type: pdf, jpg, jpeg, png.
+              </Typography>
+            </Box>
+          )}
+
+          {isLoading ||
+          (!selectedEntry &&
+            (currentMode === "view" || currentMode === "edit")) ? (
+            <Box sx={{ p: 1 }}>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(2, 1fr)",
+                  gap: 2,
+                  mb: 2,
+                }}>
+                <Skeleton variant="rounded" height={56} />
+                <Skeleton variant="rounded" height={56} />
+                <Skeleton variant="rounded" height={56} />
+                <Skeleton variant="rounded" height={56} />
+                <Skeleton variant="rounded" height={56} />
+                <Skeleton variant="rounded" height={56} />
+              </Box>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(2, 1fr)",
+                  gap: 2,
+                  mb: 2,
+                }}>
+                <Skeleton variant="rounded" height={56} />
+                <Skeleton variant="rounded" height={56} />
+                <Skeleton variant="rounded" height={100} />
+                <Skeleton variant="rounded" height={100} />
+              </Box>
+              <Skeleton variant="rounded" height={80} />
+            </Box>
+          ) : (
+            <FormSubmissionFields
+              mode={currentMode}
+              selectedEntry={selectedEntry}
+            />
+          )}
+        </DialogContent>
+      )}
+
+      {!isViewMode && (
+        <FormFooter
+          reasonText={isNotReady ? "Fix the issues above first" : ""}
+          onCancel={isEditMode ? () => handleModeChange("view") : handleClose}
+          onSubmit={handleSaveClick}
+          submitLabel={isCreateMode ? "Submit" : "Save"}
+          submitIcon={isCreateMode ? <SendIcon /> : <EditIcon />}
+          isSubmitting={isProcessing}
+          submitDisabled={isNotReady}
+        />
+      )}
     </>
   );
 };
@@ -355,9 +344,11 @@ const FormSubmissionModal = ({
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth="md"
         fullWidth
-        PaperProps={{ sx: modalStyles.dialogPaper }}>
+        maxWidth={mode === "view" ? "lg" : "md"}
+        PaperProps={{
+          sx: mode === "view" ? DETAIL_PAPER_SX : modalStyles.dialogPaper,
+        }}>
         <FormProvider {...methods}>
           <FormContent
             onSave={onSave}

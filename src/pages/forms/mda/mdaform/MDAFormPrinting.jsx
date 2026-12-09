@@ -124,14 +124,14 @@ export function MDAFormPrinting({ data = blankData }) {
         department: fromDetails.department || "",
         position_title: fromDetails.position_title || "",
         job_grade: fromDetails.job_level || "",
-        basic_salary: fromDetails.job_rate || "",
+        basic_salary: fromDetails.salary_rate ?? fromDetails.job_rate ?? "",
         training_allowance: fromDetails.allowance || "",
       },
       to: {
         department: toDetails.department || "",
         position_title: toDetails.position_title || "",
         job_grade: toDetails.job_level || "",
-        basic_salary: toDetails.job_rate || "",
+        basic_salary: toDetails.salary_rate ?? toDetails.job_rate ?? "",
         training_allowance: toDetails.allowance || "",
       },
       signatories: {

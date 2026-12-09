@@ -80,7 +80,7 @@ const AttainmentDialog = ({ open, onClose, attainment }) => {
         const urlParts = attainment.attainment_attachment.split("/");
         const filename = urlParts[urlParts.length - 1];
         return decodeURIComponent(filename);
-      } catch  {
+      } catch {
         return attainment.attainment_attachment;
       }
     }
@@ -143,6 +143,7 @@ const AttainmentDialog = ({ open, onClose, attainment }) => {
           Attachment - {currentFileName}
         </Typography>
         <IconButton
+          aria-label="Close"
           onClick={handleClose}
           size="small"
           sx={{

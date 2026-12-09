@@ -10,7 +10,6 @@ import {
   IconButton,
   CircularProgress,
   Tooltip,
-  Chip,
 } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -29,11 +28,13 @@ import dayjs from "dayjs";
 import CatTwoModalFields from "./CatTwoModalFields";
 import CatPrintForm from "../shared/CatPrintForm";
 import { useGetCatTwoScoreQuery } from "../../../features/api/da-task/catTwoApi";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const StyledDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": {
     maxWidth: "1200px",
     width: "100%",
+    height: "90vh",
     maxHeight: "90vh",
     display: "flex",
     flexDirection: "column",
@@ -165,14 +166,12 @@ const CatTwoModal = ({
   const [currentEntryId, setCurrentEntryId] = useState(null);
   const [showPrintDialog, setShowPrintDialog] = useState(false);
 
-  const { currentData: scoreData, isLoading: isLoadingScore } = useGetCatTwoScoreQuery(
+  const { currentData: scoreData } = useGetCatTwoScoreQuery(
     selectedEntry?.id,
     {
       skip: !selectedEntry?.id || !open,
-    }
-  );
+    });
 
-  const totalScore = scoreData?.result?.total_score;
 
   const shouldShowEditButton = () => {
     const status = selectedEntry?.status;
@@ -321,8 +320,8 @@ const CatTwoModal = ({
       if (onSave) {
         await onSave(formData, currentMode, entryIdToUse);
       }
-    } catch  {
-      alert("An error occurred while submitting the form. Please try again.");
+    } catch (error) {
+      alert(getApiErrorMessage(error, "An error occurred while submitting the form. Please try again."));
     } finally {
       setIsUpdating(false);
     }
@@ -362,8 +361,8 @@ const CatTwoModal = ({
       if (onSaveAsDraft) {
         await onSaveAsDraft(draftData, entryIdToUse);
       }
-    } catch  {
-      alert("An error occurred while saving as draft. Please try again.");
+    } catch (error) {
+      alert(getApiErrorMessage(error, "An error occurred while saving as draft. Please try again."));
     } finally {
       setIsUpdating(false);
     }
@@ -385,8 +384,8 @@ const CatTwoModal = ({
             onRefreshDetails();
           }, 200);
         }
-      } catch  {
-        alert("An error occurred. Please try again.");
+      } catch (error) {
+        alert(getApiErrorMessage(error, "An error occurred. Please try again."));
       } finally {
         setIsUpdating(false);
       }
@@ -476,25 +475,6 @@ const CatTwoModal = ({
                   </IconButton>
                 </Tooltip>
               )}
-              {currentMode === "view" && totalScore !== undefined && (
-                <Chip
-                  label={`Total Score: ${totalScore}%`}
-                  sx={{
-                    ml: 1,
-                    backgroundColor: "var(--palette-primary)",
-                    color: "white",
-                    fontWeight: 600,
-                    fontSize: "0.875rem",
-                    height: "32px",
-                    "& .MuiChip-label": {
-                      px: 2,
-                    },
-                  }}
-                />
-              )}
-              {currentMode === "view" && isLoadingScore && (
-                <CircularProgress size={20} sx={{ ml: 1 }} />
-              )}
               {currentMode === "view" && shouldShowPrintButton() && (
                 <IconButton
                   onClick={handlePrintClick}
@@ -556,7 +536,9 @@ const CatTwoModal = ({
                 "&:hover": { backgroundColor: "var(--bg-subtle)" },
                 transition: "all 0.2s ease-in-out",
               }}>
-              <CloseIcon sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }} />
+              <CloseIcon
+                sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }}
+              />
             </IconButton>
           </StyledDialogTitle>
 
@@ -598,7 +580,8 @@ const CatTwoModal = ({
                         : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
                     },
                     "&:disabled": {
-                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
+                      backgroundColor:
+                        "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
                       color: "rgba(255, 255, 255, 0.5)",
                     },
                     mr: 2,

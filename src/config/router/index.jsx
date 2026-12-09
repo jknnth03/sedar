@@ -251,13 +251,54 @@ export const createEnhancedModules = (dashboardData = {}) => {
           icon: <HowToRegIcon sx={iconStyles.child} />,
           notificationCount: counts.registrationApprovals,
         },
-        DATACHANGEAPPROVAL: {
+        // Same grouping as Requisition Form (concern 13): no permissionId, no path.
+        DATACHANGE: {
           name: "201 Data Change",
-          permissionId: "APPROVING.DATACHANGEAPPROVAL",
           displayName: "201 Data Change",
-          path: "datachangeapproval",
+          path: "",
           icon: <PublishedWithChangesIcon sx={iconStyles.child} />,
-          notificationCount: counts.dataChangeFormApprovals,
+          notificationCount:
+            (counts.dataChangeFormApprovals || 0) +
+            (counts.daFormApprovals || 0) +
+            (counts.daRecommendationApprovals || 0),
+          children: {
+            DATACHANGEAPPROVAL: {
+              name: "201 Data Change w/o DA",
+              permissionId: "APPROVING.DATACHANGEAPPROVAL",
+              displayName: "201 Data Change w/o DA",
+              path: "datachangeapproval",
+              icon: <PublishedWithChangesIcon sx={iconStyles.child} />,
+              notificationCount: counts.dataChangeFormApprovals,
+            },
+            DEVELOPMENTALASSIGNMENT: {
+              name: "201 Data Change w/ DA",
+              permissionId: "APPROVING.DEVELOPMENTALASSIGNMENT",
+              displayName: "201 Data Change w/ DA",
+              path: "developmentalassignment",
+              icon: <DescriptionIcon sx={iconStyles.child} />,
+              notificationCount:
+                counts.daFormApprovals + counts.daRecommendationApprovals,
+              children: {
+                DAFORMAPPROVAL: {
+                  name: "DA Form",
+                  permissionId: "APPROVING.DEVELOPMENTALASSIGNMENT.DAFORMAPPROVAL",
+                  displayName: "DA Form",
+                  path: "daformapproval",
+                  icon: <DescriptionIcon sx={iconStyles.child} />,
+                  notificationCount: counts.daFormApprovals,
+                },
+                DARECOMMENDATIONAPPROVAL: {
+                  name: "DA Recommendation",
+                  permissionId:
+                    "APPROVING.DEVELOPMENTALASSIGNMENT.DARECOMMENDATIONAPPROVAL",
+                  displayName: "DA Recommendation",
+                  path: "darecommendationapproval",
+                  icon: <RecommendIcon sx={iconStyles.child} />,
+                  notificationCount: counts.daRecommendationApprovals,
+                },
+              },
+            },
+          },
         },
         MDA: {
           name: "MDA",
@@ -272,9 +313,9 @@ export const createEnhancedModules = (dashboardData = {}) => {
             counts.probationaryMdaApprovals,
           children: {
             MDAAPPROVAL: {
-              name: "MDA (For 201 Datachange)",
+              name: "MDA (For 201 Data Change w/o DA)",
               permissionId: "APPROVING.MDA.MDAAPPROVAL",
-              displayName: "MDA (For 201 Datachange)",
+              displayName: "MDA (For 201 Data Change w/o DA)",
               path: "mdaapproval",
               icon: <PublishedWithChangesIcon sx={iconStyles.child} />,
               notificationCount: counts.mdaApprovals,
@@ -302,34 +343,6 @@ export const createEnhancedModules = (dashboardData = {}) => {
               path: "mdaevaluationapproval",
               icon: <RateReviewIcon sx={iconStyles.child} />,
               notificationCount: counts.probationaryMdaApprovals,
-            },
-          },
-        },
-        DEVELOPMENTALASSIGNMENT: {
-          name: "Developmental Assignment",
-          permissionId: "APPROVING.DEVELOPMENTALASSIGNMENT",
-          displayName: "Developmental Assignment",
-          path: "developmentalassignment",
-          icon: <DescriptionIcon sx={iconStyles.child} />,
-          notificationCount:
-            counts.daFormApprovals + counts.daRecommendationApprovals,
-          children: {
-            DAFORMAPPROVAL: {
-              name: "DA Form",
-              permissionId: "APPROVING.DEVELOPMENTALASSIGNMENT.DAFORMAPPROVAL",
-              displayName: "DA Form",
-              path: "daformapproval",
-              icon: <DescriptionIcon sx={iconStyles.child} />,
-              notificationCount: counts.daFormApprovals,
-            },
-            DARECOMMENDATIONAPPROVAL: {
-              name: "DA Recommendation",
-              permissionId:
-                "APPROVING.DEVELOPMENTALASSIGNMENT.DARECOMMENDATIONAPPROVAL",
-              displayName: "DA Recommendation",
-              path: "darecommendationapproval",
-              icon: <RecommendIcon sx={iconStyles.child} />,
-              notificationCount: counts.daRecommendationApprovals,
             },
           },
         },
@@ -410,7 +423,9 @@ export const createEnhancedModules = (dashboardData = {}) => {
       displayName: "Requisition Form",
       path: "/request",
       icon: <PendingActionsIcon sx={iconStyles.mainExtraLarge} />,
-      notificationCount: counts.totalRequisitionCount,
+      // The dot comes from the visible children only (Sidebar drops pages the
+      // user has no permission for), not from the backend total.
+      notificationCount: 0,
       children: {
         MRFMAINCONTAINER: {
           name: "Manpower Form",
@@ -420,38 +435,56 @@ export const createEnhancedModules = (dashboardData = {}) => {
           icon: <NoteAddIcon sx={iconStyles.child} />,
           notificationCount: counts.manpowerTotal,
         },
-        DATACHANGEMAINCONTAINER: {
-          name: "201 Datachange",
-          permissionId: "REQUEST.DATACHANGEMAINCONTAINER",
-          displayName: "201 Datachange",
-          path: "datachangemaincontainer",
+        // Concern 13: groups the two data change pages. No permissionId of its
+        // own (roles keep their keys) and no path (URLs stay the same).
+        DATACHANGE: {
+          name: "201 Data Change",
+          displayName: "201 Data Change",
+          path: "",
           icon: <CloudSyncIcon sx={iconStyles.child} />,
-          notificationCount: counts.dataChangeTotal,
-        },
-        DEVELOPMENTALASSIGNMENTFORM: {
-          name: "Developmental Assignment Form",
-          permissionId: "REQUEST.DEVELOPMENTALASSIGNMENTFORM",
-          displayName: "Developmental Assignment Form",
-          path: "developmentalassignmentform",
-          icon: <DescriptionIcon sx={iconStyles.child} />,
-          notificationCount: counts.daFormTotal || 0,
+          // Both pages plus the Pending MRFs once (concern 15).
+          notificationCount: counts.dataChangeGroupTotal || 0,
           children: {
-            DAFORM: {
-              name: "DA Form",
-              permissionId: "REQUEST.DEVELOPMENTALASSIGNMENTFORM.DAFORM",
-              displayName: "DA Form",
-              path: "daform",
-              icon: <DescriptionIcon sx={iconStyles.child} />,
-              notificationCount: counts.daTotal || 0,
+            DATACHANGEMAINCONTAINER: {
+              name: "201 Data Change w/o DA",
+              permissionId: "REQUEST.DATACHANGEMAINCONTAINER",
+              displayName: "201 Data Change w/o DA",
+              path: "datachangemaincontainer",
+              icon: <CloudSyncIcon sx={iconStyles.child} />,
+              // Plus the Pending tab (same pool as DA Form, so same number).
+              notificationCount:
+                counts.dataChangeTotal + (counts.pendingMovementMrfs || 0),
             },
-            DARECOMMENDATION: {
-              name: "DA Recommendation",
-              permissionId:
-                "REQUEST.DEVELOPMENTALASSIGNMENTFORM.DARECOMMENDATION",
-              displayName: "DA Recommendation",
-              path: "darecommendation",
-              icon: <RecommendIcon sx={iconStyles.child} />,
-              notificationCount: counts.daRecommendationTotal || 0,
+            DEVELOPMENTALASSIGNMENTFORM: {
+              name: "201 Data Change w/ DA",
+              permissionId: "REQUEST.DEVELOPMENTALASSIGNMENTFORM",
+              displayName: "201 Data Change w/ DA",
+              path: "developmentalassignmentform",
+              icon: <DescriptionIcon sx={iconStyles.child} />,
+              // DA Form + DA Recommendation + the Pending tab once.
+              notificationCount:
+                (counts.daFormTotal || 0) + (counts.pendingMovementMrfs || 0),
+              children: {
+                DAFORM: {
+                  name: "DA Form",
+                  permissionId: "REQUEST.DEVELOPMENTALASSIGNMENTFORM.DAFORM",
+                  displayName: "DA Form",
+                  path: "daform",
+                  icon: <DescriptionIcon sx={iconStyles.child} />,
+                  // Plus the Pending tab (same number as 201 Data Change w/o DA).
+                  notificationCount:
+                    (counts.daTotal || 0) + (counts.pendingMovementMrfs || 0),
+                },
+                DARECOMMENDATION: {
+                  name: "DA Recommendation",
+                  permissionId:
+                    "REQUEST.DEVELOPMENTALASSIGNMENTFORM.DARECOMMENDATION",
+                  displayName: "DA Recommendation",
+                  path: "darecommendation",
+                  icon: <RecommendIcon sx={iconStyles.child} />,
+                  notificationCount: counts.daRecommendationTotal || 0,
+                },
+              },
             },
           },
         },
@@ -467,9 +500,9 @@ export const createEnhancedModules = (dashboardData = {}) => {
             counts.mdaProbationaryTotal,
           children: {
             MDAFORM: {
-              name: "MDA (For Data Change)",
+              name: "MDA (For 201 Data Change w/o DA)",
               permissionId: "REQUEST.MASTERDATAAUTHORITY.MDAFORM",
-              displayName: "MDA (For Data Change)",
+              displayName: "MDA (For 201 Data Change w/o DA)",
               path: "mdaform",
               icon: <CloudSyncIcon sx={iconStyles.child} />,
               notificationCount: counts.mdaDataChangeTotal,

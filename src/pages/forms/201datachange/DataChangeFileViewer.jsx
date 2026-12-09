@@ -15,6 +15,10 @@ import {
 } from "@mui/icons-material";
 import { useGetDataChangeAttachmentQuery } from "../../../features/api/forms/datachangeApi";
 
+const API_ORIGIN = (
+  import.meta.env.VITE_BASE_URL || "http://10.10.13.9:8001/api/"
+).replace(/\/api\/?$/, "");
+
 const DataChangeFileViewer = ({
   open,
   onClose,
@@ -210,11 +214,11 @@ const DataChangeFileViewer = ({
       const directUrl = getDownloadUrl();
       if (directUrl) {
         const possibleUrls = [
-          `http://10.10.13.9:8001/storage/${directUrl}`,
-          `http://10.10.13.9:8001/api/storage/${directUrl}`,
-          `http://10.10.13.9:8001/files/${directUrl}`,
-          `http://10.10.13.9:8001/api/files/${directUrl}`,
-          `http://10.10.13.9:8001/${directUrl}`,
+          `${API_ORIGIN}/storage/${directUrl}`,
+          `${API_ORIGIN}/api/storage/${directUrl}`,
+          `${API_ORIGIN}/files/${directUrl}`,
+          `${API_ORIGIN}/api/files/${directUrl}`,
+          `${API_ORIGIN}/${directUrl}`,
         ];
 
         const link = document.createElement("a");
@@ -278,7 +282,7 @@ const DataChangeFileViewer = ({
           directUrl.startsWith("employee_movements/") ||
           !directUrl.startsWith("http")
         ) {
-          const fullUrl = `http://10.10.13.9:8001/storage/${directUrl}`;
+          const fullUrl = `${API_ORIGIN}/storage/${directUrl}`;
           setFileUrl(fullUrl);
         } else {
           setFileUrl(directUrl);
@@ -356,6 +360,7 @@ const DataChangeFileViewer = ({
               title="Download file"></IconButton>
           )}
           <IconButton
+            aria-label="Close"
             onClick={onClose}
             size="small"
             sx={{

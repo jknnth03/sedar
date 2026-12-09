@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -7,19 +7,26 @@ import {
   Typography,
   TextField,
   Button,
-  IconButton,
   Box,
   CircularProgress,
-  Skeleton,
 } from "@mui/material";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
-import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
 import { useGetCatTwoScoreQuery } from "../../../features/api/da-task/catTwoApi";
 import CatRatingsTable from "./CatRatingsTable";
 import CatScoreTable from "./CatScoreTable";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import {
+  ChangesTable,
+  DETAIL_BODY_SX,
+  DETAIL_FOOTER_SX,
+  DETAIL_PAPER_SX,
+  DecisionFooter,
+  DetailHeader,
+  DetailLoading,
+  FactGrid,
+  NavyOutlinedButton,
+  Section,
+} from "../../../reusable-components/detail/DetailParts";
 
 const CatTwoApprovalDialog = ({
   open,
@@ -92,7 +99,7 @@ const CatTwoApprovalDialog = ({
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
+    if (!dateString) return "";
     const date = new Date(dateString);
     return date.toLocaleDateString("en-US", {
       year: "numeric",
@@ -118,368 +125,120 @@ const CatTwoApprovalDialog = ({
   const ratingScale = template.rating_scale || [];
   const sections = template.sections || [];
 
-  const renderSkeletonField = () => (
-    <Box sx={{ flex: 1, minHeight: "60px" }}>
-      <Skeleton variant="text" width="40%" height={16} sx={{ mb: 0.5 }} />
-      <Skeleton variant="text" width="80%" height={20} />
-    </Box>
-  );
-
-  const renderSkeletonRow = (fields = 3) => (
-    <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 2, md: 4 }, mb: 1.5 }}>
-      {Array.from({ length: fields }).map((_, index) => (
-        <React.Fragment key={index}>{renderSkeletonField()}</React.Fragment>
-      ))}
-    </Box>
-  );
-
-  const renderSkeletonSection = (title, rows = 2) => (
-    <Box sx={{ backgroundColor: "var(--bg-paper)", p: 3, mb: 0 }}>
-      <Skeleton variant="text" width="30%" height={24} sx={{ mb: 2 }} />
-      {Array.from({ length: rows }).map((_, index) => (
-        <React.Fragment key={index}>{renderSkeletonRow()}</React.Fragment>
-      ))}
-    </Box>
-  );
+  const employeeName =
+    approval?.employee?.employee_name || approval?.employee_name;
 
   return (
     <>
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth="md"
+        maxWidth="lg"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: 2,
-            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-          },
-        }}>
-        <DialogTitle sx={{ padding: "14px 18px 10px 18px" }}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              📋
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 600,
-                  color: "var(--accent-on-bg)",
-                  fontSize: "1rem",
-                }}>
-                VIEW CATEGORY 2 REQUEST
-              </Typography>
-            </Box>
-            <IconButton onClick={handleClose} size="small">
-              <CloseIcon sx={{ color: "var(--accent-on-bg)" }} />
-            </IconButton>
-          </Box>
-        </DialogTitle>
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="Competency assessment · CAT 2"
+          title={["CAT 2", employeeName].filter(Boolean).join(" · ")}
+          status={isLoadingData ? "" : status.replace(/_/g, " ")}
+          meta={
+            isLoadingData
+              ? []
+              : [approval?.employee?.department || approval?.department]
+          }
+          onClose={handleClose}
+          closeDisabled={isLoading || isCreatingPdpTwo}
+        />
 
-        <DialogContent sx={{ px: 0, pt: 0 }}>
+        <Box sx={DETAIL_BODY_SX}>
           {isLoadingData ? (
-            <Box sx={{ px: 4 }}>
-              {renderSkeletonSection("Employee Information", 2)}
-              {renderSkeletonSection("Assessment Details", 3)}
-            </Box>
+            <DetailLoading />
           ) : (
             <>
-              <Box
-                sx={{
-                  backgroundColor: "var(--bg-paper)",
-                  px: 4,
-                  pt: 2,
-                  pb: 2,
-                  mb: -3,
-                }}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: 600,
-                    color: "var(--accent-on-bg)",
-                    mb: 1.5,
-                    fontSize: "0.875rem",
-                  }}>
-                  Employee Information
-                </Typography>
+              <FactGrid
+                facts={[
+                  {
+                    label: "SUPERIOR",
+                    value: approval?.superior?.name || approval?.superior_name,
+                  },
+                  {
+                    label: "DATE ASSESSED",
+                    value: formatDate(approval?.date_assessed),
+                  },
+                  // Concern 18 (B38): the DA's CAT 1 total, read-only.
+                  ...(approval?.cat1_summary
+                    ? [
+                        {
+                          label: "CAT 1 TOTAL",
+                          value:
+                            approval.cat1_summary.total_score_percentage != null
+                              ? `${approval.cat1_summary.total_score_percentage}%`
+                              : null,
+                        },
+                      ]
+                    : []),
+                ]}
+              />
 
-                <Box>
-                  <Box sx={{ display: "flex", gap: 2, mb: 1.5 }}>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          color: "var(--accent-on-bg)",
-                          fontSize: "0.6875rem",
-                          fontWeight: 600,
-                          display: "block",
-                          mb: 0.5,
-                        }}>
-                        EMPLOYEE NAME
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#000000ff",
-                          fontSize: "0.8125rem",
-                          fontWeight: 700,
-                        }}>
-                        {approval?.employee?.employee_name ||
-                          approval?.employee_name ||
-                          "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          color: "var(--accent-on-bg)",
-                          fontSize: "0.6875rem",
-                          fontWeight: 600,
-                          display: "block",
-                          mb: 0.5,
-                        }}>
-                        SUPERIOR NAME
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#000000ff",
-                          fontSize: "0.8125rem",
-                          fontWeight: 700,
-                        }}>
-                        {approval?.superior?.name ||
-                          approval?.superior_name ||
-                          "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          color: "var(--accent-on-bg)",
-                          fontSize: "0.6875rem",
-                          fontWeight: 600,
-                          display: "block",
-                          mb: 0.5,
-                        }}>
-                        DEPARTMENT
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#000000ff",
-                          fontSize: "0.8125rem",
-                          fontWeight: 700,
-                        }}>
-                        {approval?.employee?.department ||
-                          approval?.department ||
-                          "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-                  <Box sx={{ display: "flex", gap: 2, mb: 1.5 }}>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          color: "var(--accent-on-bg)",
-                          fontSize: "0.6875rem",
-                          fontWeight: 600,
-                          display: "block",
-                          mb: 0.5,
-                        }}>
-                        FROM POSITION
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#000000ff",
-                          fontSize: "0.8125rem",
-                          fontWeight: 700,
-                        }}>
-                        {approval?.from_position_title || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          color: "var(--accent-on-bg)",
-                          fontSize: "0.6875rem",
-                          fontWeight: 600,
-                          display: "block",
-                          mb: 0.5,
-                        }}>
-                        TO POSITION
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#000000ff",
-                          fontSize: "0.8125rem",
-                          fontWeight: 700,
-                        }}>
-                        {approval?.to_position_title || "N/A"}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          color: "var(--accent-on-bg)",
-                          fontSize: "0.6875rem",
-                          fontWeight: 600,
-                          display: "block",
-                          mb: 0.5,
-                        }}>
-                        DATE ASSESSED
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#000000ff",
-                          fontSize: "0.8125rem",
-                          fontWeight: 700,
-                        }}>
-                        {formatDate(approval?.date_assessed)}
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Box>
-              </Box>
+              <Section title="Assignment">
+                <ChangesTable
+                  rows={[
+                    {
+                      label: "Position",
+                      from: approval?.from_position_title,
+                      to: approval?.to_position_title,
+                    },
+                  ]}
+                />
+              </Section>
 
-              <Box
-                sx={{ backgroundColor: "var(--bg-paper)", px: 4, pt: 2, pb: 3, mb: 0 }}>
-                <Typography
-                  variant="subtitle2"
-                  sx={{
-                    fontWeight: 600,
-                    color: "var(--accent-on-bg)",
-                    mb: 1.5,
-                    fontSize: "0.875rem",
-                  }}>
-                  Assessment Details
-                </Typography>
+              {score?.sections?.length > 0 && (
+                <Section title="Score">
+                  <CatScoreTable score={score} />
+                </Section>
+              )}
 
-                {score?.sections?.length > 0 && <CatScoreTable score={score} />}
-
+              <Section
+                title={["Ratings", template?.name].filter(Boolean).join(" · ")}>
                 {sections.length > 0 ? (
                   <CatRatingsTable
                     sections={sections}
                     ratingScale={ratingScale}
+                    showCatOne={Boolean(approval?.cat1_summary)}
                   />
                 ) : (
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ textAlign: "center", py: 2 }}>
-                    No assessment details available
+                  <Typography sx={{ fontSize: "14px", color: "#9ca3af" }}>
+                    No assessment details
                   </Typography>
                 )}
-              </Box>
+              </Section>
 
-              {isProcessed && (
-                <Box
-                  sx={{
-                    textAlign: "center",
-                    py: 2,
-                    backgroundColor: "var(--bg-paper)",
-                    px: 4,
-                  }}>
-                  <Typography
-                    variant="h6"
-                    color="text.secondary"
-                    sx={{ fontSize: "1rem" }}>
-                    {pdpTwoAlreadyCreated
-                      ? "PDP II has been created."
-                      : "This Category 2 request has already been approved."}
-                  </Typography>
-                </Box>
+              {isProcessed && pdpTwoAlreadyCreated && (
+                <Typography
+                  sx={{ fontSize: "14px", color: "#4b5563", mt: 2.5 }}>
+                  PDP II has been created.
+                </Typography>
               )}
             </>
           )}
-        </DialogContent>
+        </Box>
 
-        <DialogActions
-          sx={{ px: 4.4, pb: 2, pt: 2, justifyContent: "flex-end", gap: 2 }}>
-          {!isLoadingData && !isProcessed && (
-            <>
-              <Button
-                onClick={handleReturn}
-                variant="contained"
-                sx={{
-                  backgroundColor: "#dc3545",
-                  color: "white",
-                  minWidth: "100px",
-                  height: "40px",
-                  fontSize: "0.875rem",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  borderRadius: 1,
-                  "&:hover": { backgroundColor: "#c82333" },
-                }}
-                disabled={isLoading}
-                startIcon={
-                  isLoading && actionType === "return" ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <CancelIcon />
-                  )
-                }>
-                {isLoading && actionType === "return"
-                  ? "Processing..."
-                  : "RETURN"}
-              </Button>
-              <Button
-                onClick={handleApprove}
-                variant="contained"
-                sx={{
-                  backgroundColor: "#28a745",
-                  color: "white",
-                  minWidth: "100px",
-                  height: "40px",
-                  fontSize: "0.875rem",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  borderRadius: 1,
-                  "&:hover": { backgroundColor: "#218838" },
-                }}
-                disabled={isLoading}
-                startIcon={
-                  isLoading && actionType === "approve" ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <CheckCircleIcon />
-                  )
-                }>
-                {isLoading && actionType === "approve"
-                  ? "Processing..."
-                  : "APPROVE"}
-              </Button>
-            </>
-          )}
+        {!isLoadingData && !isProcessed && (
+          <DecisionFooter
+            onReject={handleReturn}
+            rejectLabel="Return"
+            onApprove={handleApprove}
+            isLoading={isLoading}
+            actionType={actionType === "return" ? "reject" : actionType}
+          />
+        )}
 
-          {!isLoadingData && isProcessed && canCreatePdpTwo && (
-            <Button
+        {/* A side path, so outlined navy (STYLE.md, Reject vs Return). */}
+        {!isLoadingData && isProcessed && canCreatePdpTwo && (
+          <Box sx={DETAIL_FOOTER_SX}>
+            <NavyOutlinedButton
               onClick={handleCreatePdpTwo}
-              variant="contained"
-              sx={{
-                backgroundColor: "var(--palette-primary)",
-                color: "white",
-                minWidth: "140px",
-                height: "40px",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                textTransform: "uppercase",
-                borderRadius: 1,
-                "&:hover": { backgroundColor: "rgb(25, 48, 90)" },
-              }}
               disabled={isCreatingPdpTwo}
+              sx={{ width: "auto", px: 2.5 }}
               startIcon={
                 isCreatingPdpTwo ? (
                   <CircularProgress size={16} color="inherit" />
@@ -487,10 +246,10 @@ const CatTwoApprovalDialog = ({
                   <AddCircleOutlineIcon />
                 )
               }>
-              {isCreatingPdpTwo ? "Creating..." : "CREATE PDP II"}
-            </Button>
-          )}
-        </DialogActions>
+              {isCreatingPdpTwo ? "Creating..." : "Create PDP II"}
+            </NavyOutlinedButton>
+          </Box>
+        )}
       </Dialog>
 
       <Dialog
@@ -529,20 +288,20 @@ const CatTwoApprovalDialog = ({
             gutterBottom
             sx={{ fontSize: "0.875rem", mb: 2 }}>
             {confirmAction === "approve"
-              ? "Are you sure you want to Approve this Category 2 request?"
-              : "Are you sure you want to Return this Category 2 request?"}
+              ? "Are you sure you want to approve this Category 2 request?"
+              : "Are you sure you want to return this Category 2 request?"}
           </Typography>
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ fontSize: "0.8125rem", mb: 3 }}>
-            {approval?.developmental_assignment?.reference_number || "N/A"} ·{" "}
-            {approval?.employee_name || "N/A"}
+            sx={{ fontSize: "13px", mb: 3 }}>
+            {["Category 2", approval?.developmental_assignment?.reference_number ||
+              approval?.employee_name].filter(Boolean).join(" - ")}
           </Typography>
 
           {confirmAction === "return" && (
             <TextField
-              label="Correction Remarks"
+              label="Reason for Return"
               placeholder="Please provide correction remarks for returning this request..."
               value={correctionRemarks}
               onChange={(e) => {
@@ -572,11 +331,11 @@ const CatTwoApprovalDialog = ({
                 borderRadius: 2,
                 minWidth: 80,
                 height: "40px",
-                borderColor: "#dc3545",
-                color: "#dc3545",
+                borderColor: "#d1d5db",
+                color: "#4b5563",
                 "&:hover": {
-                  borderColor: "#c82333",
-                  backgroundColor: "rgba(220, 53, 69, 0.04)",
+                  borderColor: "#9ca3af",
+                  backgroundColor: "rgba(107, 114, 128, 0.04)",
                 },
               }}
               disabled={isLoading}>
@@ -662,11 +421,11 @@ const CatTwoApprovalDialog = ({
                 borderRadius: 2,
                 minWidth: 80,
                 height: "40px",
-                borderColor: "#dc3545",
-                color: "#dc3545",
+                borderColor: "#d1d5db",
+                color: "#4b5563",
                 "&:hover": {
-                  borderColor: "#c82333",
-                  backgroundColor: "rgba(220, 53, 69, 0.04)",
+                  borderColor: "#9ca3af",
+                  backgroundColor: "rgba(107, 114, 128, 0.04)",
                 },
               }}
               disabled={isCreatingPdpTwo}>

@@ -5,9 +5,12 @@ import {
   FormHelperText,
   Box,
   Avatar,
+  ButtonBase,
   IconButton,
+  Tooltip,
 } from "@mui/material";
-import { CloudUpload, Delete } from "@mui/icons-material";
+import { CloudUpload, Delete, Visibility } from "@mui/icons-material";
+import ImagePreviewDialog from "../../../../reusable-components/image-preview/ImagePreviewDialog";
 
 const ImageUploadField = ({
   control,
@@ -22,6 +25,7 @@ const ImageUploadField = ({
   const [imagePreview, setImagePreview] = useState(null);
   const [fileName, setFileName] = useState(null);
   const [isImageRemoved, setIsImageRemoved] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const watchedImage = watch ? watch("image") : null;
   const watchedImageFilename = watch ? watch("image_filename") : null;
@@ -111,7 +115,7 @@ const ImageUploadField = ({
           setImagePreview(
             `${
               import.meta.env.VITE_API_BASE_URL || ""
-            }/uploads/employees/${existingImageUrl}`
+            }/uploads/employees/${existingImageUrl}`,
           );
         } else {
           setImagePreview(null);
@@ -138,7 +142,7 @@ const ImageUploadField = ({
           setImagePreview(
             `${
               import.meta.env.VITE_API_BASE_URL || ""
-            }/uploads/employees/${existingImageUrl}`
+            }/uploads/employees/${existingImageUrl}`,
           );
         } else {
           setImagePreview(null);
@@ -229,6 +233,7 @@ const ImageUploadField = ({
             error={!!errors.image}
             sx={{
               width: "100%",
+              height: "100%", // match the e-signature box beside it
               position: "relative",
               "& .MuiFormHelperText-root": {
                 position: "absolute",
@@ -240,6 +245,7 @@ const ImageUploadField = ({
               sx={{
                 display: "flex",
                 alignItems: "center",
+                flex: 1,
                 border: errors.image
                   ? "2px dashed #d32f2f"
                   : "2px dashed var(--border-color)",
@@ -254,20 +260,27 @@ const ImageUploadField = ({
                         ? "#d32f2f"
                         : "#1976d2"
                       : errors.image
-                      ? "#d32f2f"
-                      : "var(--border-color)",
+                        ? "#d32f2f"
+                        : "var(--border-color)",
                 },
               }}>
               {displayImage && (
                 <Box sx={{ p: 1 }}>
-                  <Avatar
-                    src={displayImage}
-                    sx={{
-                      width: 40,
-                      height: 40,
-                      border: "1px solid var(--border-color)",
-                    }}
-                  />
+                  <Tooltip title="View photo">
+                    <ButtonBase
+                      aria-label="View photo"
+                      onClick={() => setPreviewOpen(true)}
+                      sx={{ borderRadius: "50%" }}>
+                      <Avatar
+                        src={displayImage}
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          border: "1px solid var(--border-color)",
+                        }}
+                      />
+                    </ButtonBase>
+                  </Tooltip>
                 </Box>
               )}
 
@@ -281,49 +294,76 @@ const ImageUploadField = ({
                   py: 1,
                   minHeight: "56px",
                   cursor:
-                    !isReadOnly && !isFieldDisabled ? "pointer" : "default",
+                    (!isReadOnly && !isFieldDisabled) || displayImage
+                      ? "pointer"
+                      : "default",
                 }}
                 onClick={() => {
                   if (!isReadOnly && !isFieldDisabled) {
                     document.getElementById("image-upload-input")?.click();
+                  } else if (displayImage) {
+                    // Read-only: clicking the file name shows the photo.
+                    setPreviewOpen(true);
                   }
                 }}>
-                <CloudUpload
-                  sx={{
-                    color: "#ff4400 !important",
-                    fontSize: "1.25rem",
-                    flexShrink: 0,
-                    fill: "#ff4400 !important",
-                  }}
-                />
+                {/* The upload arrow only where a photo can be uploaded. */}
+                {!isReadOnly && (
+                  <CloudUpload
+                    sx={{
+                      color: "#ff4400 !important",
+                      fontSize: "1.25rem",
+                      flexShrink: 0,
+                      fill: "#ff4400 !important",
+                    }}
+                  />
+                )}
 
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <div
-                    style={{
+                  {/* Plain text: a file name must never be rendered as HTML. */}
+                  <Box
+                    component="span"
+                    title={displayFileName || undefined}
+                    sx={{
                       fontSize: "0.875rem",
-                      color: "#888888",
+                      color: "var(--text-muted)",
                       textOverflow: "ellipsis",
                       overflow: "hidden",
                       whiteSpace: "nowrap",
                       display: "block",
                       lineHeight: 1.5,
-                      fontFamily: '"Roboto","Helvetica","Arial",sans-serif',
-                      fontWeight: 400,
-                    }}
-                    dangerouslySetInnerHTML={{
-                      __html: `<style>.upload-text-override { color: #888888 !important; }</style><span class="upload-text-override">${
-                        displayFileName ||
-                        (mode === "create"
-                          ? "Click here to Upload Employee Photo"
-                          : "No Photo Attached")
-                      }</span>`,
-                    }}
-                  />
+                    }}>
+                    {displayFileName ||
+                      (mode === "create"
+                        ? "Click here to Upload Employee Photo"
+                        : "No Photo Attached")}
+                  </Box>
                 </Box>
+                {displayImage && (
+                  <Tooltip title="View photo">
+                    <IconButton
+                      size="small"
+                      aria-label="View photo"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setPreviewOpen(true);
+                      }}
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        flexShrink: 0,
+                        color: "var(--accent-on-bg)",
+                        "& .MuiSvgIcon-root": { fontSize: "1.1rem" },
+                      }}>
+                      <Visibility />
+                    </IconButton>
+                  </Tooltip>
+                )}
                 {hasImage && !isReadOnly && (
                   <IconButton
                     size="small"
                     color="error"
+                    aria-label="Remove photo"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -360,6 +400,13 @@ const ImageUploadField = ({
             {errors.image && (
               <FormHelperText>{errors.image.message}</FormHelperText>
             )}
+
+            <ImagePreviewDialog
+              open={previewOpen && !!displayImage}
+              onClose={() => setPreviewOpen(false)}
+              src={displayImage}
+              title={displayFileName || "Employee photo"}
+            />
           </FormControl>
         );
       }}

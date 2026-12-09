@@ -1,25 +1,7 @@
 import SearchBar from "../../../reusable-components/table-search/TableSearch";
 import ConfirmDialog from "../../../reusable-components/confirm-dialog/ConfirmDialog";
 import React, { useState, useMemo, useCallback } from "react";
-import {
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Box,
-  Button,
-  useMediaQuery,
-  useTheme,
-  IconButton,
-  Menu,
-  MenuItem,
-  Chip,
-  Skeleton,
-  Tooltip,
-} from "@mui/material";
+import { Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Button, useMediaQuery, useTheme, IconButton, Menu, MenuItem, Chip, Skeleton, Tooltip } from "@mui/material";
 import ArchiveIcon from "@mui/icons-material/Archive";
 import AddIcon from "@mui/icons-material/Add";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
@@ -27,14 +9,12 @@ import EditIcon from "@mui/icons-material/Edit";
 import RestoreIcon from "@mui/icons-material/Restore";
 import { useSnackbar } from "notistack";
 import "../../GeneralStyle.scss";
-import {
-  useDeleteNationalitiesMutation,
-  useGetShowNationalitiesQuery,
-} from "../../../features/api/extras/nationalitiesApi";
+import { useDeleteNationalitiesMutation, useGetShowNationalitiesQuery } from "../../../features/api/extras/nationalitiesApi";
 import NationalitiesModal from "./NationalitiesModal";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const CustomSearchBar = (props) => (
   <SearchBar {...props} placeholder="Search nationalities..." />
@@ -48,7 +28,7 @@ const Nationalities = () => {
   const { enqueueSnackbar } = useSnackbar();
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState({});
@@ -140,8 +120,8 @@ const Nationalities = () => {
         { variant: "success", autoHideDuration: 2000 },
       );
       refetch();
-    } catch  {
-      enqueueSnackbar("Action failed. Please try again.", {
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "Action failed. Please try again."), {
         variant: "error",
         autoHideDuration: 2000,
       });

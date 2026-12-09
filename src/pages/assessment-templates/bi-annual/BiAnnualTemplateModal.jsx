@@ -7,7 +7,7 @@ import AssessmentTemplateDialog from "../shared/AssessmentTemplateDialog";
 import { DEFAULT_RATING_SCALE } from "../shared/assessmentTemplateUtils";
 
 const CONFIG = {
-  title: "Bi-Annual",
+  title: "Annual",
   type: "PERFORMANCE_EVALUATION",
   phase: "EVALUATION",
   target: "jobBand",

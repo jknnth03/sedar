@@ -35,6 +35,7 @@ import "../../pages/GeneralTable.scss";
 import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
 import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
 import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 import { TableSkeletonRows } from "../../reusable-components/skeletons/LoadingSkeletons";
 const Files = ({
@@ -49,7 +50,7 @@ const Files = ({
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10,
+    parseInt(queryParams?.rowsPerPage) || 25,
   );
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [employeeDetails, setEmployeeDetails] = useState(null);
@@ -207,8 +208,8 @@ const Files = ({
         setWizardInitialData(response?.result);
         setWizardMode(mode);
         setWizardOpen(true);
-      } catch {
-        enqueueSnackbar("Failed to load employee details", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load employee details"), {
           variant: "error",
           autoHideDuration: 2000,
         });
@@ -258,8 +259,8 @@ const Files = ({
         });
         refetch();
         handleWizardClose();
-      } catch {
-        enqueueSnackbar("Failed to update employee. Please try again.", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to update employee. Please try again."), {
           variant: "error",
           autoHideDuration: 3000,
         });
@@ -299,8 +300,8 @@ const Files = ({
         variant: "success",
         autoHideDuration: 2000,
       });
-    } catch {
-      enqueueSnackbar("Failed to download file. Please try again.", {
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "Failed to download file. Please try again."), {
         variant: "error",
         autoHideDuration: 3000,
       });
@@ -645,6 +646,7 @@ const Files = ({
             EMPLOYEE FILES DETAILS
           </Typography>
           <IconButton
+            aria-label="Close"
             onClick={handleDetailsDialogClose}
             sx={{
               color: "grey.500",

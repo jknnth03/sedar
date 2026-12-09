@@ -22,6 +22,10 @@ import RestoreIcon from "@mui/icons-material/Restore";
 import ShareLocationIcon from "@mui/icons-material/ShareLocation";
 import HomeRepairServiceIcon from "@mui/icons-material/HomeRepairService";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import { useSnackbar } from "notistack";
+import { useExportCatTemplatesMutation } from "../../../features/api/assessment-template/catTemplateFileApi";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import HeadcountPill from "./HeadcountPill";
 import JobRateToggle, { HIDDEN_JOB_RATE } from "./JobRateToggle";
@@ -64,6 +68,23 @@ const PositionsTable = ({
 }) => {
   const theme = useTheme();
   const [showJobRate, setShowJobRate] = useState(false);
+  const { enqueueSnackbar } = useSnackbar();
+  const [exportCatTemplates, { isLoading: isDownloadingCat }] =
+    useExportCatTemplatesMutation();
+
+  // B45: this position's title + band CAT template as an Excel file that
+  // imports back through "Import CAT templates" (only that title changes).
+  const handleDownloadCat = async (position) => {
+    handleMenuClose(position.id);
+    try {
+      await exportCatTemplates({ position_id: position.id }).unwrap();
+    } catch (error) {
+      enqueueSnackbar(
+        getApiErrorMessage(error, "Couldn't download the CAT template."),
+        { variant: "error", autoHideDuration: 4000 },
+      );
+    }
+  };
 
   const BOLD_COLUMNS = ["name", "superior"];
   const getCellTextStyle = (columnId) =>
@@ -341,6 +362,14 @@ const PositionsTable = ({
                 <MenuItem onClick={() => handleEditClick(position)}>
                   <EditIcon fontSize="small" sx={{ mr: 1 }} />
                   Edit
+                </MenuItem>
+              )}
+              {!position.deleted_at && (
+                <MenuItem
+                  disabled={isDownloadingCat}
+                  onClick={() => handleDownloadCat(position)}>
+                  <FileDownloadOutlinedIcon fontSize="small" sx={{ mr: 1 }} />
+                  Download CAT template
                 </MenuItem>
               )}
               <MenuItem onClick={(e) => handleArchiveRestoreClick(position, e)}>

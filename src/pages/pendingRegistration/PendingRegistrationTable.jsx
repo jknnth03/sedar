@@ -405,11 +405,11 @@ const PendingRegistrationTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage="" />
                   </Box>
@@ -421,6 +421,8 @@ const PendingRegistrationTable = ({
       </TableContainer>
 
       <Menu
+        // Keep clicks (incl. click-away) from reaching the row, which opens the record.
+        onClick={(e) => e.stopPropagation()}
         anchorEl={
           menuAnchor[Object.keys(menuAnchor).find((key) => menuAnchor[key])]
         }

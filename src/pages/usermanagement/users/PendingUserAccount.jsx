@@ -1,3 +1,4 @@
+import { statusChipColors } from "../../../styles/statusChip";
 import ConfirmDialog from "../../../reusable-components/confirm-dialog/ConfirmDialog";
 import { useState, useMemo, useCallback } from "react";
 import {
@@ -32,6 +33,7 @@ import {
   useGetShowUserQuery,
 } from "../../../features/api/usermanagement/userApi";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const ActiveUserAccount = ({
   page,
@@ -104,7 +106,6 @@ const ActiveUserAccount = ({
     setModalOpen(false);
   }, []);
 
-
   const handleArchiveRestoreConfirm = useCallback(async () => {
     if (!selectedUser) return;
     setIsLoading(true);
@@ -119,7 +120,7 @@ const ActiveUserAccount = ({
       refetch();
     } catch (error) {
       console.error("Archive/Restore error:", error);
-      enqueueSnackbar("Action failed. Please try again.", {
+      enqueueSnackbar(getApiErrorMessage(error, "Action failed. Please try again."), {
         variant: "error",
         autoHideDuration: 2000,
       });
@@ -129,7 +130,6 @@ const ActiveUserAccount = ({
       setIsLoading(false);
     }
   }, [deleteUser, enqueueSnackbar, refetch, selectedUser]);
-
 
   const handleMenuOpen = (event, user) => {
     setMenuAnchor(event.currentTarget);
@@ -173,9 +173,7 @@ const ActiveUserAccount = ({
           fontWeight: 600,
           fontSize: "0.6875rem",
           letterSpacing: "0.5px",
-          backgroundColor: config.bgColor,
-          color: config.color,
-          border: `1px solid ${config.color}33`,
+          ...statusChipColors(config.color),
         }}
       />
     );
@@ -213,7 +211,9 @@ const ActiveUserAccount = ({
                 </TableCell>
                 <TableCell sx={styles.columnStyles.position}>ROLE</TableCell>
                 <TableCell sx={styles.columnStyles.status}>STATUS</TableCell>
-                <TableCell sx={styles.columnStyles.action}>ACTION</TableCell>
+                <TableCell align="center" sx={styles.columnStyles.actions}>
+                  ACTION
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody
@@ -244,12 +244,13 @@ const ActiveUserAccount = ({
                           sx={{ borderRadius: "12px" }}
                         />
                       </TableCell>
-                      <TableCell>
+                      <TableCell align="center">
                         <Skeleton
                           animation="wave"
                           height={30}
                           width={30}
                           variant="circular"
+                          sx={{ mx: "auto" }}
                         />
                       </TableCell>
                     </TableRow>
@@ -339,7 +340,7 @@ const ActiveUserAccount = ({
                     <TableCell sx={styles.columnStyles.status}>
                       {renderStatusChip(user)}
                     </TableCell>
-                    <TableCell sx={styles.columnStyles.action}>
+                    <TableCell align="center" sx={styles.columnStyles.actions}>
                       <IconButton
                         onClick={(e) => handleMenuOpen(e, user)}
                         size="small"

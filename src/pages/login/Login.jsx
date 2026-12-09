@@ -167,7 +167,11 @@ const LoginPage = () => {
       }
     } catch (error) {
       setIsLoggingIn(false);
-      enqueueSnackbar(error?.data?.message || "Invalid Credentials", {
+      const message =
+        error?.status === "FETCH_ERROR"
+          ? "Can't reach the server. Check your connection and try again."
+          : error?.data?.message || "Invalid username or password.";
+      enqueueSnackbar(message, {
         variant: "error",
         autoHideDuration: 3000,
       });
@@ -180,6 +184,11 @@ const LoginPage = () => {
         minHeight: "100vh",
         background:
           "linear-gradient(135deg, #FF6B35 0%, #4A90E2 50%, #FF6B35 100%)",
+        // Same orange-blue gradient, dimmed for dark mode.
+        '[data-theme="dark"] &': {
+          background:
+            "linear-gradient(135deg, #5c2a17 0%, #1b3354 50%, #5c2a17 100%)",
+        },
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -243,7 +252,8 @@ const LoginPage = () => {
 
       <Box
         sx={{
-          background: "rgba(255, 255, 255, 0.95)",
+          // Follows light / dark mode like the rest of the app.
+          background: "var(--bg-paper)",
           borderRadius: "8px",
           boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
           display: "flex",
@@ -268,7 +278,7 @@ const LoginPage = () => {
         <Box
           sx={{
             flex: 1,
-            background: "linear-gradient(135deg, #f8f9ff 0%, #e8f0ff 100%)",
+            background: "var(--bg-subtle)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -313,7 +323,11 @@ const LoginPage = () => {
               sx={{
                 display: "flex",
                 alignItems: "center",
-                textAlign: "left",
+                justifyContent: "center",
+                // The navy wordmark turns light in dark mode, like the sidebar logo.
+                '[data-theme="dark"] & img': {
+                  filter: "brightness(0) invert(0.9)",
+                },
               }}>
               <img
                 src={logo}
@@ -353,7 +367,7 @@ const LoginPage = () => {
                   backgroundColor: "var(--bg-subtle)",
                   boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
                   "& fieldset": {
-                    borderColor: "#c6c6c6",
+                    borderColor: "var(--border-color)",
                     borderWidth: "1.5px",
                   },
                   "&:hover fieldset": {
@@ -385,7 +399,7 @@ const LoginPage = () => {
                   backgroundColor: "var(--bg-subtle)",
                   boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
                   "& fieldset": {
-                    borderColor: "#c6c6c6",
+                    borderColor: "var(--border-color)",
                     borderWidth: "1.5px",
                   },
                   "&:hover fieldset": {
@@ -406,7 +420,7 @@ const LoginPage = () => {
                       onClick={togglePasswordVisibility}
                       edge="end"
                       disabled={isLoggingIn}
-                      sx={{ color: "rgba(56, 56, 56, 1)" }}>
+                      sx={{ color: "var(--text-secondary)" }}>
                       {showPassword ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
@@ -437,7 +451,8 @@ const LoginPage = () => {
                   minWidth: "180px",
                   maxWidth: "200px",
                   "&:hover": {
-                    backgroundColor: "#1a2f5a",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--palette-primary) 85%, black)",
                     boxShadow: "none",
                   },
                   "&.Mui-disabled": {
@@ -487,11 +502,22 @@ const LoginPage = () => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: "#6c757d",
-                  fontSize: "0.875rem",
-                  lineHeight: 1.2,
+                  color: "var(--text-muted)",
+                  fontSize: "14px",
+                  lineHeight: 1.3,
+                  whiteSpace: "nowrap",
                 }}>
-                All rights reserved Copyrights © 2021
+                All rights reserved
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "var(--text-muted)",
+                  fontSize: "14px",
+                  lineHeight: 1.3,
+                  whiteSpace: "nowrap",
+                }}>
+                Copyright © 2025
               </Typography>
             </Box>
           </Box>

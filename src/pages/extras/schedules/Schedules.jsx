@@ -1,25 +1,7 @@
 import SearchBar from "../../../reusable-components/table-search/TableSearch";
 import ConfirmDialog from "../../../reusable-components/confirm-dialog/ConfirmDialog";
 import React, { useState, useMemo, useCallback } from "react";
-import {
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Box,
-  Button,
-  IconButton,
-  Menu,
-  MenuItem,
-  useTheme,
-  useMediaQuery,
-  Chip,
-  Skeleton,
-  Tooltip,
-} from "@mui/material";
+import { Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Button, IconButton, Menu, MenuItem, useTheme, useMediaQuery, Chip, Skeleton, Tooltip } from "@mui/material";
 import ArchiveIcon from "@mui/icons-material/Archive";
 import AddIcon from "@mui/icons-material/Add";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
@@ -27,14 +9,12 @@ import RestoreIcon from "@mui/icons-material/Restore";
 import EditIcon from "@mui/icons-material/Edit";
 import { useSnackbar } from "notistack";
 import "../../GeneralStyle.scss";
-import {
-  useDeleteSchedulesMutation,
-  useGetShowSchedulesQuery,
-} from "../../../features/api/extras/schedulesApi";
+import { useDeleteSchedulesMutation, useGetShowSchedulesQuery } from "../../../features/api/extras/schedulesApi";
 import ScheduleModal from "./SchedulesModal";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const CustomSearchBar = (props) => (
   <SearchBar {...props} placeholder="Search schedules..." />
@@ -48,7 +28,7 @@ const Schedule = () => {
   const isVerySmall = useMediaQuery("(max-width:369px)");
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchQuery, setSearchQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState({});
@@ -136,8 +116,8 @@ const Schedule = () => {
         { variant: "success", autoHideDuration: 2000 },
       );
       refetch();
-    } catch  {
-      enqueueSnackbar("Action failed. Please try again.", {
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "Action failed. Please try again."), {
         variant: "error",
         autoHideDuration: 2000,
       });

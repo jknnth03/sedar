@@ -18,12 +18,15 @@ import { useLazyGetAllDataChangeEmployeeQuery } from "../../../features/api/form
 import { useGetAllMovementTypesQuery } from "../../../features/api/extras/movementTypesApi";
 import { useGetAllMrfSubmissionsQuery } from "../../../features/api/forms/mrfApi";
 import DataChangeAttachmentFields from "./DataChangeAttachmentFields";
+import DataChangeReadView from "./DataChangeReadView";
+import ReevaluationFields from "./ReevaluationFields";
 import {
   textFieldStyles,
   labelWithRequired,
   containerStyles,
 } from "./DataChangeModalStyles";
 import { useGetAllShowSchedulesQuery } from "../../../features/api/extras/schedulesApi";
+import { ChangesTable, FactGrid } from "../../../reusable-components/detail/DetailParts";
 
 const JUSTIFICATION_MAX_LENGTH = 5000;
 
@@ -47,6 +50,11 @@ const movementTypeRequiresMrf = (type) => {
   return !EXCLUDED_MOVEMENT_TYPES.includes(name.toLowerCase());
 };
 
+// Concern 17: filed for many employees of a position at once (create only).
+export const isReevaluationType = (type) =>
+  (type?.name || type?.type_name || "").toLowerCase() ===
+  "re-evaluation of existing job";
+
 const movementTypeKeepsPosition = (type) => {
   const name = type?.name || type?.type_name;
   if (!name) return false;
@@ -67,6 +75,23 @@ const getPositionTitle = (position) => {
   );
 };
 
+// The employee and Position to an MRF fills (also the Pending tab's preset).
+export const getMrfFormValues = (item) => ({
+  employee_id: item
+    ? {
+        id: item.employee_id,
+        employee_name: item.employee_name,
+        full_name: item.employee_name,
+        position_id: item.from_position?.id,
+        position_title: getPositionTitle(item.from_position) || "N/A",
+        from_mrf: true,
+      }
+    : null,
+  to_position_id: item?.to_position
+    ? { ...item.to_position, name: getPositionTitle(item.to_position) }
+    : null,
+});
+
 const getLockedEmployeeValue = (employee) => {
   if (!employee) return "";
   const name = employee.employee_name || employee.full_name || "";
@@ -77,11 +102,16 @@ const getLockedEmployeeValue = (employee) => {
   return title ? `${name} · ${title}` : name;
 };
 
+// Missing values come through as "N/A"; facts show a muted dash instead.
+const clean = (value) => (value && value !== "N/A" ? value : "");
+
 const DataChangeModalFields = ({
   isLoading = false,
   mode = "create",
   onFormDataCreate,
   selectedEntry = null,
+  presetMrf = null,
+  batchError = null,
 }) => {
   const {
     control,
@@ -196,9 +226,21 @@ const DataChangeModalFields = ({
     return movementTypeRequiresMrf(item) ? `${name} · needs MRF` : name;
   };
 
+  // From the Pending tab the MRF is already picked, so only movement types
+  // that use an MRF are offered.
   const showMrfField = useMemo(
-    () => movementTypeRequiresMrf(watchedMovementType),
-    [watchedMovementType],
+    () =>
+      Boolean(presetMrf) ||
+      // Nothing picked yet: start like the Pending dialog (Movement Type | MRF).
+      !watchedMovementType ||
+      movementTypeRequiresMrf(watchedMovementType),
+    [presetMrf, watchedMovementType],
+  );
+
+  const movementTypeOptions = useMemo(
+    () =>
+      presetMrf ? movementTypes.filter(movementTypeRequiresMrf) : movementTypes,
+    [presetMrf, movementTypes],
   );
 
   const keepsPosition = useMemo(
@@ -301,12 +343,16 @@ const DataChangeModalFields = ({
 
   const handleMovementTypeChange = (item, onChange) => {
     const previousType = getValues("movement_type_id");
-    const requiredBefore = movementTypeRequiresMrf(previousType);
+    // No type yet = the MRF layout, so an MRF picked first is kept.
+    const requiredBefore =
+      !previousType || movementTypeRequiresMrf(previousType);
     const requiredAfter = movementTypeRequiresMrf(item);
     const keepsBefore = movementTypeKeepsPosition(previousType);
     const keepsAfter = movementTypeKeepsPosition(item);
 
     onChange(item);
+
+    if (presetMrf) return;
 
     if (requiredBefore !== requiredAfter) {
       setValue("approved_mrf_id", null, { shouldValidate: false });
@@ -326,32 +372,18 @@ const DataChangeModalFields = ({
   const handleMrfChange = (item, onChange) => {
     onChange(item);
 
-    if (!item) {
-      setValue("employee_id", null, { shouldValidate: false });
-      setValue("to_position_id", null, { shouldValidate: false });
-      return;
+    // B44: the MRF carries its movement type; it fills (and locks) the field.
+    if (item?.movement_type) {
+      setValue("movement_type_id", item.movement_type, {
+        shouldValidate: true,
+      });
     }
 
-    setValue(
-      "employee_id",
-      {
-        id: item.employee_id,
-        employee_name: item.employee_name,
-        full_name: item.employee_name,
-        position_id: item.from_position?.id,
-        position_title: getPositionTitle(item.from_position) || "N/A",
-        from_mrf: true,
-      },
-      { shouldValidate: true },
-    );
-
-    setValue(
-      "to_position_id",
-      item.to_position
-        ? { ...item.to_position, name: getPositionTitle(item.to_position) }
-        : null,
-      { shouldValidate: true },
-    );
+    const values = getMrfFormValues(item);
+    setValue("employee_id", values.employee_id, { shouldValidate: !!item });
+    setValue("to_position_id", values.to_position_id, {
+      shouldValidate: !!item,
+    });
   };
 
   useEffect(() => {
@@ -444,9 +476,41 @@ const DataChangeModalFields = ({
     }
   }, [mode, selectedEntry, setValue, triggerGetEmployees]);
 
+  const isBatch =
+    mode === "create" && isReevaluationType(watchedMovementType);
+
+  const savedBatch = Boolean(
+    selectedEntry?.result?.submittable?.batch_reference,
+  );
+
   const createFormData = useCallback(() => {
     const formData = new FormData();
     const values = getValues();
+
+    if (isBatch) {
+      formData.append("position_id", values.reeval_position?.id ?? "");
+      (values.reeval_employee_ids || []).forEach((id) =>
+        formData.append("employee_ids[]", id),
+      );
+      formData.append("to_job_level_id", values.reeval_job_level?.id ?? "");
+      if (values.reeval_schedule?.id) {
+        formData.append("to_schedule_id", values.reeval_schedule.id);
+      }
+      formData.append(
+        "effective_date",
+        values.effective_date
+          ? dayjs(values.effective_date).format("YYYY-MM-DD")
+          : "",
+      );
+      const remarks = String(values.reeval_remarks ?? "").trim();
+      if (remarks) formData.append("justification", remarks);
+      (values.attachments || []).forEach((attachment) => {
+        if (attachment?.file_attachment instanceof File) {
+          formData.append("attachments[]", attachment.file_attachment);
+        }
+      });
+      return formData;
+    }
 
     formData.append("form_id", 4);
 
@@ -475,13 +539,14 @@ const DataChangeModalFields = ({
       formData.append("approved_mrf_id", values.approved_mrf_id.id);
     }
 
-    // Optional, max 5000. Always sent (even empty) so it can be cleared on edit.
-    formData.append(
-      "justification",
-      String(values.justification ?? "")
-        .trim()
-        .slice(0, JUSTIFICATION_MAX_LENGTH),
-    );
+    // A re-evaluation record may have blank remarks: leave it out on edit
+    // (the update rejects an empty justification).
+    const justification = String(values.justification ?? "")
+      .trim()
+      .slice(0, JUSTIFICATION_MAX_LENGTH);
+    if (justification || !savedBatch) {
+      formData.append("justification", justification);
+    }
 
     if (values.attachments && Array.isArray(values.attachments)) {
       values.attachments.forEach((attachment, index) => {
@@ -499,7 +564,7 @@ const DataChangeModalFields = ({
     }
 
     return formData;
-  }, [getValues, showMrfField]);
+  }, [getValues, showMrfField, isBatch, savedBatch]);
 
   useEffect(() => {
     if (onFormDataCreate) {
@@ -550,143 +615,94 @@ const DataChangeModalFields = ({
           ?.sub_unit_name || "N/A"
       : displayEmployee?.sub_unit || "N/A";
 
-  const labelStyle = {
-    fontWeight: "bold",
-    color: "var(--accent-on-bg)",
-    marginBottom: 1.5,
-    fontSize: "0.6875rem",
-    textTransform: "uppercase",
-    letterSpacing: "0.5px",
-  };
-
-  const valueStyle = {
-    fontSize: "0.875rem",
-    fontWeight: 600,
-    lineHeight: 1.3,
-    color: "var(--text-primary)",
-    marginBottom: 2.5,
-  };
-
   const showEmployeeInfo =
     (watchedEmployee &&
       watchedEmployee.employee_name &&
       !watchedEmployee.from_mrf) ||
     isLoadingEmployeeData;
 
+  // When the MRF fills Employee and Position to (create / edit), show them as
+  // facts + a From → To table. The MRF row has the departments; an edit that
+  // only knows the MRF id falls back to the form values.
+  const watchedMrf = watch("approved_mrf_id");
+  const watchedToPosition = watch("to_position_id");
+  const watchedToScheduleId = watch("to_schedule_id");
+  const savedSubmittable = selectedEntry?.result?.submittable;
+  // Nothing picked yet = no To schedule (don't match undefined to undefined).
+  const toScheduleItem = watchedToScheduleId
+    ? schedules.find((item) => item.id === watchedToScheduleId) ||
+      (savedSubmittable?.to_schedule?.id === watchedToScheduleId
+        ? savedSubmittable.to_schedule
+        : null)
+    : null;
+  // The MRF fills them, so the inputs are hidden in MRF mode (create / edit).
+  const mrfMode = showMrfField && !isReadOnly;
+  const mrfFillsMove = mrfMode && !!watchedMrf;
+  const mrfMove = {
+    employee:
+      watchedMrf?.employee_name ||
+      watchedEmployee?.employee_name ||
+      watchedEmployee?.full_name ||
+      "",
+    fromPosition:
+      watchedMrf?.from_position?.title ||
+      clean(watchedEmployee?.position_title) ||
+      "",
+    toPosition:
+      watchedMrf?.to_position?.title || getPositionTitle(watchedToPosition),
+    fromDepartment: watchedMrf?.from_position?.department || "",
+    toDepartment: watchedMrf?.to_position?.department || "",
+    // B34: the employee's current schedule; an edit falls back to the saved one.
+    fromSchedule: getScheduleLabel(
+      watchedMrf?.from_schedule || savedSubmittable?.from_schedule || null,
+    ),
+    toSchedule: getScheduleLabel(toScheduleItem),
+  };
+
+  // Opened from the Pending tab and the MRF already has a movement type.
+  // Same when an MRF with a movement type is picked in the dialog; clearing the
+  // MRF unlocks it.
+  const lockedByMrf =
+    Boolean(presetMrf?.movement_type) ||
+    (mrfMode && Boolean(watchedMrf?.movement_type));
+
+  // Normal create / edit: the move as a From → To table, same as the MRF
+  // version above (the top facts are only for view).
+  const showMoveTable = !mrfMode && !isReadOnly && !!watchedEmployee;
+  const toCharging =
+    watchedToPosition && typeof watchedToPosition === "object"
+      ? watchedToPosition.charging?.name || ""
+      : "";
+
   const showJustificationField =
     !isReadOnly || String(watchedJustification ?? "").trim() !== "";
 
+  // View mode: a read layout (facts, From -> To table, files), not the form's
+  // greyed-out inputs (STYLE.md 3).
+  if (isReadOnly) {
+    return (
+      <DataChangeReadView
+        selectedEntry={selectedEntry}
+        mrfTitle={watchedMrf?.submission_title || ""}
+      />
+    );
+  }
+
   return (
     <Box>
-      {showEmployeeInfo ? (
+      {/* Filled in from the employee, so read facts, not inputs (STYLE.md 3b). */}
+      {showEmployeeInfo && isReadOnly ? (
         <Box sx={{ mb: 3, px: 2 }}>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                sm: "1fr",
-                md: "repeat(2, 1fr)",
-              },
-              "@media (min-width: 750px)": {
-                gridTemplateColumns: "repeat(2, 1fr)",
-              },
-              gap: 2,
-            }}>
-            <Box sx={{ padding: 2, border: "none", borderRadius: "4px" }}>
-              <Typography variant="subtitle2" sx={labelStyle}>
-                DEPARTMENT
-              </Typography>
-              {isLoadingEmployeeData ? (
-                <Skeleton
-                  variant="text"
-                  width="70%"
-                  height={24}
-                  sx={{ marginBottom: 2.5 }}
-                />
-              ) : (
-                <Typography variant="body2" sx={valueStyle}>
-                  {displayDepartment}
-                </Typography>
-              )}
-
-              <Typography variant="subtitle2" sx={labelStyle}>
-                CHARGING
-              </Typography>
-              {isLoadingEmployeeData ? (
-                <Skeleton
-                  variant="text"
-                  width="80%"
-                  height={24}
-                  sx={{ marginBottom: 2.5 }}
-                />
-              ) : (
-                <Typography variant="body2" sx={valueStyle}>
-                  {displayCharging}
-                </Typography>
-              )}
-
-              <Typography variant="subtitle2" sx={labelStyle}>
-                LOCATION
-              </Typography>
-              {isLoadingEmployeeData ? (
-                <Skeleton variant="text" width="50%" height={24} />
-              ) : (
-                <Typography
-                  variant="body2"
-                  sx={{ ...valueStyle, marginBottom: 0 }}>
-                  {displayLocation}
-                </Typography>
-              )}
-            </Box>
-
-            <Box sx={{ padding: 2, border: "none", borderRadius: "4px" }}>
-              <Typography variant="subtitle2" sx={labelStyle}>
-                POSITION FROM
-              </Typography>
-              {isLoadingEmployeeData ? (
-                <Skeleton
-                  variant="text"
-                  width="85%"
-                  height={24}
-                  sx={{ marginBottom: 2.5 }}
-                />
-              ) : (
-                <Typography variant="body2" sx={valueStyle}>
-                  {displayPositionFrom}
-                </Typography>
-              )}
-
-              <Typography variant="subtitle2" sx={labelStyle}>
-                SUB UNIT
-              </Typography>
-              {isLoadingEmployeeData ? (
-                <Skeleton
-                  variant="text"
-                  width="65%"
-                  height={24}
-                  sx={{ marginBottom: 2.5 }}
-                />
-              ) : (
-                <Typography variant="body2" sx={valueStyle}>
-                  {displaySubUnit}
-                </Typography>
-              )}
-
-              <Typography variant="subtitle2" sx={labelStyle}>
-                SCHEDULE
-              </Typography>
-              {isLoadingEmployeeData ? (
-                <Skeleton variant="text" width="60%" height={24} />
-              ) : (
-                <Typography
-                  variant="body2"
-                  sx={{ ...valueStyle, marginBottom: 0 }}>
-                  {displaySchedule}
-                </Typography>
-              )}
-            </Box>
-          </Box>
+          <FactGrid
+            facts={[
+              { label: "POSITION FROM", value: clean(displayPositionFrom) },
+              { label: "DEPARTMENT", value: clean(displayDepartment) },
+              { label: "SUB UNIT", value: clean(displaySubUnit) },
+              { label: "CHARGING", value: clean(displayCharging) },
+              { label: "LOCATION", value: clean(displayLocation) },
+              { label: "SCHEDULE", value: clean(displaySchedule) },
+            ]}
+          />
         </Box>
       ) : null}
 
@@ -722,7 +738,7 @@ const DataChangeModalFields = ({
                 rules={{ required: "Movement type is required" }}
                 render={({ field: { onChange, value } }) => (
                   <FormControl fullWidth error={!!errors.movement_type_id}>
-                    {isReadOnly ? (
+                    {isReadOnly || lockedByMrf ? (
                       <TextField
                         label="Movement Type"
                         value={value?.name || value?.type_name || ""}
@@ -736,7 +752,7 @@ const DataChangeModalFields = ({
                         onChange={(event, item) =>
                           handleMovementTypeChange(item, onChange)
                         }
-                        options={movementTypes}
+                        options={movementTypeOptions}
                         loading={movementTypesLoading}
                         getOptionLabel={getMovementTypeLabel}
                         isOptionEqualToValue={(option, value) =>
@@ -754,14 +770,7 @@ const DataChangeModalFields = ({
                               </span>
                             }
                             error={!!errors.movement_type_id}
-                            helperText={
-                              errors.movement_type_id?.message ||
-                              (value
-                                ? showMrfField
-                                  ? "Needs an MRF: the MRF fills Employee and Position to."
-                                  : "No MRF: pick the employee from your own list."
-                                : undefined)
-                            }
+                            helperText={errors.movement_type_id?.message}
                             fullWidth
                             sx={textFieldStyles.outlinedInput}
                             InputProps={{
@@ -792,6 +801,13 @@ const DataChangeModalFields = ({
               />
             )}
           </Box>
+
+          {isBatch && (
+            <ReevaluationFields
+              disabled={isLoading}
+              serverError={batchError}
+            />
+          )}
 
           {showMrfField && (
             <Box>
@@ -837,10 +853,7 @@ const DataChangeModalFields = ({
                                 </span>
                               }
                               error={!!errors.approved_mrf_id}
-                              helperText={
-                                errors.approved_mrf_id?.message ||
-                                "Pick the MRF HR filed for this move."
-                              }
+                              helperText={errors.approved_mrf_id?.message}
                               fullWidth
                               sx={textFieldStyles.outlinedInput}
                               InputProps={{
@@ -878,6 +891,40 @@ const DataChangeModalFields = ({
             </Box>
           )}
 
+          {/* Filled in by the MRF: read facts and a From → To table instead of
+              greyed-out inputs (STYLE.md 3b). */}
+          {mrfFillsMove && (
+            <Box sx={{ gridColumn: "1 / -1", mt: 0.5, mb: 1 }}>
+              <FactGrid
+                facts={[{ label: "EMPLOYEE", value: mrfMove.employee }]}
+              />
+              <Box sx={{ mt: 2 }}>
+                <ChangesTable
+                  rows={[
+                    {
+                      label: "Position",
+                      from: mrfMove.fromPosition,
+                      to: mrfMove.toPosition,
+                    },
+                    (mrfMove.fromDepartment || mrfMove.toDepartment) && {
+                      label: "Department",
+                      from: mrfMove.fromDepartment,
+                      to: mrfMove.toDepartment,
+                    },
+                    // "—" and greyed until a Schedule To is picked.
+                    (mrfMove.fromSchedule || mrfMove.toSchedule) && {
+                      label: "Schedule",
+                      from: mrfMove.fromSchedule,
+                      to: mrfMove.toSchedule,
+                      unchanged: !mrfMove.toSchedule,
+                    },
+                  ]}
+                />
+              </Box>
+            </Box>
+          )}
+
+          {!mrfMode && !isBatch && (
           <Box>
             {isLoadingEmployeeData ? (
               <Skeleton variant="rounded" width="100%" height={56} />
@@ -977,8 +1024,10 @@ const DataChangeModalFields = ({
               />
             )}
           </Box>
+          )}
 
-          <Box>
+          {!mrfMode && !isBatch && (
+          <Box sx={{ gridColumn: "1 / -1" }}>
             {isLoadingEmployeeData ? (
               <Skeleton variant="rounded" width="100%" height={56} />
             ) : (
@@ -1128,7 +1177,36 @@ const DataChangeModalFields = ({
               />
             )}
           </Box>
+          )}
 
+          {showMoveTable && !isBatch && (
+            <Box sx={{ gridColumn: "1 / -1", mt: 0.5, mb: 1 }}>
+              <ChangesTable
+                rows={[
+                  {
+                    label: "Position",
+                    from: clean(displayPositionFrom),
+                    to: getPositionTitle(watchedToPosition),
+                    unchanged: !watchedToPosition,
+                  },
+                  {
+                    label: "Department",
+                    from: clean(displayCharging),
+                    to: toCharging,
+                    unchanged: !toCharging,
+                  },
+                  {
+                    label: "Schedule",
+                    from: clean(displaySchedule),
+                    to: getScheduleLabel(toScheduleItem),
+                    unchanged: !toScheduleItem,
+                  },
+                ]}
+              />
+            </Box>
+          )}
+
+          {!isBatch && (
           <Box>
             {isLoadingEmployeeData ? (
               <Skeleton variant="rounded" width="100%" height={56} />
@@ -1162,6 +1240,9 @@ const DataChangeModalFields = ({
             )}
           </Box>
 
+          )}
+
+          {!isBatch && (
           <Box>
             {isLoadingEmployeeData ? (
               <Skeleton variant="rounded" width="100%" height={56} />
@@ -1169,8 +1250,9 @@ const DataChangeModalFields = ({
               <Controller
                 name="to_schedule_id"
                 control={control}
+                rules={{ required: "Schedule to is required" }}
                 render={({ field: { onChange, value } }) => (
-                  <FormControl fullWidth>
+                  <FormControl fullWidth error={!!errors.to_schedule_id}>
                     {isReadOnly ? (
                       <TextField
                         label="Schedule To"
@@ -1205,7 +1287,14 @@ const DataChangeModalFields = ({
                         renderInput={(params) => (
                           <TextField
                             {...params}
-                            label="Schedule To"
+                            label={
+                              <span>
+                                Schedule To{" "}
+                                <span style={labelWithRequired}>*</span>
+                              </span>
+                            }
+                            error={!!errors.to_schedule_id}
+                            helperText={errors.to_schedule_id?.message}
                             fullWidth
                             sx={textFieldStyles.outlinedInput}
                             InputProps={{
@@ -1242,7 +1331,9 @@ const DataChangeModalFields = ({
             )}
           </Box>
 
-          {showJustificationField && (
+          )}
+
+          {showJustificationField && !isBatch && (
             <Box sx={{ gridColumn: "1 / -1" }}>
               {isLoadingEmployeeData ? (
                 <Skeleton variant="rounded" width="100%" height={90} />
@@ -1252,6 +1343,13 @@ const DataChangeModalFields = ({
                   control={control}
                   defaultValue=""
                   rules={{
+                    // B48: required on create / edit / resubmit. Not in view,
+                    // so older read-only records don't block other forms.
+                    validate: (value) =>
+                      isReadOnly ||
+                      savedBatch ||
+                      String(value ?? "").trim() !== "" ||
+                      "A justification is required for a data change.",
                     maxLength: {
                       value: JUSTIFICATION_MAX_LENGTH,
                       message: `Justification must not exceed ${JUSTIFICATION_MAX_LENGTH} characters.`,
@@ -1261,7 +1359,16 @@ const DataChangeModalFields = ({
                     <TextField
                       {...field}
                       value={field.value ?? ""}
-                      label="Justification"
+                      label={
+                        isReadOnly || savedBatch ? (
+                          "Justification"
+                        ) : (
+                          <span>
+                            Justification{" "}
+                            <span style={labelWithRequired}>*</span>
+                          </span>
+                        )
+                      }
                       fullWidth
                       multiline
                       minRows={3}

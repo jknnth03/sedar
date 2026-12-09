@@ -1,25 +1,26 @@
 // Empty-state for tables, in theme colors (works in light and dark mode).
 
-$width: min(320px, 80vw);
+$width: min(440px, 86vw);
 
 .no-data {
   // Sticky + left keeps it centered in the visible part of a wide table.
   position: sticky;
   left: calc(50% - (#{$width} / 2));
+  right: calc(50% - (#{$width} / 2));
   width: $width;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 32px 16px 36px;
+  padding: 40px 16px 48px;
   font-family: "Poppins", sans-serif;
   animation: no-data-in 0.35s ease both;
 
   &__art {
-    width: 180px;
+    width: clamp(200px, 24vw, 280px);
     max-width: 100%;
     height: auto;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
     overflow: visible;
   }
 
@@ -112,15 +113,15 @@ $width: min(320px, 80vw);
 
   &__title {
     font-family: "Poppins", sans-serif !important;
-    font-size: 0.95rem !important;
+    font-size: 1.2rem !important;
     font-weight: 600 !important;
     color: var(--text-primary);
-    margin: 0 0 2px !important;
+    margin: 0 0 6px !important;
   }
 
   &__text {
     font-family: "Poppins", sans-serif !important;
-    font-size: 0.78rem !important;
+    font-size: 0.9rem !important;
     color: var(--text-muted);
     margin: 0 !important;
   }
@@ -152,4 +153,20 @@ $width: min(320px, 80vw);
   .no-data__lens {
     animation: none;
   }
+}
+
+// When a table shows the empty state, stretch the table to fill its area and
+// center the empty-state cell vertically, so it sits in the middle of the
+// visible table body on every page (the header row keeps its own height).
+.MuiTableContainer-root:has(.no-data) > table {
+  height: 100%;
+}
+
+.MuiTableContainer-root:has(.no-data) > table > thead > tr {
+  height: 1px;
+}
+
+.MuiTableCell-root:has(> .no-data),
+.MuiTableCell-root:has(> * > .no-data) {
+  vertical-align: middle;
 }

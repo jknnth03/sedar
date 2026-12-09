@@ -281,7 +281,9 @@ export const modalStyles = {
 
 export const formStyles = {
   container: {
-    paddingTop: "12px",
+    // MUI drops the content's top padding under a title, so the first row's
+    // floating labels need this room to clear the header line.
+    paddingTop: "20px",
     width: "100%",
     boxSizing: "border-box",
   },

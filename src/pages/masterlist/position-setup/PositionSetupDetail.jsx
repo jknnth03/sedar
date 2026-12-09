@@ -1,3 +1,4 @@
+import { statusChipColors } from "../../../styles/statusChip";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import {
   Autocomplete,
@@ -60,7 +61,6 @@ import {
   SETUP_STATUS_CHIP,
 } from "./positionSetupUtils";
 
-
 const primaryButtonSx = {
   backgroundColor: "var(--palette-primary)",
   fontWeight: 600,
@@ -77,7 +77,10 @@ const outlinedButtonSx = {
   letterSpacing: "0.5px",
   whiteSpace: "nowrap",
   backgroundColor: "var(--bg-paper)",
-  "&:hover": { borderColor: "var(--accent-on-bg)", backgroundColor: "var(--bg-subtle)" },
+  "&:hover": {
+    borderColor: "var(--accent-on-bg)",
+    backgroundColor: "var(--bg-subtle)",
+  },
 };
 
 const APPLY_DISABLED_TEXT = {
@@ -90,10 +93,10 @@ const ACTION_OPTIONS = ["NEW", "CHANGED", "REMOVED"].map((name) => ({
 }));
 
 const ACTION_CHIP = {
-  NEW: { backgroundColor: "#e6f4ea", color: "#1e7a3c" },
-  CHANGED: { backgroundColor: "#fdf3d8", color: "#8a6100" },
-  REMOVED: { backgroundColor: "#fdecea", color: "#d32f2f" },
-  REMOVE: { backgroundColor: "#fdecea", color: "#d32f2f" },
+  NEW: statusChipColors("#1e7a3c"),
+  CHANGED: statusChipColors("#8a6100"),
+  REMOVED: statusChipColors("#d32f2f"),
+  REMOVE: statusChipColors("#d32f2f"),
 };
 
 const columns = [
@@ -476,7 +479,8 @@ const PositionSetupDetail = ({ open, year, onClose }) => {
           <Box sx={{ display: "flex", flexDirection: "column" }}>
             <span>{item.headcount ?? 0}</span>
             {changed && (
-              <Typography sx={{ fontSize: "0.6875rem", color: "text.secondary" }}>
+              <Typography
+                sx={{ fontSize: "0.6875rem", color: "text.secondary" }}>
                 prev {item.live_headcount}
               </Typography>
             )}
@@ -558,11 +562,16 @@ const PositionSetupDetail = ({ open, year, onClose }) => {
                 columnGap: 1,
               }}>
               <Typography
-                sx={{ fontSize: "1.125rem", fontWeight: 700, color: "var(--accent-on-bg)" }}>
+                sx={{
+                  fontSize: "1.125rem",
+                  fontWeight: 700,
+                  color: "var(--accent-on-bg)",
+                }}>
                 {item.value ?? "—"}
               </Typography>
               {item.sub && (
-                <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
+                <Typography
+                  sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
                   {item.sub}
                 </Typography>
               )}
@@ -923,7 +932,10 @@ const PositionSetupDetail = ({ open, year, onClose }) => {
               disabled={!canAct || isExporting}
               startIcon={
                 isExporting ? (
-                  <CircularProgress size={16} sx={{ color: "var(--accent-on-bg)" }} />
+                  <CircularProgress
+                    size={16}
+                    sx={{ color: "var(--accent-on-bg)" }}
+                  />
                 ) : (
                   <FileDownloadOutlinedIcon />
                 )
@@ -1136,7 +1148,12 @@ const PositionSetupDetail = ({ open, year, onClose }) => {
         fullWidth
         maxWidth="xs"
         PaperProps={{ sx: { borderRadius: "10px" } }}>
-        <DialogTitle sx={{ color: "var(--accent-on-bg)", fontWeight: 700, fontSize: "1rem" }}>
+        <DialogTitle
+          sx={{
+            color: "var(--accent-on-bg)",
+            fontWeight: 700,
+            fontSize: "1rem",
+          }}>
           {activeConfig?.title}
         </DialogTitle>
         <DialogContent>

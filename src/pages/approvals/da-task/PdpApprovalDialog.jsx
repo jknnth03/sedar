@@ -1,4 +1,3 @@
-import { FormSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
 import { useState } from "react";
 import {
   Alert,
@@ -9,24 +8,19 @@ import {
   Typography,
   TextField,
   Button,
-  IconButton,
   Box,
   CircularProgress,
 } from "@mui/material";
-import AssignmentIcon from "@mui/icons-material/Assignment";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
-import CloseIcon from "@mui/icons-material/Close";
 import HelpIcon from "@mui/icons-material/Help";
-import { PdpSummary } from "../../developmental-assignment/pdp/PdpContent";
-import PdpView from "../../developmental-assignment/pdp/PdpView";
+import PdpView, { PdpOneTabs } from "../../developmental-assignment/pdp/PdpView";
 import {
-  StyledDialog,
-  StyledDialogActions,
-  StyledDialogContent,
-  StyledDialogTitle,
-} from "../../developmental-assignment/pdp/PdpModalStyles";
-
+  DETAIL_BODY_SX,
+  DETAIL_PAPER_SX,
+  DecisionFooter,
+  DetailHeader,
+  DetailLoading,
+} from "../../../reusable-components/detail/DetailParts";
+import { FormSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
 
 // Used by the PDP and PDP 2 approvals. `approval` is empty until its details are loaded.
 const PdpApprovalDialog = ({
@@ -92,94 +86,53 @@ const PdpApprovalDialog = ({
 
   return (
     <>
-      <StyledDialog open={open} onClose={handleClose} maxWidth="lg" fullWidth>
-        <StyledDialogTitle component="div">
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <AssignmentIcon sx={{ color: "var(--accent-on-bg)" }} />
-            <Typography variant="h6" component="h2">
-              VIEW {label} REQUEST
-            </Typography>
-          </Box>
-          <IconButton aria-label="Close" onClick={handleClose}>
-            <CloseIcon sx={{ fontSize: "1.125rem" }} />
-          </IconButton>
-        </StyledDialogTitle>
+      <Dialog
+        open={open}
+        onClose={handleClose}
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="Performance development plan"
+          title={[label, approval?.employee_name].filter(Boolean).join(" · ")}
+          status={approval?.status?.replace(/_/g, " ")}
+          meta={
+            approval
+              ? [
+                  approval.developmental_assignment?.reference_number,
+                  approval.superior_name &&
+                    `Superior: ${approval.superior_name}`,
+                ]
+              : []
+          }
+          onClose={handleClose}
+          closeDisabled={isLoading}
+        />
 
-        {approval && (
-          <PdpSummary task={approval} superior={approval.superior_name} />
-        )}
-
-        <StyledDialogContent>
+        <Box sx={DETAIL_BODY_SX}>
           {approval ? (
-            <PdpView task={approval} />
+            <PdpOneTabs task={approval}>
+              <PdpView task={approval} />
+            </PdpOneTabs>
           ) : hasError ? (
             <Alert severity="error">
               Failed to load {label} details. Please try again.
             </Alert>
           ) : (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-              <FormSkeleton fields={6} />
-            </Box>
+            <DetailLoading />
           )}
-        </StyledDialogContent>
+        </Box>
 
         {canAct && (
-          <StyledDialogActions sx={{ gap: 1 }}>
-            <Button
-              onClick={handleReturn}
-              variant="contained"
-              sx={{
-                backgroundColor: "#dc3545",
-                color: "white",
-                minWidth: "100px",
-                height: "40px",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                textTransform: "uppercase",
-                borderRadius: 1,
-                "&:hover": { backgroundColor: "#c82333" },
-              }}
-              disabled={isLoading}
-              startIcon={
-                isLoading && actionType === "return" ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : (
-                  <CancelIcon />
-                )
-              }>
-              {isLoading && actionType === "return"
-                ? "Processing..."
-                : "RETURN"}
-            </Button>
-            <Button
-              onClick={handleApprove}
-              variant="contained"
-              sx={{
-                backgroundColor: "#28a745",
-                color: "white",
-                minWidth: "100px",
-                height: "40px",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                textTransform: "uppercase",
-                borderRadius: 1,
-                "&:hover": { backgroundColor: "#218838" },
-              }}
-              disabled={isLoading}
-              startIcon={
-                isLoading && actionType === "approve" ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : (
-                  <CheckCircleIcon />
-                )
-              }>
-              {isLoading && actionType === "approve"
-                ? "Processing..."
-                : "APPROVE"}
-            </Button>
-          </StyledDialogActions>
+          <DecisionFooter
+            onReject={handleReturn}
+            rejectLabel="Return"
+            onApprove={handleApprove}
+            isLoading={isLoading}
+            actionType={actionType === "return" ? "reject" : actionType}
+          />
         )}
-      </StyledDialog>
+      </Dialog>
 
       <Dialog
         open={confirmOpen}
@@ -217,14 +170,16 @@ const PdpApprovalDialog = ({
             gutterBottom
             sx={{ fontSize: "0.875rem", mb: 2 }}>
             {confirmAction === "approve"
-              ? `Are you sure you want to Approve this ${label} request?`
-              : `Are you sure you want to Return this ${label} request?`}
+              ? `Are you sure you want to approve this ${label} request?`
+              : `Are you sure you want to return this ${label} request?`}
           </Typography>
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ fontSize: "0.8125rem", mb: 3 }}>
-            {label} Request ID: {approval?.id || "N/A"}
+            sx={{ fontSize: "13px", mb: 3 }}>
+            {[label, approval?.developmental_assignment?.reference_number]
+              .filter(Boolean)
+              .join(" - ")}
           </Typography>
 
           {confirmAction === "return" && (
@@ -257,11 +212,11 @@ const PdpApprovalDialog = ({
                 borderRadius: 2,
                 minWidth: 80,
                 height: "40px",
-                borderColor: "#dc3545",
-                color: "#dc3545",
+                borderColor: "#d1d5db",
+                color: "#4b5563",
                 "&:hover": {
-                  borderColor: "#c82333",
-                  backgroundColor: "rgba(220, 53, 69, 0.04)",
+                  borderColor: "#9ca3af",
+                  backgroundColor: "rgba(107, 114, 128, 0.04)",
                 },
               }}
               disabled={isLoading}>

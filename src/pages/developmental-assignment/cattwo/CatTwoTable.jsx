@@ -1,3 +1,4 @@
+import { statusChipColors } from "../../../styles/statusChip";
 import { useMemo } from "react";
 import {
   Table,
@@ -124,7 +125,7 @@ const CatTwoTable = ({
     if (!dateString) return "N/A";
     try {
       return format(parseISO(dateString), "MMM dd, yyyy");
-    } catch  {
+    } catch {
       return "Invalid Date";
     }
   };
@@ -288,9 +289,7 @@ const CatTwoTable = ({
                         label={statusInfo.label}
                         size="small"
                         sx={{
-                          backgroundColor: statusInfo.bg,
-                          color: statusInfo.color,
-                          border: `1px solid ${statusInfo.color}`,
+                          ...statusChipColors(statusInfo.color),
                           fontWeight: 600,
                           fontSize: "0.6875rem",
                           height: "24px",
@@ -320,6 +319,7 @@ const CatTwoTable = ({
                 rowSpan={999}
                 align="center"
                 sx={{
+                  position: "relative",
                   height: "100%",
                   verticalAlign: "middle",
                   border: "none",
@@ -333,11 +333,11 @@ const CatTwoTable = ({
                 }}>
                 <Box
                   sx={{
-                    position: "fixed",
-                    left: "62%",
-                    top: "64%",
-                    transform: "translate(-50%, -50%)",
-                    zIndex: 1,
+                    position: "absolute",
+                    inset: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}>
                   <NoDataFound message="" subMessage="" />
                 </Box>

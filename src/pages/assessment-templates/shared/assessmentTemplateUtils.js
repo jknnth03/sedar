@@ -25,6 +25,7 @@ export const toForm = (template, defaultRatingScale) => ({
   positions: (template?.positions ?? []).map((position) => ({
     id: position.id,
     name: position.title_name ?? "",
+    code: position.code ?? "",
     details: position.title_with_unit ?? "",
   })),
   jobBand: template?.job_band ?? null,

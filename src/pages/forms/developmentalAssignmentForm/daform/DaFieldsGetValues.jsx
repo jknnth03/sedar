@@ -59,6 +59,9 @@ export const getViewEditModeFormData = (selectedEntry) => {
       distribution_percentage: obj.distribution_percentage || 0,
       deliverable: obj.deliverable || "",
       target_percentage: obj.target_percentage || 0,
+      column_1: obj.column_1 ?? null,
+      column_2: obj.column_2 ?? null,
+      column_3: obj.column_3 ?? null,
       actual_performance: obj.actual_performance || null,
       remarks: obj.remarks || "",
     })),
@@ -88,6 +91,9 @@ export const formatFormDataForSubmission = (formData) => {
       distribution_percentage: Number(kpi.distribution_percentage) || 0,
       deliverable: kpi.deliverable || "",
       target_percentage: Number(kpi.target_percentage) || 0,
+      column_1: kpi.column_1 ?? null,
+      column_2: kpi.column_2 ?? null,
+      column_3: kpi.column_3 ?? null,
       actual_performance: kpi.actual_performance
         ? Number(kpi.actual_performance)
         : null,

@@ -81,7 +81,7 @@ export const PrintDialog = ({ open, printData, onClose }) => {
             alignItems: "center",
           }}>
           <Typography variant="h6">Print MDA Form</Typography>
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseIcon />
           </IconButton>
         </Box>

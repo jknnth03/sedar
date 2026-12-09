@@ -227,7 +227,7 @@ const mdaRecommendationApi = sedarApi
           }
 
           if (da_stage) {
-            queryParams.append("da_stage", da_stage);
+            queryParams.append("stage", da_stage);
           }
 
           Object.entries(otherParams).forEach(([key, value]) => {

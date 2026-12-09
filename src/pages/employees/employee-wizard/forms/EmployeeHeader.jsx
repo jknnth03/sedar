@@ -278,6 +278,8 @@ const EmployeeHeader = ({
         px: 2.5,
         py: 1.5,
         mb: 3,
+        // Same side inset as the fields under it (each step wraps them in px: 2).
+        mx: 2,
       }}>
       <Avatar
         src={imageUrl}
@@ -286,8 +288,9 @@ const EmployeeHeader = ({
           width: 64,
           height: 64,
           flexShrink: 0,
-          bgcolor: "var(--palette-primary)",
-          color: "#fff !important",
+          bgcolor: "rgb(33, 61, 112)",
+          // "&&&" outweighs the wizard's `* { color: inherit !important }` (Employee.scss).
+          "&&&": { color: "#fff !important" },
           fontSize: "1.25rem",
           fontWeight: 600,
           "& img": { objectPosition: "top" },

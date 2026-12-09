@@ -28,6 +28,7 @@ import EvaluationFormForApproval from "./EvaluationFormForApproval";
 import EvaluationFormAwaitingResubmission from "./EvaluationFormAwaitingResubmission";
 import EvaluationFormRejected from "./EvaluationFormRejected";
 import EvaluationFormCancelled from "./EvaluationFormCancelled";
+import ProbationaryEmployeesTab from "./ProbationaryEmployeesTab";
 import EvaluationFormModal from "./EvaluationFormModal";
 import DateFilterDialog from "../../../../reusable-components/date-filter/DateFilterDialog";
 import {
@@ -74,17 +75,19 @@ const EvaluationForm = () => {
   const [currentParams, setQueryParams] = useRememberQueryParams();
 
   const tabMap = {
-    0: "ForApproval",
-    1: "AwaitingResubmission",
-    2: "Rejected",
-    3: "Cancelled",
+    0: "ProbationaryEmployees",
+    1: "ForApproval",
+    2: "AwaitingResubmission",
+    3: "Rejected",
+    4: "Cancelled",
   };
 
   const reverseTabMap = {
-    ForApproval: 0,
-    AwaitingResubmission: 1,
-    Rejected: 2,
-    Cancelled: 3,
+    ProbationaryEmployees: 0,
+    ForApproval: 1,
+    AwaitingResubmission: 2,
+    Rejected: 3,
+    Cancelled: 4,
   };
 
   const [activeTab, setActiveTab] = useState(
@@ -101,6 +104,9 @@ const EvaluationForm = () => {
   const [modalMode, setModalMode] = useState("create");
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+  // Concern 16: a 422 on employee_id ("Month 2 evaluation opens on ...")
+  // shows at the top of the dialog.
+  const [saveError, setSaveError] = useState(null);
 
   const [createProbationaryEvaluation] =
     useCreateProbationaryEvaluationMutation();
@@ -172,6 +178,7 @@ const EvaluationForm = () => {
   const handleAddNew = useCallback(() => {
     setSelectedEntry(null);
     setModalMode("create");
+    setSaveError(null);
     methods.reset();
     setModalOpen(true);
   }, [methods]);
@@ -181,6 +188,7 @@ const EvaluationForm = () => {
     setSelectedEntry(null);
     setModalMode("create");
     setModalLoading(false);
+    setSaveError(null);
     methods.reset();
   }, [methods]);
 
@@ -226,6 +234,7 @@ const EvaluationForm = () => {
   const handleSave = useCallback(
     async (formData, mode, entryId) => {
       setModalLoading(true);
+      setSaveError(null);
 
       try {
         let result;
@@ -255,6 +264,14 @@ const EvaluationForm = () => {
 
         handleCloseModal();
       } catch (error) {
+        const employeeError = error?.data?.errors?.employee_id;
+        if (employeeError) {
+          setSaveError(
+            Array.isArray(employeeError) ? employeeError[0] : employeeError,
+          );
+          return;
+        }
+
         let errorMessage =
           mode === "edit"
             ? "Failed to update Probationary Evaluation. Please try again."
@@ -284,6 +301,16 @@ const EvaluationForm = () => {
 
   const tabsData = useMemo(
     () => [
+      {
+        label: "PROBATIONARY EMPLOYEES",
+        component: (
+          <ProbationaryEmployeesTab
+            key="probationary-employees"
+            searchQuery={debouncedSearchQuery}
+          />
+        ),
+        badgeCount: 0,
+      },
       {
         label: "FOR APPROVAL",
         component: (
@@ -527,6 +554,7 @@ const EvaluationForm = () => {
             isLoading={modalLoading}
             mode={modalMode}
             onModeChange={handleModeChange}
+            saveError={saveError}
           />
         </Box>
       </FormProvider>

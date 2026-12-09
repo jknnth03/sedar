@@ -79,7 +79,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
         const urlParts = position.position_attachment.split("/");
         const filename = urlParts[urlParts.length - 1];
         return decodeURIComponent(filename.split("?")[0]);
-      } catch  {
+      } catch {
         return position.position_attachment;
       }
     }
@@ -406,6 +406,7 @@ const PositionDialog = ({ open, onClose, position, type = "attachment" }) => {
           {getDialogTitle()}
         </Typography>
         <IconButton
+          aria-label="Close"
           onClick={handleClose}
           size="small"
           sx={{

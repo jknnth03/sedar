@@ -30,6 +30,7 @@ import {
   getViewEditModeFormData,
 } from "./DARecommendationGetValues";
 import * as styles from "../daform/DAFormModal.styles";
+import { getApiErrorMessage } from "../../../../utils/apiError";
 
 const DARecommendationModal = ({
   open = false,
@@ -250,8 +251,8 @@ const DARecommendationModal = ({
         try {
           setIsUpdating(true);
           await handlerToUse(formattedData, entryId);
-        } catch {
-          alert("Failed to submit. Please try again.");
+        } catch (error) {
+          alert(getApiErrorMessage(error, "Failed to submit. Please try again."));
         } finally {
           setIsUpdating(false);
         }
@@ -308,8 +309,8 @@ const DARecommendationModal = ({
         try {
           setIsUpdating(true);
           await onSave(formattedData, entryId);
-        } catch {
-          alert("Failed to save. Please try again.");
+        } catch (error) {
+          alert(getApiErrorMessage(error, "Failed to save. Please try again."));
         } finally {
           setIsUpdating(false);
         }
@@ -366,8 +367,8 @@ const DARecommendationModal = ({
         try {
           setIsUpdating(true);
           await onSave(formattedData, entryId);
-        } catch {
-          alert("Failed to save. Please try again.");
+        } catch (error) {
+          alert(getApiErrorMessage(error, "Failed to save. Please try again."));
         } finally {
           setIsUpdating(false);
         }
@@ -410,8 +411,8 @@ const DARecommendationModal = ({
       try {
         setIsUpdating(true);
         await onSave(formattedData, entryId);
-      } catch {
-        alert("Failed to save. Please try again.");
+      } catch (error) {
+        alert(getApiErrorMessage(error, "Failed to save. Please try again."));
       } finally {
         setIsUpdating(false);
       }
@@ -440,8 +441,8 @@ const DARecommendationModal = ({
       const idToUse =
         editingEntryId || selectedEntry?.id || selectedEntry?.result?.id;
       await onResubmit(idToUse);
-    } catch {
-      alert("Failed to resubmit. Please try again.");
+    } catch (error) {
+      alert(getApiErrorMessage(error, "Failed to resubmit. Please try again."));
     } finally {
       setIsUpdating(false);
     }
@@ -559,7 +560,10 @@ const DARecommendationModal = ({
               </Tooltip>
             )}
           </Box>
-          <IconButton onClick={handleClose} sx={styles.closeIconButtonStyles}>
+          <IconButton
+            aria-label="Close"
+            onClick={handleClose}
+            sx={styles.closeIconButtonStyles}>
             <CloseIcon sx={styles.closeIconStyles} />
           </IconButton>
         </DialogTitle>

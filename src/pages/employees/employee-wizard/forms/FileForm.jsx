@@ -20,6 +20,7 @@ import { useLazyGetAllFileTypesQuery } from "../../../../features/api/extras/fil
 import { useGetFileEmpAttachmentQuery } from "../../../../features/api/employee/filesempApi";
 import FileFormTable from "./FileFormTable";
 import EmployeeHeader from "./EmployeeHeader";
+import { getApiErrorMessage } from "../../../../utils/apiError";
 
 let idCounter = 0;
 const generateUniqueId = (prefix = "file") => {
@@ -329,8 +330,8 @@ const FileForm = ({
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-      } catch  {
-        enqueueSnackbar("Error downloading file", { variant: "error" });
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Error downloading file"), { variant: "error" });
         window.open(fileUrl, "_blank");
       }
     },
@@ -346,7 +347,6 @@ const FileForm = ({
       setFileUrl(null);
     }
   }, [fileUrl, isPreviewingNewFile]);
-
 
   const initializeEmptyForm = useCallback(() => {
     const currentFiles = getValues("files");
@@ -776,6 +776,7 @@ const FileForm = ({
           Attachment - {currentFileName}
         </Typography>
         <IconButton
+          aria-label="Close"
           onClick={handleFileViewerClose}
           size="small"
           sx={{

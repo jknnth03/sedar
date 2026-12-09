@@ -7,7 +7,6 @@ import {
   TableHead,
   TableRow,
   Typography,
-  Box,
   IconButton,
   Menu,
   MenuItem,
@@ -49,19 +48,9 @@ const MDADATable = ({
   const renderEmployee = (submission) => {
     if (!submission?.employee_name) return "-";
     return (
-      <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "1rem" }}>
-          {submission.employee_name}
-        </Typography>
-        {submission.employee_number && (
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ fontSize: "0.875rem" }}>
-            {submission.employee_number}
-          </Typography>
-        )}
-      </Box>
+      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "16px" }}>
+        {submission.employee_name}
+      </Typography>
     );
   };
 
@@ -193,14 +182,14 @@ const MDADATable = ({
               <TableCell sx={styles.columnStyles.referenceNumber}>
                 REFERENCE NO.
               </TableCell>
-              <TableCell sx={styles.columnStyles.formName}>
-                MOVEMENT TYPE
-              </TableCell>
               <TableCell sx={styles.columnStyles.position}>EMPLOYEE</TableCell>
-              <TableCell sx={styles.columnStyles.status}>STATUS</TableCell>
+              <TableCell sx={styles.columnStyles.formName}>
+                FROM POSITION → TO POSITION
+              </TableCell>
               <TableCell sx={styles.columnStyles.dateCreated}>
                 EFFECTIVE DATE
               </TableCell>
+              <TableCell sx={styles.columnStyles.status}>STATUS</TableCell>
               <TableCell align="center" sx={styles.columnStyles.history}>
                 HISTORY
               </TableCell>
@@ -228,7 +217,9 @@ const MDADATable = ({
                     </TableCell>
                     <TableCell>
                       <Skeleton animation="wave" height={30} />
-                      <Skeleton animation="wave" height={20} width="60%" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton animation="wave" height={30} />
                     </TableCell>
                     <TableCell>
                       <Skeleton
@@ -237,9 +228,6 @@ const MDADATable = ({
                         width={120}
                         sx={{ borderRadius: "12px" }}
                       />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton animation="wave" height={30} />
                     </TableCell>
                     <TableCell align="center">
                       <Skeleton
@@ -297,20 +285,19 @@ const MDADATable = ({
                     </TableCell>
                     <TableCell
                       sx={{
-                        ...styles.columnStyles.formName,
-                        ...styles.cellContentStyles,
-                      }}>
-                      {submission.movement_type || "-"}
-                    </TableCell>
-                    <TableCell
-                      sx={{
                         ...styles.columnStyles.position,
                         ...styles.cellContentStyles,
                       }}>
                       {renderEmployee(submission)}
                     </TableCell>
-                    <TableCell sx={styles.columnStyles.status}>
-                      {renderStatusChip(submission)}
+                    <TableCell
+                      sx={{
+                        ...styles.columnStyles.formName,
+                        ...styles.cellContentStyles,
+                      }}>
+                      {`${submission.from_position?.title || "-"} → ${
+                        submission.to_position?.title || "-"
+                      }`}
                     </TableCell>
                     <TableCell
                       sx={{
@@ -320,6 +307,9 @@ const MDADATable = ({
                       {submission.effective_date
                         ? dayjs(submission.effective_date).format("MMM D, YYYY")
                         : "-"}
+                    </TableCell>
+                    <TableCell sx={styles.columnStyles.status}>
+                      {renderStatusChip(submission)}
                     </TableCell>
                     <TableCell align="center" sx={styles.columnStyles.history}>
                       {renderActivityLog(submission)}
@@ -349,6 +339,8 @@ const MDADATable = ({
                           </IconButton>
                         </Tooltip>
                         <Menu
+                          // Keep clicks (incl. click-away) from reaching the row, which opens the record.
+                          onClick={(e) => e.stopPropagation()}
                           anchorEl={menuAnchor[submission.id]}
                           open={Boolean(menuAnchor[submission.id])}
                           onClose={() => handleMenuClose(submission.id)}
@@ -436,7 +428,6 @@ const MDADATable = ({
         remarksRequired={true}
         remarksLabel="Cancellation Remarks *"
         remarksPlaceholder="Please provide a reason for cancellation (minimum 10 characters)"
-        remarksMinLength={10}
         onSuccess={handleCancelSuccess}
       />
     </>

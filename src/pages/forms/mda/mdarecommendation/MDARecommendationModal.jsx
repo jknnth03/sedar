@@ -43,6 +43,7 @@ import {
   dialogActionsStyles,
 } from "../mdaform/MDAFornModal.styles";
 import ConfirmationDialog from "../../../../styles/ConfirmationDialog";
+import { getSavedScheduleLabel } from "../mdaform/MdaScheduleFields";
 
 const formatPeso = (value) => {
   if (value === null || value === undefined || value === "") return "";
@@ -115,6 +116,19 @@ const applySide = (setValue, prefix, side) => {
     `${prefix}_da_allowance`,
     toFieldValue(side.da_allowance ?? side.additional_rate),
   );
+
+  // B39: the prefill sends the schedule name; a saved MDA only its parts.
+  setValue(
+    `${prefix}_schedule`,
+    typeof side.schedule === "string" && side.schedule
+      ? side.schedule
+      : getSavedScheduleLabel(side),
+  );
+  if (prefix === "to") {
+    // Editable: preselected from the prefill (or the saved MDA).
+    setValue("to_job_level_id", side.job_level_id || null);
+    setValue("to_schedule_id", side.schedule_id || null);
+  }
 };
 
 const MDARecommendationModal = ({
@@ -165,6 +179,7 @@ const MDARecommendationModal = ({
       from_salary_rate: "",
       from_allowance: "",
       from_da_allowance: "",
+      from_schedule: "",
 
       to_position_title: "",
       to_job_level: "",
@@ -174,6 +189,9 @@ const MDARecommendationModal = ({
       to_salary_rate: "",
       to_allowance: "",
       to_da_allowance: "",
+      to_job_level_id: null,
+      to_schedule_id: null,
+      to_schedule: "",
     },
   });
 
@@ -297,6 +315,8 @@ const MDARecommendationModal = ({
   // allowance and DA allowance are optional.
   const validateEditableFields = async () => {
     const isValid = await methods.trigger([
+      "effective_date",
+      "to_job_level_id",
       "to_salary_rate",
       "to_allowance",
       "to_da_allowance",
@@ -347,7 +367,7 @@ const MDARecommendationModal = ({
         from_sub_unit: formData.from_sub_unit,
         from_job_level_id: prefillData?.from?.job_level_id,
         from_job_level: formData.from_job_level,
-        from_schedule: prefillData?.from?.schedule,
+        from_schedule: formData.from_schedule || prefillData?.from?.schedule,
         from_salary_rate: toNumberOrNull(formData.from_salary_rate),
         from_allowance: toNumberOrNull(formData.from_allowance),
         from_da_allowance: toNumberOrNull(formData.from_da_allowance),
@@ -356,9 +376,11 @@ const MDARecommendationModal = ({
         to_position_title: formData.to_position_title,
         to_department: formData.to_department,
         to_sub_unit: formData.to_sub_unit,
-        to_job_level_id: prefillData?.to?.job_level_id,
+        // B39: HR can change the job level, effective date and schedule.
+        to_job_level_id: formData.to_job_level_id,
         to_job_level: formData.to_job_level,
-        to_schedule: prefillData?.to?.schedule,
+        to_schedule: formData.to_schedule || null,
+        to_schedule_id: formData.to_schedule_id || null,
         to_salary_rate: toNumberOrNull(formData.to_salary_rate),
         to_allowance: toNumberOrNull(formData.to_allowance),
         to_da_allowance: toNumberOrNull(formData.to_da_allowance),
@@ -396,6 +418,13 @@ const MDARecommendationModal = ({
       const formData = methods.getValues();
 
       const payload = {
+        to_job_level_id: formData.to_job_level_id,
+        to_job_level: formData.to_job_level,
+        // B41: the MDA update takes the effective date and the to schedule.
+        effective_date: formData.effective_date
+          ? dayjs(formData.effective_date).format("YYYY-MM-DD")
+          : null,
+        to_schedule_id: formData.to_schedule_id || null,
         to_salary_rate: toNumberOrNull(formData.to_salary_rate),
         to_allowance: toNumberOrNull(formData.to_allowance),
         to_da_allowance: toNumberOrNull(formData.to_da_allowance),
@@ -515,7 +544,10 @@ const MDARecommendationModal = ({
                 </Tooltip>
               )}
             </Box>
-            <IconButton onClick={handleClose} sx={closeIconButtonStyles}>
+            <IconButton
+              aria-label="Close"
+              onClick={handleClose}
+              sx={closeIconButtonStyles}>
               <CloseIcon sx={closeIconStyles} />
             </IconButton>
           </DialogTitle>

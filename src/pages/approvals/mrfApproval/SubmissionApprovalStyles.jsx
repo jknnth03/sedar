@@ -1,10 +1,11 @@
+import { statusChipColors } from "../../../styles/statusChip";
 import { auroraPageSx, auroraHeaderSx } from "../../../styles/auroraSx";
 
 export const createSubmissionApprovalStyles = (
   theme,
   isMobile,
   isTablet,
-  isVerySmall
+  isVerySmall,
 ) => ({
   mainContainer: {
     width: "100%",
@@ -254,9 +255,7 @@ export const createSubmissionApprovalStyles = (
     const props = chipProps[status] || chipProps.pending;
 
     return {
-      backgroundColor: props.backgroundColor,
-      color: props.color,
-      border: `1px solid ${props.borderColor}`,
+      ...statusChipColors(props.color),
       fontWeight: 600,
       fontSize: "0.6875rem",
       height: "24px",
@@ -284,7 +283,8 @@ export const createSubmissionApprovalStyles = (
       "& .MuiIconButton-root": {
         color: "var(--accent-on-bg)",
         "&:hover": {
-          backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+          backgroundColor:
+            "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
         },
         "&.Mui-disabled": {
           color: "#ccc",

@@ -27,8 +27,10 @@ import ReceiptIcon from "@mui/icons-material/Receipt";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import CancelIcon from "@mui/icons-material/Cancel";
+import ReopenedIcon from "@mui/icons-material/LockOpen";
 import dayjs from "dayjs";
 import { styles } from "../../forms/manpowerform/FormSubmissionStyles";
+import { getChipColors } from "../../../reusable-components/detail/DetailParts";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 
 const MRFMonitoringTable = ({
@@ -59,12 +61,12 @@ const MRFMonitoringTable = ({
       PENDING: {
         color: "#f57c00",
         bgColor: "#fff8e1",
-        label: "PENDING",
+        label: "FOR APPROVAL",
       },
       APPROVED: {
         color: "#1976d2",
         bgColor: "#e3f2fd",
-        label: "APPROVED",
+        label: "FOR RECEIVING",
       },
       RECEIVED: {
         color: "#2e7d32",
@@ -101,11 +103,11 @@ const MRFMonitoringTable = ({
       displayStatus = "AWAITING RESUBMISSION";
     } else {
       const hasReceivedEvent = submission.activity_log?.some(
-        (log) => log.event_type === "RECEIVED"
+        (log) => log.event_type === "RECEIVED",
       );
 
       const hasRejectedEvent = submission.activity_log?.some(
-        (log) => log.event_type === "REJECTED"
+        (log) => log.event_type === "REJECTED",
       );
 
       if (hasReceivedEvent) {
@@ -115,11 +117,11 @@ const MRFMonitoringTable = ({
       }
     }
 
-    const config = statusConfig[displayStatus] || {
-      color: "var(--text-muted)",
-      bgColor: "#f5f5f5",
+    const found = statusConfig[displayStatus] || {
       label: displayStatus || "UNKNOWN",
     };
+    // Colours from the shared chip map, so the row matches its window (F86).
+    const config = { ...found, ...getChipColors(found.label) };
 
     return (
       <Chip label={config.label} size="small" sx={styles.statusChip(config)} />
@@ -164,6 +166,8 @@ const MRFMonitoringTable = ({
       SUBMITTED: "#4CAF50",
       RECEIVED: "#4CAF50",
       RETURNED: "#ff9800",
+      // B39: an MRF back to open after a DA employee wasn't made permanent.
+      REOPENED: "#1976d2",
     };
     return statusColors[status?.toUpperCase()] || "#4CAF50";
   };
@@ -194,6 +198,9 @@ const MRFMonitoringTable = ({
         break;
       case "CANCELLED":
         IconComponent = CancelIcon;
+        break;
+      case "REOPENED":
+        IconComponent = ReopenedIcon;
         break;
       default:
         IconComponent = AssignmentIcon;
@@ -310,7 +317,7 @@ const MRFMonitoringTable = ({
                   <Typography variant="body1" sx={styles.historyInfoText}>
                     {selectedSubmissionHistory?.created_at
                       ? dayjs(selectedSubmissionHistory.created_at).format(
-                          "MMM D, YYYY"
+                          "MMM D, YYYY",
                         )
                       : "N/A"}
                   </Typography>
@@ -338,7 +345,7 @@ const MRFMonitoringTable = ({
                         isCompleted={true}
                       />
                     </Box>
-                  )
+                  ),
                 )}
               </Box>
             </Box>
@@ -513,6 +520,7 @@ const MRFMonitoringTable = ({
                   rowSpan={999}
                   align="center"
                   sx={{
+                    position: "relative",
                     height: "100%",
                     verticalAlign: "middle",
                     border: "none",
@@ -526,11 +534,11 @@ const MRFMonitoringTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage={getNoDataMessage()} />
                   </Box>

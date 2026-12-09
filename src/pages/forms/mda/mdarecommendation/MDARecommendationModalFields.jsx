@@ -1,6 +1,15 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { Grid, TextField, Typography, Box } from "@mui/material";
+import { Grid, TextField, Typography, Box, Autocomplete } from "@mui/material";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { sectionTitleStyles } from "../mdaform/MDAFornModal.styles";
+import { ScheduleToField } from "../mdaform/MdaScheduleFields";
+import { useGetAllJobLevelsQuery } from "../../../../features/api/masterlist/joblevelsApi";
+
+const getJobLevelLabel = (item) => {
+  if (!item) return "";
+  if (typeof item === "string") return item;
+  return item.label || item.name || "";
+};
 
 const infoSectionContainerStyles = {
   padding: 1,
@@ -84,10 +93,16 @@ const MDARecommendationModalFields = ({
   const {
     control,
     watch,
+    setValue,
     formState: { errors },
   } = useFormContext();
 
   const formValues = watch();
+
+  // B39: the to job level is editable (prefilled with the target level).
+  const { data: jobLevelsData, isLoading: isJobLevelsLoading } =
+    useGetAllJobLevelsQuery(undefined, { skip: isReadOnly });
+  const jobLevels = jobLevelsData?.result || [];
 
   const formatDate = (date) => {
     if (!date) return "-";
@@ -160,10 +175,35 @@ const MDARecommendationModalFields = ({
                   label="Pag-IBIG Number"
                   value={formValues.pag_ibig_number}
                 />
-                <InfoField
-                  label="Effective Date"
-                  value={formatDate(formValues.effective_date)}
-                />
+                {!isReadOnly ? (
+                  // B39 / B41: prefilled (DA end date), HR can change it on
+                  // create and edit.
+                  <Controller
+                    name="effective_date"
+                    control={control}
+                    rules={{ required: "Effective date is required" }}
+                    render={({ field }) => (
+                      <DatePicker
+                        label="Effective Date *"
+                        value={field.value || null}
+                        onChange={field.onChange}
+                        slotProps={{
+                          textField: {
+                            size: "small",
+                            fullWidth: true,
+                            error: !!errors.effective_date,
+                            helperText: errors.effective_date?.message,
+                          },
+                        }}
+                      />
+                    )}
+                  />
+                ) : (
+                  <InfoField
+                    label="Effective Date"
+                    value={formatDate(formValues.effective_date)}
+                  />
+                )}
               </InfoSection>
             </Box>
           </Grid>
@@ -228,8 +268,18 @@ const MDARecommendationModalFields = ({
             />
 
             <TextField
-              label="Additional Rate From"
-              value={formValues.from_additional_rate || ""}
+              label="Salary Rate From"
+              value={formValues.from_salary_rate ?? ""}
+              fullWidth
+              type="number"
+              disabled={true}
+              InputLabelProps={{ shrink: true }}
+              sx={{ mt: 2 }}
+            />
+
+            <TextField
+              label="DA Allowance From"
+              value={formValues.from_da_allowance ?? ""}
               fullWidth
               type="number"
               disabled={true}
@@ -254,6 +304,15 @@ const MDARecommendationModalFields = ({
             <TextField
               label="Sub Unit From"
               value={formValues.from_sub_unit || ""}
+              fullWidth
+              disabled={true}
+              InputLabelProps={{ shrink: true }}
+              sx={{ mt: 2 }}
+            />
+
+            <TextField
+              label="Schedule From"
+              value={formValues.from_schedule || ""}
               fullWidth
               disabled={true}
               InputLabelProps={{ shrink: true }}
@@ -305,20 +364,70 @@ const MDARecommendationModalFields = ({
               InputLabelProps={{ shrink: true }}
             />
 
+            {isReadOnly ? (
+              <TextField
+                label="Job Level To"
+                value={formValues.to_job_level || ""}
+                fullWidth
+                disabled={true}
+                InputLabelProps={{ shrink: true }}
+                sx={{ mt: 2 }}
+              />
+            ) : (
+              <Controller
+                name="to_job_level_id"
+                control={control}
+                rules={{ required: "Job level is required" }}
+                render={({ field: { onChange, value } }) => (
+                  <Autocomplete
+                    options={jobLevels}
+                    loading={isJobLevelsLoading}
+                    getOptionLabel={getJobLevelLabel}
+                    isOptionEqualToValue={(option, val) =>
+                      option?.id === val?.id
+                    }
+                    value={jobLevels.find((jl) => jl.id === value) || null}
+                    onChange={(_, picked) => {
+                      onChange(picked?.id || null);
+                      setValue("to_job_level", getJobLevelLabel(picked));
+                      // The Job Rate row follows the picked job level.
+                      setValue("to_job_rate", picked?.job_rate ?? "");
+                    }}
+                    renderOption={(props, option) => (
+                      <li {...props} key={option.id}>
+                        {getJobLevelLabel(option)}
+                      </li>
+                    )}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Job Level To *"
+                        error={!!errors.to_job_level_id}
+                        helperText={errors.to_job_level_id?.message}
+                        sx={{ mt: 2 }}
+                      />
+                    )}
+                  />
+                )}
+              />
+            )}
+
             <TextField
-              label="Job Level To"
-              value={formValues.to_job_level || ""}
+              label="Job Rate To"
+              value={formValues.to_job_rate ?? ""}
               fullWidth
+              type="number"
               disabled={true}
               InputLabelProps={{ shrink: true }}
               sx={{ mt: 2 }}
             />
 
+            {/* HR enters the new salary rate; required by the backend. */}
             <Controller
-              name="to_job_rate"
+              name="to_salary_rate"
               control={control}
               rules={{
-                required: "Job rate is required",
+                required: "Salary rate is required",
                 pattern: {
                   value: /^\d+(\.\d{1,2})?$/,
                   message: "Please enter a valid amount",
@@ -327,12 +436,12 @@ const MDARecommendationModalFields = ({
               render={({ field: { value, ...field } }) => (
                 <TextField
                   {...field}
-                  value={value || ""}
-                  label="Job Rate To *"
+                  value={value ?? ""}
+                  label="Salary Rate To *"
                   type="number"
                   fullWidth
-                  error={!!errors.to_job_rate}
-                  helperText={errors.to_job_rate?.message}
+                  error={!!errors.to_salary_rate}
+                  helperText={errors.to_salary_rate?.message}
                   disabled={isReadOnly}
                   inputProps={{
                     step: "0.01",
@@ -345,7 +454,7 @@ const MDARecommendationModalFields = ({
             />
 
             <Controller
-              name="to_additional_rate"
+              name="to_da_allowance"
               control={control}
               rules={{
                 pattern: {
@@ -357,11 +466,11 @@ const MDARecommendationModalFields = ({
                 <TextField
                   {...field}
                   value={value || ""}
-                  label="Additional Rate To"
+                  label="DA Allowance To"
                   type="number"
                   fullWidth
-                  error={!!errors.to_additional_rate}
-                  helperText={errors.to_additional_rate?.message}
+                  error={!!errors.to_da_allowance}
+                  helperText={errors.to_da_allowance?.message}
                   disabled={isReadOnly}
                   inputProps={{
                     step: "0.01",
@@ -392,6 +501,19 @@ const MDARecommendationModalFields = ({
               sx={{ mt: 2 }}
             />
 
+            {isReadOnly ? (
+              <TextField
+                label="Schedule To"
+                value={formValues.to_schedule || ""}
+                fullWidth
+                disabled={true}
+                InputLabelProps={{ shrink: true }}
+                sx={{ mt: 2 }}
+              />
+            ) : (
+              <ScheduleToField sx={{ mt: 2 }} />
+            )}
+
             <Controller
               name="to_allowance"
               control={control}
@@ -405,7 +527,7 @@ const MDARecommendationModalFields = ({
                 <TextField
                   {...field}
                   value={value || ""}
-                  label="Allowance To *"
+                  label="Allowance To"
                   type="number"
                   fullWidth
                   error={!!errors.to_allowance}

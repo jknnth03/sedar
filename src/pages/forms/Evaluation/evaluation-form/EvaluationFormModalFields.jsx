@@ -1,6 +1,5 @@
-import { FormSkeleton } from "../../../../reusable-components/skeletons/LoadingSkeletons";
-import { useEffect, useState, useRef, useCallback } from "react";
-import { Controller, useFormContext } from "react-hook-form";
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import { useFormContext } from "react-hook-form";
 import {
   TextField,
   Typography,
@@ -13,16 +12,46 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
 } from "@mui/material";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
-import { sectionTitleStyles } from "./EvaluationFormModal.styles";
+import {
+  NAVY,
+  FactGrid,
+  Section,
+  SectionLabel,
+  formatDateRange,
+} from "../../../../reusable-components/detail/DetailParts";
 import {
   useGetEmployeesProbationaryQuery,
   useLazyGetPositionKpisQuery,
   useLazyGetSingleEmployeeQuery,
 } from "../../../../features/api/forms/evaluationFormApi";
+
+const formatDate = (value) => {
+  if (!value) return "";
+  const date = dayjs(value);
+  return date.isValid() ? date.format("MMM D, YYYY") : "";
+};
+
+// Concern 16: "Month 3 evaluation", "Month 5 evaluation (final)".
+export const getMonthLabel = (month, isFinal) =>
+  month ? `Month ${month} evaluation${isFinal ? " (final)" : ""}` : "";
+
+// The line under each employee in the picker. Not-open employees show the
+// backend's reason ("Month 2 evaluation opens on Mar 15, 2027.").
+const getNextEvaluationLine = (employee) => {
+  const next = employee?.next_evaluation;
+  if (!next) return "All 4 evaluations are used.";
+  if (!next.open) return next.reason || "Not open yet.";
+  const slot = (employee.probation_months || []).find(
+    (item) => item.month === next.month,
+  );
+  return slot?.state === "late"
+    ? `Month ${next.month} · late · opened ${formatDate(slot.opens_on)}`
+    : `Month ${next.month} · open`;
+};
+
+const isEmployeeOpen = (employee) => employee?.next_evaluation?.open === true;
 
 const EvaluationFormModalFields = ({
   isCreate,
@@ -32,7 +61,6 @@ const EvaluationFormModalFields = ({
   selectedEntry,
 }) => {
   const {
-    control,
     watch,
     setValue,
     formState: { errors },
@@ -49,9 +77,10 @@ const EvaluationFormModalFields = ({
   const updateTimeoutRef = useRef(null);
 
   const { data: employeesData, isLoading: isEmployeesLoading } =
-    useGetEmployeesProbationaryQuery(undefined, {
-      skip: !shouldFetchEmployees,
-    });
+    useGetEmployeesProbationaryQuery(
+      { pagination: "none" },
+      { skip: !shouldFetchEmployees },
+    );
 
   const [fetchPositionKpis] = useLazyGetPositionKpisQuery();
   const [fetchSingleEmployee] = useLazyGetSingleEmployeeQuery();
@@ -61,10 +90,6 @@ const EvaluationFormModalFields = ({
     : Array.isArray(employeesData?.result)
       ? employeesData.result
       : [];
-
-  const status =
-    selectedEntry?.status || selectedEntry?.result?.status || formValues.status;
-  const isCancelled = status === "CANCELLED";
 
   useEffect(() => {
     if (!isCreate && currentMode !== prevModeRef.current) {
@@ -108,6 +133,11 @@ const EvaluationFormModalFields = ({
       );
       setValue("employee_code", selectedEmployee.code || "");
 
+      const nextMonth = selectedEmployee.next_evaluation?.month ?? null;
+      setValue("month", nextMonth);
+      setValue("is_final", nextMonth === 5);
+
+      // Shown read-only; the backend fills the saved dates (B36).
       if (selectedEmployee.probation_start_date) {
         setValue(
           "probation_start_date",
@@ -176,6 +206,10 @@ const EvaluationFormModalFields = ({
             distribution_percentage: kpi.distribution_percentage,
             deliverable: kpi.deliverable,
             target_percentage: kpi.target_percentage,
+            // The position KPI's columns 1-3 (as on the DA form, F92).
+            column_1: kpi.column_1 ?? null,
+            column_2: kpi.column_2 ?? null,
+            column_3: kpi.column_3 ?? null,
             actual_performance: kpi.actual_performance ?? null,
             rating: kpi.rating ?? null,
             remarks: kpi.remarks || "",
@@ -236,402 +270,238 @@ const EvaluationFormModalFields = ({
     };
   }, []);
 
+  // STYLE.md 3b: what the form fills in by itself shows as read facts, not
+  // greyed inputs; one KPI table with the inputs in it.
+  const hasEmployee = !isCreate || !!selectedEmployee;
+  const employeeFacts = [
+    !isCreate && { label: "EMPLOYEE", value: formValues.employee_name },
+    { label: "ID NUMBER", value: formValues.employee_code },
+    { label: "POSITION", value: formValues.position_title },
+    {
+      label: "EVALUATION",
+      value: getMonthLabel(formValues.month, formValues.is_final),
+    },
+    {
+      label: "PROBATION",
+      value: formatDateRange(
+        formValues.probation_start_date,
+        formValues.probation_end_date,
+      ),
+    },
+  ];
+
+  const headCell = {
+    fontSize: "12px",
+    fontWeight: 600,
+    color: "var(--accent-on-bg)",
+    textTransform: "uppercase",
+    backgroundColor: "#f8f9fb",
+    py: 1.25,
+    px: 1.5,
+    borderBottom: "1px solid #eef0f3",
+  };
+  const bodyCell = {
+    py: 1.25,
+    px: 1.5,
+    verticalAlign: "top",
+    fontSize: "14px",
+    borderBottom: "1px solid #eef0f3",
+  };
+
+  // Columns 1-3 show only when some KPI has a value (STYLE.md: hide empty columns).
+  const extraColumns = ["column_1", "column_2", "column_3"].filter((key) =>
+    kpisList.some((kpi) => String(kpi[key] ?? "").trim() !== ""),
+  );
+  const kpiWidth = `${44 - extraColumns.length * 8}%`;
+
   return (
-    <Box sx={{ height: "100%" }}>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h6" sx={sectionTitleStyles}>
-          EMPLOYEE INFORMATION
-        </Typography>
-        <Box sx={{ p: 0, pb: 0, borderRadius: 2 }}>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                sm: "1fr",
-                md: "repeat(3, 1fr)",
-              },
-              "@media (min-width: 900px)": {
-                gridTemplateColumns: "repeat(3, 1fr)",
-              },
-              gap: 2,
-              mb: 2,
-            }}>
-            <Box>
-              {isCreate ? (
-                <Autocomplete
-                  options={employees}
-                  getOptionLabel={(option) =>
-                    option.full_name || option.employee_name || ""
-                  }
-                  loading={isEmployeesLoading}
-                  value={selectedEmployee}
-                  onChange={(event, newValue) => {
-                    setSelectedEmployee(newValue);
-                  }}
-                  onOpen={() => setShouldFetchEmployees(true)}
-                  filterOptions={(x) => x}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value?.id
-                  }
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label={
-                        <span>
-                          Employee Name <span style={{ color: "red" }}>*</span>
-                        </span>
-                      }
-                      fullWidth
-                      error={!!errors.employee_id}
-                      helperText={errors.employee_id?.message}
-                      InputProps={{
-                        ...params.InputProps,
-                        endAdornment: (
-                          <>
-                            {isEmployeesLoading ? (
-                              <CircularProgress color="inherit" size={20} />
-                            ) : null}
-                            {params.InputProps.endAdornment}
-                          </>
-                        ),
-                      }}
-                      sx={{ bgcolor: "var(--bg-paper)" }}
-                    />
-                  )}
-                  disabled={isReadOnly}
-                />
-              ) : (
-                <TextField
-                  label="Employee Name"
-                  value={formValues.employee_name || ""}
-                  disabled
-                  fullWidth
-                  sx={{ bgcolor: "var(--bg-paper)" }}
-                />
-              )}
-            </Box>
-
-            <Box>
+    <Box>
+      <SectionLabel>Employee</SectionLabel>
+      {isCreate && (
+        <Box sx={{ maxWidth: { md: "50%" }, mb: hasEmployee ? 2.5 : 0 }}>
+          <Autocomplete
+            options={employees}
+            getOptionLabel={(option) =>
+              option.full_name || option.employee_name || ""
+            }
+            loading={isEmployeesLoading}
+            value={selectedEmployee}
+            onChange={(event, newValue) => {
+              setSelectedEmployee(newValue);
+            }}
+            onOpen={() => setShouldFetchEmployees(true)}
+            getOptionDisabled={(option) => !isEmployeeOpen(option)}
+            isOptionEqualToValue={(option, value) => option.id === value?.id}
+            renderOption={(props, option) => (
+              <li {...props} key={option.id}>
+                <Box>
+                  <Typography sx={{ fontSize: "0.875rem" }}>
+                    {option.full_name || option.employee_name}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontSize: "0.75rem",
+                      color: isEmployeeOpen(option)
+                        ? "text.secondary"
+                        : "text.disabled",
+                    }}>
+                    {getNextEvaluationLine(option)}
+                  </Typography>
+                </Box>
+              </li>
+            )}
+            renderInput={(params) => (
               <TextField
-                label="ID Number"
-                value={formValues.employee_code || ""}
-                disabled
+                {...params}
+                label={
+                  <span>
+                    Employee <span style={{ color: "#d32f2f" }}>*</span>
+                  </span>
+                }
                 fullWidth
-                sx={{ bgcolor: "var(--bg-paper)" }}
+                error={!!errors.employee_id}
+                helperText={errors.employee_id?.message}
+                InputProps={{
+                  ...params.InputProps,
+                  endAdornment: (
+                    <>
+                      {isEmployeesLoading ? (
+                        <CircularProgress color="inherit" size={20} />
+                      ) : null}
+                      {params.InputProps.endAdornment}
+                    </>
+                  ),
+                }}
               />
-            </Box>
-
-            <Box>
-              <TextField
-                label="Position"
-                value={formValues.position_title || ""}
-                disabled
-                fullWidth
-                sx={{ bgcolor: "var(--bg-paper)" }}
-              />
-            </Box>
-          </Box>
-
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                sm: "1fr",
-                md: "repeat(2, 1fr)",
-              },
-              "@media (min-width: 750px)": {
-                gridTemplateColumns: "repeat(2, 1fr)",
-              },
-              gap: 2,
-            }}>
-            <Box>
-              <Controller
-                name="probation_start_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    {...field}
-                    value={
-                      field.value && dayjs.isDayjs(field.value)
-                        ? field.value
-                        : field.value
-                          ? dayjs(field.value)
-                          : null
-                    }
-                    onChange={(date) => field.onChange(date)}
-                    label={
-                      <span>
-                        Probation Start Date{" "}
-                        <span style={{ color: "red" }}>*</span>
-                      </span>
-                    }
-                    disabled={isCancelled || isReadOnly}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        error: !!errors.probation_start_date,
-                        helperText: errors.probation_start_date?.message,
-                        sx: { bgcolor: "var(--bg-paper)" },
-                      },
-                    }}
-                  />
-                )}
-              />
-            </Box>
-
-            <Box>
-              <Controller
-                name="probation_end_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    {...field}
-                    value={
-                      field.value && dayjs.isDayjs(field.value)
-                        ? field.value
-                        : field.value
-                          ? dayjs(field.value)
-                          : null
-                    }
-                    onChange={(date) => field.onChange(date)}
-                    label={
-                      <span>
-                        Probation End Date{" "}
-                        <span style={{ color: "red" }}>*</span>
-                      </span>
-                    }
-                    disabled={isCancelled || isReadOnly}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        error: !!errors.probation_end_date,
-                        helperText: errors.probation_end_date?.message,
-                        sx: { bgcolor: "var(--bg-paper)" },
-                      },
-                    }}
-                  />
-                )}
-              />
-            </Box>
-          </Box>
+            )}
+          />
         </Box>
-      </Box>
+      )}
+      {hasEmployee && <FactGrid facts={employeeFacts} />}
 
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h6" sx={sectionTitleStyles}>
-          PERFORMANCE OBJECTIVES
-        </Typography>
-
+      <Section title="Performance objectives">
         {isKpisLoading ? (
           <Box
             sx={{
-              textAlign: "center",
-              py: 6,
-              borderRadius: 2,
-              border: "2px dashed",
-              borderColor: "divider",
-              minHeight: "200px",
               display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
               alignItems: "center",
+              gap: 1.5,
+              py: 2,
+              color: "#6b7280",
             }}>
-            <FormSkeleton fields={6} />
+            <CircularProgress size={18} />
+            <Typography sx={{ fontSize: "14px" }}>Loading KPIs...</Typography>
           </Box>
         ) : kpisList.length > 0 ? (
-          <TableContainer component={Paper} sx={{ width: "100%" }}>
+          <TableContainer
+            sx={{ border: "1px solid #eef0f3", borderRadius: 1 }}>
             <Table sx={{ tableLayout: "fixed", width: "100%" }}>
               <colgroup>
-                <col style={{ width: "420px" }} />
-                <col style={{ width: "150px" }} />
-                <col style={{ width: "150px" }} />
-                <col style={{ width: "420px" }} />
+                <col style={{ width: kpiWidth }} />
+                {extraColumns.map((key) => (
+                  <col key={key} style={{ width: "8%" }} />
+                ))}
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "15%" }} />
+                <col style={{ width: "30%" }} />
               </colgroup>
               <TableHead>
-                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
-                  <TableCell
-                    colSpan={2}
-                    sx={{
-                      fontWeight: 700,
-                      textAlign: "center",
-                      borderRight: "1px solid var(--border-color)",
-                    }}>
-                    PERFORMANCE METRICS
-                  </TableCell>
-                  <TableCell
-                    colSpan={2}
-                    align="center"
-                    sx={{ fontWeight: 700 }}>
-                    ASSESSMENT
-                  </TableCell>
-                </TableRow>
                 <TableRow>
-                  <TableCell
-                    sx={{
-                      fontWeight: 600,
-                      p: 2,
-                      borderRight: "1px solid var(--border-color)",
-                    }}>
-                    Key Performance Indicators
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      textAlign: "center",
-                      fontWeight: 600,
-                      p: 2,
-                      borderRight: "1px solid var(--border-color)",
-                    }}>
+                  <TableCell sx={headCell}>KPI</TableCell>
+                  {extraColumns.map((key) => (
+                    <TableCell key={key} sx={headCell}>
+                      {key.slice(-1)}
+                    </TableCell>
+                  ))}
+                  <TableCell sx={{ ...headCell, textAlign: "right" }}>
                     Target
                   </TableCell>
-                  <TableCell
-                    sx={{
-                      textAlign: "center",
-                      fontWeight: 600,
-                      p: 2,
-                      borderRight: "1px solid var(--border-color)",
-                    }}>
-                    Actual <span style={{ color: "red" }}>*</span>
+                  <TableCell sx={{ ...headCell, textAlign: "right" }}>
+                    Actual{!isReadOnly && <span style={{ color: "#d32f2f" }}> *</span>}
                   </TableCell>
-                  <TableCell
-                    sx={{
-                      textAlign: "center",
-                      fontWeight: 600,
-                      p: 2,
-                    }}>
-                    Remarks
-                    <span
-                      style={{
-                        fontSize: "0.75rem",
-                        fontStyle: "italic",
-                        fontWeight: 400,
-                      }}>
-                      {" "}
-                      (Optional)
-                    </span>
-                  </TableCell>
+                  <TableCell sx={headCell}>Remarks</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {kpisList.map((kpi, index) => (
-                  <TableRow key={index}>
-                    <TableCell
-                      sx={{
-                        p: 2,
-                        verticalAlign: "top",
-                        borderRight: "1px solid var(--border-color)",
-                      }}>
+                  <TableRow
+                    key={index}
+                    sx={{
+                      backgroundColor: index % 2 === 1 ? "#fafbfc" : "white",
+                    }}>
+                    <TableCell sx={bodyCell}>
                       <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 600, mb: 1 }}>
+                        sx={{ fontSize: "14px", fontWeight: 600, color: "var(--accent-on-bg)" }}>
                         {kpi.objective_name}
                       </Typography>
-                      <Typography
-                        variant="caption"
-                        sx={{ color: "text.secondary", display: "block" }}>
-                        {kpi.deliverable}
-                      </Typography>
+                      {kpi.deliverable && (
+                        <Typography
+                          sx={{ fontSize: "13px", color: "#666", mt: 0.5 }}>
+                          {kpi.deliverable}
+                        </Typography>
+                      )}
                     </TableCell>
-                    <TableCell
-                      sx={{
-                        p: 2,
-                        verticalAlign: "top",
-                        textAlign: "center",
-                        borderRight: "1px solid var(--border-color)",
-                      }}>
-                      <TextField
-                        size="small"
-                        type="number"
-                        value={kpi.target_percentage}
-                        inputProps={{ min: 0, max: 100, step: "any" }}
-                        sx={{ width: "100px" }}
-                        disabled
-                      />
+                    {extraColumns.map((key) => (
+                      <TableCell key={key} sx={bodyCell}>
+                        {String(kpi[key] ?? "").trim() || (
+                          <span style={{ color: "#9ca3af" }}>—</span>
+                        )}
+                      </TableCell>
+                    ))}
+                    <TableCell sx={{ ...bodyCell, textAlign: "right" }}>
+                      {kpi.target_percentage ?? (
+                        <span style={{ color: "#9ca3af" }}>—</span>
+                      )}
                     </TableCell>
-                    <TableCell
-                      sx={{
-                        p: 2,
-                        verticalAlign: "top",
-                        textAlign: "center",
-                        borderRight: "1px solid var(--border-color)",
-                      }}>
-                      <TextField
-                        size="small"
-                        type="number"
-                        value={kpi.actual_performance ?? ""}
-                        onChange={(e) =>
-                          handleKpiFieldChange(
-                            index,
-                            "actual_performance",
-                            e.target.value,
-                          )
-                        }
-                        inputProps={{
-                          min: 0,
-                          max: 100,
-                          step: "any",
-                        }}
-                        placeholder={isReadOnly ? "-" : "Enter value"}
-                        sx={{
-                          width: "100px",
-                          "& .MuiOutlinedInput-root": {
-                            backgroundColor: isReadOnly
-                              ? "var(--bg-subtle)"
-                              : "var(--bg-paper)",
-                            "& fieldset": {
-                              borderColor: isReadOnly
-                                ? "var(--border-color)"
-                                : "rgba(0, 0, 0, 0.4)",
-                            },
-                            "&:hover fieldset": {
-                              borderColor: isReadOnly
-                                ? "var(--border-color)"
-                                : "#1976d2",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#1976d2",
-                              borderWidth: "2px",
-                            },
-                          },
-                          "& .MuiOutlinedInput-input": {
-                            color: isReadOnly
-                              ? "var(--text-muted)"
-                              : "var(--text-primary)",
-                            fontWeight: isReadOnly ? 400 : 600,
-                          },
-                        }}
-                        disabled={isReadOnly}
-                      />
+                    <TableCell sx={{ ...bodyCell, textAlign: "right" }}>
+                      {isReadOnly ? (
+                        kpi.actual_performance ?? (
+                          <span style={{ color: "#9ca3af" }}>—</span>
+                        )
+                      ) : (
+                        <TextField
+                          size="small"
+                          type="number"
+                          value={kpi.actual_performance ?? ""}
+                          onChange={(e) =>
+                            handleKpiFieldChange(
+                              index,
+                              "actual_performance",
+                              e.target.value,
+                            )
+                          }
+                          inputProps={{
+                            min: 0,
+                            max: 100,
+                            step: "any",
+                            style: { textAlign: "right" },
+                          }}
+                          sx={{ width: "100%", maxWidth: "110px" }}
+                        />
+                      )}
                     </TableCell>
-                    <TableCell sx={{ p: 2, verticalAlign: "top" }}>
-                      <TextField
-                        size="small"
-                        value={kpi.remarks || ""}
-                        onChange={(e) =>
-                          handleKpiFieldChange(index, "remarks", e.target.value)
-                        }
-                        placeholder="-"
-                        multiline
-                        maxRows={2}
-                        inputProps={{ readOnly: true }}
-                        sx={{
-                          width: "100%",
-                          "& .MuiOutlinedInput-root": {
-                            backgroundColor: "var(--bg-paper)",
-                            "& fieldset": {
-                              borderColor: "var(--border-color)",
-                            },
-                            "&:hover fieldset": {
-                              borderColor: "var(--border-color)",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "var(--border-color)",
-                            },
-                          },
-                        }}
-                        disabled
-                      />
+                    <TableCell sx={bodyCell}>
+                      {isReadOnly ? (
+                        kpi.remarks || (
+                          <span style={{ color: "#9ca3af" }}>—</span>
+                        )
+                      ) : (
+                        <TextField
+                          size="small"
+                          value={kpi.remarks || ""}
+                          onChange={(e) =>
+                            handleKpiFieldChange(
+                              index,
+                              "remarks",
+                              e.target.value,
+                            )
+                          }
+                          multiline
+                          maxRows={3}
+                          inputProps={{ maxLength: 2000 }}
+                          fullWidth
+                        />
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -639,29 +509,13 @@ const EvaluationFormModalFields = ({
             </Table>
           </TableContainer>
         ) : (
-          <Box
-            sx={{
-              textAlign: "center",
-              py: 6,
-              borderRadius: 2,
-              border: "2px dashed",
-              borderColor: "divider",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              minHeight: "50px",
-            }}>
-            <Typography
-              variant="body1"
-              sx={{ color: "text.secondary", fontWeight: 500 }}>
-              {isCreate && !selectedEmployee
-                ? "Please select an Employee to load Performance Objectives"
-                : "No Performance Objectives available"}
-            </Typography>
-          </Box>
+          <Typography sx={{ fontSize: "14px", color: "#6b7280", py: 1 }}>
+            {isCreate && !selectedEmployee
+              ? "Pick an employee to load the KPIs."
+              : "The position has no KPIs."}
+          </Typography>
         )}
-      </Box>
+      </Section>
     </Box>
   );
 };

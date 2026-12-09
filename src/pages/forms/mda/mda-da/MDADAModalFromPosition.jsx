@@ -242,6 +242,25 @@ export const FromPositionFields = ({
             />
           </Grid>
 
+          {/* B39: the employee's current schedule, read-only. */}
+          <Grid item sx={{ width: "336px", minWidth: "336px" }}>
+            <Controller
+              name="from_schedule"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  key={`summary_from_schedule_${field.value}`}
+                  value={field.value || ""}
+                  label="Schedule From"
+                  fullWidth
+                  disabled={true}
+                  InputLabelProps={{ shrink: true }}
+                />
+              )}
+            />
+          </Grid>
+
           <Grid item sx={{ width: "336px", minWidth: "336px" }}>
             <Controller
               name="from_allowance"

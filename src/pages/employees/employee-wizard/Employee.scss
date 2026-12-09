@@ -22,11 +22,11 @@ $black: #000000;
   z-index: 1300 !important;
 
   .MuiDialog-paper {
-    // FIXED DIMENSIONS - Reduced width from 1400px to 1100px
-    width: 1210px !important; // Fixed smaller width
+    // Two field columns read best around 960px; wider only stretches fields.
+    width: min(960px, 95vw) !important;
     height: 90vh !important; // Fixed height
-    min-width: 1210px !important; // Prevent shrinking
-    max-width: 1210px !important; // Prevent expanding
+    min-width: 0 !important;
+    max-width: 960px !important;
     min-height: 90vh !important; // Prevent shrinking
     max-height: 90vh !important; // Prevent expanding
     padding-top: 10px;
@@ -501,8 +501,6 @@ $black: #000000;
 @media (min-width: 1300px) {
   .employee-wizard-dialog {
     .MuiDialog-paper {
-      // Keep same fixed smaller dimensions even on larger screens
-      width: 1100px !important;
       height: 85vh !important;
     }
   }
@@ -669,11 +667,13 @@ $black: #000000;
     }
   }
 
-  * {
+  // The Final Summary (.review-summary) uses the shared read parts with their
+  // own colours (navy labels, muted dashes), so it is left out of these two.
+  *:not(.review-summary, .review-summary *) {
     color: inherit !important;
   }
 
-  .MuiTypography-root {
+  .MuiTypography-root:not(.review-summary *) {
     color: inherit !important;
   }
 

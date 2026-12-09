@@ -157,6 +157,7 @@ const FileViewerDialog = ({
           Attachment - {getDisplayFilename()}
         </Typography>
         <IconButton
+          aria-label="Close"
           onClick={onClose}
           size="small"
           sx={{

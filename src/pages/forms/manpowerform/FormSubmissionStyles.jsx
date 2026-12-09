@@ -1,3 +1,4 @@
+import { statusChipColors } from "../../../styles/statusChip";
 import { auroraPageSx, auroraHeaderSx } from "../../../styles/auroraSx";
 import { alpha, styled } from "@mui/material";
 import { Tabs, Tab } from "@mui/material";
@@ -31,7 +32,8 @@ export const StyledTab = styled(Tab)(({ theme }) => ({
   },
   "&:hover": {
     color: "var(--accent-on-bg)",
-    backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+    backgroundColor:
+      "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
   },
   transition: theme.transitions.create(["color", "background-color"], {
     duration: theme.transitions.duration.standard,
@@ -218,7 +220,8 @@ export const styles = {
       },
       "&:hover": {
         color: "var(--accent-on-bg)",
-        backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+        backgroundColor:
+          "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
       },
     },
     "& .MuiTabs-indicator": {
@@ -284,7 +287,8 @@ export const styles = {
       "& .MuiIconButton-root": {
         color: "var(--accent-on-bg)",
         "&:hover": {
-          backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+          backgroundColor:
+            "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
         },
         "&.Mui-disabled": {
           color: "#ccc",
@@ -463,7 +467,9 @@ export const styles = {
     height: "36px",
     border: `1px solid ${hasActiveFilters ? "#1976d2" : "#ccc"}`,
     borderRadius: "8px",
-    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "var(--bg-paper)",
+    backgroundColor: hasActiveFilters
+      ? "rgba(25, 118, 210, 0.04)"
+      : "var(--bg-paper)",
     color: hasActiveFilters ? "#1976d2" : "var(--text-muted)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
@@ -485,7 +491,9 @@ export const styles = {
     paddingLeft: "8px",
     paddingRight: "12px",
     height: "36px",
-    backgroundColor: hasActiveFilters ? "rgba(25, 118, 210, 0.04)" : "var(--bg-paper)",
+    backgroundColor: hasActiveFilters
+      ? "rgba(25, 118, 210, 0.04)"
+      : "var(--bg-paper)",
     transition: "all 0.2s ease-in-out",
     "&:hover": {
       backgroundColor: hasActiveFilters
@@ -696,9 +704,7 @@ export const styles = {
   },
 
   statusChip: (config) => ({
-    backgroundColor: config.bgColor,
-    color: config.color,
-    border: `1px solid ${config.color}`,
+    ...statusChipColors(config.color),
     fontWeight: 600,
     fontSize: "0.6875rem",
     height: "24px",

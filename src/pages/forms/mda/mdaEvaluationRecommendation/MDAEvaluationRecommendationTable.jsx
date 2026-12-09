@@ -393,6 +393,8 @@ const MDAEvaluationRecommendationTable = ({
                           </IconButton>
                         </Tooltip>
                         <Menu
+                          // Keep clicks (incl. click-away) from reaching the row, which opens the record.
+                          onClick={(e) => e.stopPropagation()}
                           anchorEl={menuAnchor[submission.id]}
                           open={Boolean(menuAnchor[submission.id])}
                           onClose={() => handleMenuClose(submission.id)}
@@ -469,11 +471,11 @@ const MDAEvaluationRecommendationTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage={getNoDataMessage()} />
                   </Box>
@@ -504,7 +506,6 @@ const MDAEvaluationRecommendationTable = ({
         remarksRequired={true}
         remarksLabel="Cancellation Remarks *"
         remarksPlaceholder="Please provide a reason for cancellation (minimum 10 characters)"
-        remarksMinLength={10}
         onSuccess={handleCancelSuccess}
       />
     </>

@@ -21,7 +21,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { useSnackbar } from "notistack";
 import PdpContent, { PdpSummary } from "./PdpContent";
 import PdpPrintForm from "./PdpPrintForm";
-import PdpView from "./PdpView";
+import PdpView, { PdpOneTabs } from "./PdpView";
 import { getErrors, toForm, toPayload, withStarterRows } from "./pdpFormUtils";
 import {
   DraftButton,
@@ -96,7 +96,7 @@ const PdpDialog = ({ open, onClose, onSave, entry, query }) => {
               <Tooltip title="CANCEL EDIT" arrow>
                 <IconButton aria-label="Cancel edit" onClick={stopEditing}>
                   <EditOffIcon
-                    sx={{ fontSize: "1.25rem", color: "rgba(235, 0, 0, 1)" }}
+                    sx={{ fontSize: "20px", color: "rgba(235, 0, 0, 1)" }}
                   />
                 </IconButton>
               </Tooltip>
@@ -111,7 +111,7 @@ const PdpDialog = ({ open, onClose, onSave, entry, query }) => {
                     onClick={() => setEditForm(withStarterRows(toForm(task)))}>
                     <EditIcon
                       sx={{
-                        fontSize: "1.25rem",
+                        fontSize: "20px",
                         color: canEdit
                           ? "rgba(0, 136, 32, 1)"
                           : "rgba(0, 0, 0, 0.26)",
@@ -134,7 +134,7 @@ const PdpDialog = ({ open, onClose, onSave, entry, query }) => {
             )}
           </Box>
           <IconButton aria-label="Close" onClick={onClose}>
-            <CloseIcon sx={{ fontSize: "1.125rem" }} />
+            <CloseIcon sx={{ fontSize: "18px" }} />
           </IconButton>
         </StyledDialogTitle>
 
@@ -149,14 +149,18 @@ const PdpDialog = ({ open, onClose, onSave, entry, query }) => {
             <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
               <FormSkeleton fields={6} />
             </Box>
-          ) : !isEditing ? (
-            <PdpView task={task} />
           ) : (
-            <PdpContent
-              form={editForm}
-              errors={errors}
-              onChange={setEditForm}
-            />
+            <PdpOneTabs task={task}>
+              {!isEditing ? (
+                <PdpView task={task} />
+              ) : (
+                <PdpContent
+                  form={editForm}
+                  errors={errors}
+                  onChange={setEditForm}
+                />
+              )}
+            </PdpOneTabs>
           )}
         </StyledDialogContent>
 
@@ -164,15 +168,15 @@ const PdpDialog = ({ open, onClose, onSave, entry, query }) => {
           <StyledDialogActions>
             {!isForApproval && (
               <DraftButton onClick={() => save("draft")} sx={{ mr: 2 }}>
-                <SaveIcon sx={{ fontSize: "1rem" }} />
+                <SaveIcon sx={{ fontSize: 16 }} />
                 SAVE AS DRAFT
               </DraftButton>
             )}
             <SubmitButton onClick={() => save("submit")}>
               {isForApproval ? (
-                <EditIcon sx={{ fontSize: "1rem" }} />
+                <EditIcon sx={{ fontSize: 16 }} />
               ) : (
-                <SendIcon sx={{ fontSize: "1rem" }} />
+                <SendIcon sx={{ fontSize: 16 }} />
               )}
               {isForApproval ? "UPDATE" : "SUBMIT"}
             </SubmitButton>
@@ -191,7 +195,7 @@ const PdpDialog = ({ open, onClose, onSave, entry, query }) => {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderBottom: "1px solid var(--border-color)",
+            borderBottom: "1px solid #e0e0e0",
             p: 2,
           }}>
           <Typography variant="h6" sx={{ fontWeight: 600 }}>

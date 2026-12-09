@@ -137,7 +137,10 @@ const Changepass = () => {
               Powered By MIS
             </Typography>
             <Typography className="login__textbottom" align="center">
-              All rights reserved Copyrights © 2021
+              All rights reserved
+            </Typography>
+            <Typography className="login__textbottom" align="center">
+              Copyright © 2025
             </Typography>
           </Box>
         </Box>

@@ -21,6 +21,7 @@ import EvaluationForMDAProcessingTable from "./EvaluationForMDAProcessingTable";
 import ForEvaluationProcessingModal from "./ForEvaluationProcessingModal";
 import MDAEvaluationRecommendationModal from "./MDAEvaluationRecommendationModal";
 import CustomTablePagination from "../../../../reusable-components/table-pagination/CustomTablePagination";
+import { getApiErrorMessage } from "../../../../utils/apiError";
 
 const EvaluationForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
   const theme = useTheme();
@@ -30,7 +31,7 @@ const EvaluationForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10,
+    parseInt(queryParams?.rowsPerPage) || 25,
   );
 
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -157,7 +158,7 @@ const EvaluationForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
         setViewModalOpen(true);
       } catch (error) {
         console.error("Error fetching submission:", error);
-        enqueueSnackbar("Failed to load submission details", {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load submission details"), {
           variant: "error",
           autoHideDuration: 3000,
         });
@@ -181,7 +182,7 @@ const EvaluationForMDAProcessing = ({ searchQuery, dateFilters, onCancel }) => {
         setViewModalOpen(true);
       } catch (error) {
         console.error("Error fetching submission:", error);
-        enqueueSnackbar("Failed to load submission details", {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load submission details"), {
           variant: "error",
           autoHideDuration: 3000,
         });

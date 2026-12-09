@@ -206,6 +206,7 @@ const ApprovalFlowActions = ({
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <IconButton
+            aria-label="Close"
             onClick={handleClose}
             sx={{
               width: 32,
@@ -227,7 +228,8 @@ const ApprovalFlowActions = ({
         </Box>
       </DialogTitle>
 
-      <DialogContent sx={{ backgroundColor: "var(--bg-paper)", px: { xs: 2, sm: 3 } }}>
+      <DialogContent
+        sx={{ backgroundColor: "var(--bg-paper)", px: { xs: 2, sm: 3 } }}>
         {!isCreate && selectedEntry && (
           <Box sx={{ p: 0.5, borderRadius: 1 }}>
             {selectedEntry.updated_at && (
@@ -244,7 +246,11 @@ const ApprovalFlowActions = ({
 
       {!isReadOnly && (
         <DialogActions
-          sx={{ px: { xs: 2, sm: 3 }, py: 2, backgroundColor: "var(--bg-paper)" }}>
+          sx={{
+            px: { xs: 2, sm: 3 },
+            py: 2,
+            backgroundColor: "var(--bg-paper)",
+          }}>
           <Button
             onClick={handleSubmit(onSubmit)}
             variant="contained"

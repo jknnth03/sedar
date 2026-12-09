@@ -24,6 +24,7 @@ import { styles } from "../manpowerform/FormSubmissionStyles";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import ActivityHistoryDialog from "../../../reusable-components/activity-history/ActivityHistoryDialog";
+import BatchChip from "./BatchChip";
 
 const DataChangeMDATable = ({
   submissionsList,
@@ -321,6 +322,11 @@ const DataChangeMDATable = ({
                       ...styles.referenceNumberCell,
                     }}>
                     {submission.reference_number || "-"}
+                    {submission.batch_reference && (
+                      <div>
+                        <BatchChip reference={submission.batch_reference} />
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell
                     sx={{
@@ -435,11 +441,11 @@ const DataChangeMDATable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "62%",
-                      top: "64%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage={getNoDataMessage()} />
                   </Box>
@@ -469,7 +475,6 @@ const DataChangeMDATable = ({
         remarksRequired={true}
         remarksLabel="Cancellation Remarks *"
         remarksPlaceholder="Please provide a reason for cancellation (minimum 10 characters)"
-        remarksMinLength={10}
         onSuccess={handleCancelSuccess}
       />
     </>

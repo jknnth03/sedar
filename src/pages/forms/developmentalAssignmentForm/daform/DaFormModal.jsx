@@ -1,26 +1,8 @@
 import { FormSkeleton } from "../../../../reusable-components/skeletons/LoadingSkeletons";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useFormContext } from "react-hook-form";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  IconButton,
-  Box,
-  CircularProgress,
-  Tooltip,
-} from "@mui/material";
-import {
-  Close as CloseIcon,
-  Edit as EditIcon,
-  Add as AddIcon,
-  Description as DescriptionIcon,
-  Send as SendIcon,
-  EditOff as EditOffIcon,
-} from "@mui/icons-material";
+import { Dialog, Box, Button, CircularProgress } from "@mui/material";
+import { Edit as EditIcon, Send as SendIcon } from "@mui/icons-material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
@@ -29,7 +11,15 @@ import {
   getCreateModeInitialValues,
   getViewEditModeFormData,
 } from "./DaFieldsGetValues";
-import * as styles from "./DAFormModal.styles";
+import {
+  DETAIL_BODY_SX,
+  DETAIL_FOOTER_SX,
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  FormFooter,
+  NAVY,
+  NavyOutlinedButton,
+} from "../../../../reusable-components/detail/DetailParts";
 
 const DAFormModal = ({
   open = false,
@@ -43,6 +33,7 @@ const DAFormModal = ({
   onModeChange,
   onRefreshDetails,
   onSuccessfulSave,
+  presetMrf = null,
 }) => {
   const { reset, handleSubmit, watch } = useFormContext();
   const [currentMode, setCurrentMode] = useState(mode);
@@ -202,6 +193,9 @@ const DAFormModal = ({
         distribution_percentage: Number(kpi.distribution_percentage),
         deliverable: kpi.deliverable,
         target_percentage: Number(kpi.target_percentage),
+        column_1: kpi.column_1 ?? null,
+        column_2: kpi.column_2 ?? null,
+        column_3: kpi.column_3 ?? null,
       })),
     };
 
@@ -248,6 +242,9 @@ const DAFormModal = ({
         distribution_percentage: Number(kpi.distribution_percentage),
         deliverable: kpi.deliverable,
         target_percentage: Number(kpi.target_percentage),
+        column_1: kpi.column_1 ?? null,
+        column_2: kpi.column_2 ?? null,
+        column_3: kpi.column_3 ?? null,
       })),
     };
 
@@ -272,14 +269,16 @@ const DAFormModal = ({
     onClose();
   };
 
+  // STYLE.md 3b: the subject is the employee (DAs have no reference number).
+  const entry = selectedEntry?.result || selectedEntry;
+  const employeeName = entry?.submittable?.employee?.full_name || "";
   const getModalTitle = () => {
-    const titles = {
-      create: "CREATE DA FORM",
-      view: "VIEW DA FORM",
-      edit: "EDIT DA FORM",
-      resubmit: "RESUBMIT DA FORM",
-    };
-    return titles[currentMode] || "DA Form";
+    if (currentMode === "create") return "New DA form";
+    if (currentMode === "edit")
+      return ["Edit", employeeName].filter(Boolean).join(" · ");
+    if (currentMode === "resubmit")
+      return ["Resubmit", employeeName].filter(Boolean).join(" · ");
+    return employeeName || "DA form";
   };
 
   const showResubmitButton = () => {
@@ -298,60 +297,48 @@ const DAFormModal = ({
     open ? "open" : "closed"
   }-${mode}-${hasInitialized}`;
 
+  const canEdit = isViewMode && shouldEnableEditButton();
+  const showResubmit = showResubmitButton();
+  const notReadyReason =
+    isCreate && isFormReady && !isFormValid() ? "Pick an MRF first" : "";
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth={false}
-        PaperProps={{ sx: styles.dialogPaperStyles }}>
-        <DialogTitle sx={styles.dialogTitleStyles}>
-          <Box sx={styles.titleBoxStyles}>
-            <DescriptionIcon sx={styles.descriptionIconStyles} />
-            <Typography
-              variant="h6"
-              component="div"
-              sx={styles.titleTypographyStyles}>
-              {getModalTitle()}
-            </Typography>
-            {isViewMode && (
-              <Tooltip title="EDIT DA" arrow placement="top">
-                <span>
-                  <IconButton
-                    onClick={() => setCurrentMode("edit")}
-                    disabled={!shouldEnableEditButton() || isProcessing}
-                    size="small"
-                    sx={styles.editIconButtonStyles}>
-                    <EditIcon
-                      sx={styles.editIconStyles(
-                        !shouldEnableEditButton() || isProcessing,
-                      )}
-                    />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            )}
-            {(isEditMode || isResubmitMode) && originalMode === "view" && (
-              <Tooltip title="CANCEL EDIT">
-                <span>
-                  <IconButton
-                    onClick={handleCancelEdit}
-                    disabled={isProcessing}
-                    size="small"
-                    sx={styles.cancelEditIconButtonStyles}>
-                    <EditOffIcon sx={styles.editOffIconStyles} />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            )}
-          </Box>
-          <IconButton onClick={handleClose} sx={styles.closeIconButtonStyles}>
-            <CloseIcon sx={styles.closeIconStyles} />
-          </IconButton>
-        </DialogTitle>
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="DA Form"
+          title={getModalTitle()}
+          status={isCreate ? "" : entry?.status}
+          requestedBy={isCreate ? "" : entry?.submitted_by?.full_name}
+          meta={
+            isCreate
+              ? []
+              : [
+                  entry?.submittable?.from_position?.charging?.department_name,
+                  entry?.created_at
+                    ? dayjs(entry.created_at).format("MMM D, YYYY")
+                    : "",
+                ]
+          }
+          onClose={handleClose}
+          closeDisabled={isProcessing}
+        />
 
-        <form onSubmit={handleSubmit(onSubmit)} key={formKey}>
-          <DialogContent sx={styles.dialogContentStyles}>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          key={formKey}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            minHeight: 0,
+          }}>
+          <Box sx={DETAIL_BODY_SX}>
             {isFormReady ? (
               <DAFormModalFields
                 key={formKey}
@@ -360,6 +347,7 @@ const DAFormModal = ({
                 submissionId={submissionId}
                 currentMode={currentMode}
                 selectedEntry={selectedEntry}
+                presetMrf={isCreate ? presetMrf : null}
               />
             ) : (
               <Box
@@ -367,56 +355,70 @@ const DAFormModal = ({
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
-                  minHeight: "400px",
+                  minHeight: "300px",
                 }}>
                 <FormSkeleton fields={6} />
               </Box>
             )}
-          </DialogContent>
+          </Box>
 
-          <DialogActions sx={styles.dialogActionsStyles}>
-            {showResubmitButton() && (
-              <Button
-                onClick={handleResubmitClick}
-                variant="contained"
-                disabled={!shouldEnableResubmitButton() || isProcessing}
-                startIcon={
-                  isProcessing ? <CircularProgress size={16} /> : <SendIcon />
-                }
-                sx={styles.resubmitButtonStyles(
-                  shouldEnableResubmitButton(),
-                  isProcessing,
-                )}>
-                Resubmit
-              </Button>
-            )}
-            {!isReadOnly && (
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isProcessing || !isFormReady || !isFormValid()}
-                startIcon={
-                  isProcessing ? (
-                    <CircularProgress size={16} />
-                  ) : currentMode === "create" ? (
-                    <AddIcon />
-                  ) : currentMode === "resubmit" ? (
-                    <SendIcon />
-                  ) : (
-                    <EditIcon />
-                  )
-                }
-                sx={styles.saveButtonStyles}>
-                {isProcessing
-                  ? "Saving..."
-                  : currentMode === "create"
-                    ? "Create"
-                    : currentMode === "resubmit"
-                      ? "Resubmit"
-                      : "Update"}
-              </Button>
-            )}
-          </DialogActions>
+          {isViewMode && (canEdit || showResubmit) && (
+            <Box sx={DETAIL_FOOTER_SX}>
+              {canEdit && (
+                <NavyOutlinedButton
+                  onClick={() => setCurrentMode("edit")}
+                  disabled={isProcessing}
+                  startIcon={<EditIcon />}>
+                  Edit
+                </NavyOutlinedButton>
+              )}
+              {showResubmit && (
+                <Button
+                  onClick={handleResubmitClick}
+                  variant="contained"
+                  disabled={!shouldEnableResubmitButton() || isProcessing}
+                  startIcon={
+                    isProcessing ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : (
+                      <SendIcon />
+                    )
+                  }
+                  sx={{
+                    width: 150,
+                    height: "40px",
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    borderRadius: 1,
+                    boxShadow: "none",
+                    backgroundColor: NAVY,
+                    "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+                  }}>
+                  {isProcessing ? "Resubmitting..." : "Resubmit"}
+                </Button>
+              )}
+            </Box>
+          )}
+
+          {!isReadOnly && (
+            <FormFooter
+              reasonText={notReadyReason}
+              onCancel={
+                (isEditMode || isResubmitMode) && originalMode === "view"
+                  ? handleCancelEdit
+                  : handleClose
+              }
+              onSubmit={handleSubmit(onSubmit)}
+              submitLabel={
+                isCreate ? "Submit" : isResubmitMode ? "Resubmit" : "Save"
+              }
+              submitIcon={
+                isCreate || isResubmitMode ? <SendIcon /> : <EditIcon />
+              }
+              isSubmitting={isProcessing}
+              submitDisabled={!isFormReady || !isFormValid()}
+            />
+          )}
         </form>
       </Dialog>
     </LocalizationProvider>

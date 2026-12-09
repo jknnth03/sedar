@@ -28,6 +28,7 @@ import {
 } from "../../../../features/api/forms/daformApi";
 import { useShowDashboardQuery } from "../../../../features/api/usermanagement/dashboardApi";
 import DateFilterDialog from "../../../../reusable-components/date-filter/DateFilterDialog";
+import PendingMoveTab from "../../../../reusable-components/pending-move-tab/PendingMoveTab";
 import {
   StyledTab,
   StyledTabs,
@@ -76,25 +77,30 @@ const DAForm = () => {
   const methods = useForm();
 
   const { data: dashboardData } = useShowDashboardQuery();
+  // Pending tab badge (concern 15, B33): same rows as the Pending tab.
+  const pendingCount =
+    dashboardData?.result?.requisition?.pending_movement_mrfs || 0;
 
   const [currentParams, setQueryParams] = useRememberQueryParams();
 
   const tabMap = {
-    0: "ForApproval",
-    1: "AwaitingResubmission",
-    2: "Rejected",
-    3: "Cancelled",
-    4: "ForMDAProcessing",
-    5: "MDAInProgress",
+    0: "Pending",
+    1: "ForApproval",
+    2: "AwaitingResubmission",
+    3: "Rejected",
+    4: "Cancelled",
+    5: "ForMDAProcessing",
+    6: "MDAInProgress",
   };
 
   const reverseTabMap = {
-    ForApproval: 0,
-    AwaitingResubmission: 1,
-    Rejected: 2,
-    Cancelled: 3,
-    ForMDAProcessing: 4,
-    MDAInProgress: 5,
+    Pending: 0,
+    ForApproval: 1,
+    AwaitingResubmission: 2,
+    Rejected: 3,
+    Cancelled: 4,
+    ForMDAProcessing: 5,
+    MDAInProgress: 6,
   };
 
   const [activeTab, setActiveTab] = useState(
@@ -111,6 +117,7 @@ const DAForm = () => {
   const [modalMode, setModalMode] = useState("create");
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+  const [presetMrf, setPresetMrf] = useState(null);
 
   const [createDASubmission] = useCreateDaMutation();
   const [updateDASubmission] = useUpdateDaMutation();
@@ -183,14 +190,28 @@ const DAForm = () => {
 
   const handleAddNew = useCallback(() => {
     setSelectedEntry(null);
+    setPresetMrf(null);
     setModalMode("create");
     methods.reset();
     setModalOpen(true);
   }, [methods]);
 
+  // Pending tab: the Create dialog opens with this MRF already picked.
+  const handleCreateFromMrf = useCallback(
+    (mrf) => {
+      setSelectedEntry(null);
+      setPresetMrf(mrf);
+      setModalMode("create");
+      methods.reset();
+      setModalOpen(true);
+    },
+    [methods],
+  );
+
   const handleCloseModal = useCallback(() => {
     setModalOpen(false);
     setSelectedEntry(null);
+    setPresetMrf(null);
     setModalMode("create");
     setModalLoading(false);
     methods.reset();
@@ -291,6 +312,18 @@ const DAForm = () => {
   const tabsData = useMemo(
     () => [
       {
+        label: "PENDING",
+        component: (
+          <PendingMoveTab
+            key="pending"
+            formType="da"
+            searchQuery={debouncedSearchQuery}
+            onCreate={handleCreateFromMrf}
+          />
+        ),
+        badgeCount: pendingCount,
+      },
+      {
         label: "FOR APPROVAL",
         component: (
           <DAFormForApproval
@@ -378,6 +411,8 @@ const DAForm = () => {
       setQueryParams,
       currentParams,
       handleCancel,
+      handleCreateFromMrf,
+      pendingCount,
       daCounts,
     ],
   );
@@ -555,8 +590,11 @@ const DAForm = () => {
           />
 
           <DAFormModal
-            key={`${modalMode}-${selectedEntry?.result?.id || "new"}`}
+            key={`${modalMode}-${
+              selectedEntry?.result?.id || presetMrf?.id || "new"
+            }`}
             open={modalOpen}
+            presetMrf={presetMrf}
             onClose={handleCloseModal}
             onSave={handleSave}
             selectedEntry={selectedEntry}

@@ -16,10 +16,26 @@ import { ActionSkeleton } from "./DashboardSkeletons";
 import { BORDER, MUTED, NAVY, OVERDUE, TILE_GRID } from "./dashboardStyles";
 
 const ICONS = {
-  approval: { Icon: ApprovalIcon, color: "var(--accent-on-bg)", background: "#e4eaf4" },
-  sent: { Icon: SentBackIcon, color: OVERDUE, background: "#fde8e6" },
-  da: { Icon: DaIcon, color: "#1b7f4b", background: "#e2f4ea" },
-  process: { Icon: ProcessIcon, color: "#b4500f", background: "#fdeee2" },
+  approval: {
+    Icon: ApprovalIcon,
+    color: "var(--accent-on-bg)",
+    background: "color-mix(in srgb, var(--accent-on-bg) 14%, transparent)",
+  },
+  sent: {
+    Icon: SentBackIcon,
+    color: OVERDUE,
+    background: "color-mix(in srgb, #b3261e 14%, transparent)",
+  },
+  da: {
+    Icon: DaIcon,
+    color: "#1b7f4b",
+    background: "color-mix(in srgb, #1b7f4b 16%, transparent)",
+  },
+  process: {
+    Icon: ProcessIcon,
+    color: "#b4500f",
+    background: "color-mix(in srgb, #b4500f 16%, transparent)",
+  },
 };
 
 const OverdueText = ({ count }) =>
@@ -69,7 +85,11 @@ const ActionTile = ({ group, isOpen, onClick }) => {
           {group.total}
         </Typography>
         <Typography
-          sx={{ fontSize: "0.8125rem", lineHeight: 1.3, color: "#4b5563" }}>
+          sx={{
+            fontSize: "0.8125rem",
+            lineHeight: 1.3,
+            color: "var(--text-secondary)",
+          }}>
           {group.label}
         </Typography>
         <OverdueText count={group.overdue} />
@@ -133,7 +153,12 @@ const NeedsYourAction = ({ permissions }) => {
             border: BORDER,
             borderRadius: "8px",
           }}>
-          <Typography sx={{ fontSize: "1.125rem", fontWeight: 700, color: "var(--accent-on-bg)" }}>
+          <Typography
+            sx={{
+              fontSize: "1.125rem",
+              fontWeight: 700,
+              color: "var(--accent-on-bg)",
+            }}>
             You&apos;re all caught up
           </Typography>
           <Typography sx={{ fontSize: "0.875rem", color: MUTED }}>

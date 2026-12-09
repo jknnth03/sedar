@@ -252,9 +252,11 @@ const mdaDaApi = sedarApi
         ],
       }),
 
+      // data-change-notices/{id} no longer exists on the backend (B, 2026-12-07);
+      // takes the data change submission id, same as datachangeApi.
       getDataChangeNotice: build.query({
         query: (noticeId) => ({
-          url: `data-change-notices/${noticeId}`,
+          url: `data-change/${noticeId}/notice`,
           method: "GET",
         }),
         providesTags: (result, error, noticeId) => [

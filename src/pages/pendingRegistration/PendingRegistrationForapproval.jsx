@@ -21,7 +21,7 @@ const PendingRegistrationForapproval = ({
 
   const [page, setPage] = useState(parseInt(currentParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(currentParams?.rowsPerPage) || 10
+    parseInt(currentParams?.rowsPerPage) || 25
   );
   const [menuAnchor, setMenuAnchor] = useState({});
   const [isLoading, setIsLoading] = useState(false);

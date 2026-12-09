@@ -89,7 +89,6 @@ const BasicInfoSection = ({ submissionData }) => {
     );
   };
 
-
   const getAttainmentFileId = (attainment) => {
     return attainment?.id;
   };
@@ -671,7 +670,10 @@ const BasicInfoSection = ({ submissionData }) => {
               Employee Document - {fileName}
             </Typography>
           </Box>
-          <IconButton onClick={handleFileViewerClose} size="small">
+          <IconButton
+            aria-label="Close"
+            onClick={handleFileViewerClose}
+            size="small">
             <CloseIcon />
           </IconButton>
         </DialogTitle>

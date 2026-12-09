@@ -171,7 +171,8 @@ const MonitoringAttachmentField = ({ submissionData }) => {
             }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
               <CloudUploadIcon sx={{ color: "#1976d2", fontSize: "1.5rem" }} />
-              <Typography sx={{ fontSize: "0.9rem", color: "var(--text-primary)" }}>
+              <Typography
+                sx={{ fontSize: "0.9rem", color: "var(--text-primary)" }}>
                 File name:{" "}
                 <Box
                   component="span"
@@ -217,7 +218,10 @@ const MonitoringAttachmentField = ({ submissionData }) => {
           <Typography variant="h6" component="div">
             {getDisplayFilename(activeAttachment)}
           </Typography>
-          <IconButton onClick={handleFileViewerClose} sx={{ color: "var(--text-muted)" }}>
+          <IconButton
+            aria-label="Close"
+            onClick={handleFileViewerClose}
+            sx={{ color: "var(--text-muted)" }}>
             <CloseIcon />
           </IconButton>
         </DialogTitle>

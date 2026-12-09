@@ -59,7 +59,7 @@ export const TrendChart = ({ trend }) => {
             data={trend}
             barGap={2}
             margin={{ top: 8, right: 8, bottom: 0, left: -28 }}>
-            <CartesianGrid vertical={false} stroke="#e5e7eb" />
+            <CartesianGrid vertical={false} stroke="var(--border-color)" />
             <XAxis
               dataKey="month"
               tickFormatter={(month) => dayjs(`${month}-01`).format("MMM")}
@@ -73,7 +73,7 @@ export const TrendChart = ({ trend }) => {
               fontSize={11}
             />
             <ChartTooltip
-              cursor={{ fill: "#f3f5f9" }}
+              cursor={{ fill: "var(--bg-subtle)" }}
               labelFormatter={(month) =>
                 dayjs(`${month}-01`).format("MMMM YYYY")
               }
@@ -139,7 +139,7 @@ export const RingChart = ({ rows }) => {
             outerRadius={82}
             startAngle={90}
             endAngle={-270}
-            stroke={rows.length > 1 ? "#fff" : "none"}
+            stroke={rows.length > 1 ? "var(--bg-paper)" : "none"}
             strokeWidth={2}>
             {rows.map(([label, , color]) => (
               <Cell key={label} fill={color} />

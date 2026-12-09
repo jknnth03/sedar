@@ -5,93 +5,31 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Typography,
   IconButton,
   Box,
   CircularProgress,
-  Grid,
 } from "@mui/material";
-import {
-  Close as CloseIcon,
-  Description as DescriptionIcon,
-  Print as PrintIcon,
-} from "@mui/icons-material";
+import { Close as CloseIcon, Print as PrintIcon } from "@mui/icons-material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import {
-  dialogTitleStyles,
-  titleBoxStyles,
-  descriptionIconStyles,
-  titleTypographyStyles,
-  closeIconButtonStyles,
-  closeIconStyles,
-  dialogContentStyles,
-  sectionTitleStyles,
-} from "../../forms/mda/mdaform/MDAFornModal.styles";
 import { useLazyGetMDAMonitoringByIdQuery } from "../../../features/api/monitoring/mdaMonitoringApi";
 import MDAFormPrinting from "../../forms/mda/mdaform/MDAFormPrinting";
-
-const InfoSection = ({ title, children }) => (
-  <Box
-    sx={{
-      padding: 1,
-      border: "none",
-      borderRadius: "4px",
-      minHeight: "120px",
-      height: "auto",
-    }}>
-    {title && (
-      <Typography
-        variant="subtitle2"
-        sx={{
-          fontWeight: "bold",
-          color: "var(--accent-on-bg)",
-          marginBottom: 1.5,
-          fontSize: "0.6875rem",
-          textTransform: "uppercase",
-          letterSpacing: "0.5px",
-        }}>
-        {title}
-      </Typography>
-    )}
-    {children}
-  </Box>
-);
-
-const InfoField = ({ label, value }) => (
-  <Box sx={{ mb: 2 }}>
-    <Typography
-      variant="subtitle2"
-      sx={{
-        fontWeight: "bold",
-        color: "var(--accent-on-bg)",
-        marginBottom: 0.5,
-        fontSize: "0.6875rem",
-        textTransform: "uppercase",
-        letterSpacing: "0.5px",
-      }}>
-      {label}
-    </Typography>
-    <Typography
-      variant="body2"
-      sx={{
-        fontSize: "0.875rem",
-        fontWeight: 600,
-        lineHeight: 1.3,
-        color: "var(--text-primary)",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        display: "-webkit-box",
-        WebkitLineClamp: 2,
-        WebkitBoxOrient: "vertical",
-      }}>
-      {value || "-"}
-    </Typography>
-  </Box>
-);
+import {
+  ChangesTable,
+  DETAIL_BODY_SX,
+  DETAIL_FOOTER_SX,
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  DetailLoading,
+  Fact,
+  FactGrid,
+  GroupLabel,
+  NavyOutlinedButton,
+  Section,
+  getFactColumns,
+} from "../../../reusable-components/detail/DetailParts";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const MDAMonitoringModal = ({
   open = false,
@@ -166,18 +104,8 @@ const MDAMonitoringModal = ({
     }
   }, [open, selectedEntry, reset]);
 
-  const formatDate = (date) => {
-    if (!date) return "-";
-    const d = new Date(date);
-    return d.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
-
   const formatCurrency = (amount) => {
-    if (!amount && amount !== 0) return "-";
+    if (!amount && amount !== 0) return "";
     return `₱${parseFloat(amount).toLocaleString("en-US", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
@@ -201,8 +129,8 @@ const MDAMonitoringModal = ({
         setPrintData(response);
         setShowPrintDialog(true);
       }
-    } catch  {
-      alert("Failed to fetch submission data. Please try again.");
+    } catch (error) {
+      alert(getApiErrorMessage(error, "Failed to fetch submission data. Please try again."));
     } finally {
       setIsPrintLoading(false);
     }
@@ -223,294 +151,146 @@ const MDAMonitoringModal = ({
     onClose();
   };
 
-  const getModalTitle = () => {
-    return movementType
-      ? `VIEW MDA FORM - ${movementType.toUpperCase()}`
-      : "VIEW MDA FORM";
-  };
-
   const isProcessing = isLoading || isPrintLoading;
+
+  const root = selectedEntry?.result || selectedEntry || {};
+  const dataSource = root.submittable || root;
+  const referenceNumber = dataSource.reference_number || root.reference_number;
+  const requestedBy =
+    root.submitted_by?.full_name ||
+    root.requested_by?.full_name ||
+    root.requested_by;
+  const createdAt = root.created_at || root.requested_at;
+  const shortDate = (date) => (date ? dayjs(date).format("MMM D, YYYY") : "");
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth={false}
-        PaperProps={{
-          sx: {
-            width: "90vw",
-            maxWidth: "1200px",
-            maxHeight: "min(900px, 90vh)",
-            overflow: "hidden",
-          },
-        }}>
-        <DialogTitle sx={dialogTitleStyles}>
-          <Box sx={titleBoxStyles}>
-            <DescriptionIcon sx={descriptionIconStyles} />
-            <Typography variant="h6" component="div" sx={titleTypographyStyles}>
-              {getModalTitle()}
-            </Typography>
-            {shouldShowPrintButton() && (
-              <IconButton
-                onClick={handlePrintClick}
-                disabled={isProcessing}
-                size="small"
-                sx={{
-                  ml: 1,
-                  padding: "8px",
-                  "&:hover": {
-                    backgroundColor: !isProcessing
-                      ? "color-mix(in srgb, var(--palette-primary) 8%, transparent)"
-                      : "transparent",
-                    transform: !isProcessing ? "scale(1.1)" : "none",
-                    transition: "all 0.2s ease-in-out",
-                  },
-                }}>
-                {isPrintLoading ? (
-                  <CircularProgress size={20} />
-                ) : (
-                  <PrintIcon
-                    sx={{
-                      fontSize: "1.25rem",
-                      "& path": {
-                        fill: "rgb(33, 61, 112)",
-                      },
-                    }}
-                  />
-                )}
-              </IconButton>
-            )}
-          </Box>
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="Manpower data authority"
+          title={
+            [referenceNumber, formValues.employee_name]
+              .filter(Boolean)
+              .join(" · ") || "Manpower data authority"
+          }
+          status={isLoading ? "" : root.status}
+          requestedBy={isLoading ? "" : requestedBy}
+          meta={
+            isLoading ? [] : [formValues.from_department, shortDate(createdAt)]
+          }
+          onClose={handleClose}
+        />
 
-          <IconButton onClick={handleClose} sx={closeIconButtonStyles}>
-            <CloseIcon sx={closeIconStyles} />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent sx={dialogContentStyles}>
+        <Box sx={DETAIL_BODY_SX}>
           {isLoading ? (
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: "400px",
-                gap: 2,
-              }}>
-              <FormSkeleton fields={6} />
-            </Box>
+            <DetailLoading />
           ) : (
-            <Grid container spacing={2}>
-              <Grid item xs={12} sx={{ paddingTop: 2 }}>
-                <Grid container spacing={20}>
-                  <Grid item xs={12} md={3}>
-                    <InfoSection>
-                      <InfoField
-                        label="Employee Code"
-                        value={formValues.employee_number}
-                      />
-                      <InfoField label="Gender" value={formValues.gender} />
-                      <InfoField
-                        label="Nationality"
-                        value={formValues.nationality}
-                      />
-                    </InfoSection>
-                  </Grid>
-                  <Grid item xs={12} md={3}>
-                    <InfoSection>
-                      <InfoField
-                        label="Full Name"
-                        value={formValues.employee_name}
-                      />
-                      <InfoField
-                        label="Birth Date"
-                        value={formatDate(formValues.birth_date)}
-                      />
-                      <InfoField
-                        label="Civil Status"
-                        value={formValues.civil_status}
-                      />
-                    </InfoSection>
-                  </Grid>
-                  <Grid item xs={12} md={3}>
-                    <InfoSection>
-                      <InfoField
-                        label="Birth Place"
-                        value={formValues.birth_place}
-                      />
-                      <InfoField
-                        label="SSS Number"
-                        value={formValues.sss_number}
-                      />
-                      <InfoField
-                        label="PhilHealth Number"
-                        value={formValues.philhealth_number}
-                      />
-                    </InfoSection>
-                  </Grid>
-                  <Grid item xs={12} md={3}>
-                    <InfoSection>
-                      <InfoField
-                        label="TIN Number"
-                        value={formValues.tin_number}
-                      />
-                      <InfoField
-                        label="Pag-IBIG Number"
-                        value={formValues.pag_ibig_number}
-                      />
-                    </InfoSection>
-                  </Grid>
-                </Grid>
-              </Grid>
+            <>
+              <GroupLabel first>Employee</GroupLabel>
+              <FactGrid
+                facts={[
+                  { label: "MOVEMENT TYPE", value: movementType },
+                  { label: "EMPLOYEE CODE", value: formValues.employee_number },
+                  {
+                    label: "EFFECTIVE DATE",
+                    value: shortDate(formValues.effective_date),
+                  },
+                  {
+                    label: "BIRTH DATE",
+                    value: shortDate(formValues.birth_date),
+                  },
+                  { label: "GENDER", value: formValues.gender },
+                  { label: "NATIONALITY", value: formValues.nationality },
+                ]}>
+                <Fact label="CIVIL STATUS" value={formValues.civil_status} />
+                <Fact label="BIRTH PLACE" value={formValues.birth_place} />
+                <Fact label="ADDRESS" value={formValues.address} />
+              </FactGrid>
 
-              <Grid item xs={12} sx={{ marginTop: -3, marginBottom: -6 }}>
-                <InfoSection>
-                  <InfoField label="Address" value={formValues.address} />
-                </InfoSection>
-              </Grid>
+              <GroupLabel>Government IDs</GroupLabel>
+              <FactGrid
+                columns={getFactColumns(4)}
+                facts={[
+                  { label: "SSS NUMBER", value: formValues.sss_number },
+                  {
+                    label: "PHILHEALTH NUMBER",
+                    value: formValues.philhealth_number,
+                  },
+                  {
+                    label: "PAG-IBIG NUMBER",
+                    value: formValues.pag_ibig_number,
+                  },
+                  { label: "TIN NUMBER", value: formValues.tin_number },
+                ]}
+              />
 
-              <Grid item xs={12}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: { xs: "column", md: "row" },
-                    gap: { xs: 2, md: 3 },
-                  }}>
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        ...sectionTitleStyles,
-                        marginBottom: 1,
-                        marginLeft: 1,
-                      }}>
-                      FROM POSITION
-                    </Typography>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        flexDirection: { xs: "column", sm: "row" },
-                        gap: 1,
-                      }}>
-                      <Box sx={{ flex: 3, minWidth: 0 }}>
-                        <InfoSection>
-                          <InfoField
-                            label="Position"
-                            value={formValues.from_position_title}
-                          />
-                          <InfoField
-                            label="Department"
-                            value={formValues.from_department}
-                          />
-                          <InfoField
-                            label="Sub Unit"
-                            value={formValues.from_sub_unit}
-                          />
-                        </InfoSection>
-                      </Box>
-                      <Box sx={{ flex: 2, minWidth: 0 }}>
-                        <InfoSection>
-                          <InfoField
-                            label="Job Level"
-                            value={formValues.from_job_level}
-                          />
-                          <InfoField
-                            label="Job Rate"
-                            value={formatCurrency(formValues.from_job_rate)}
-                          />
-                          <InfoField
-                            label="Allowance"
-                            value={formatCurrency(formValues.from_allowance)}
-                          />
-                        </InfoSection>
-                      </Box>
-                    </Box>
-                  </Box>
-
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        ...sectionTitleStyles,
-                        marginBottom: 1,
-                        marginLeft: 1,
-                      }}>
-                      TO POSITION
-                    </Typography>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        flexDirection: { xs: "column", sm: "row" },
-                        gap: 1,
-                      }}>
-                      <Box sx={{ flex: 3, minWidth: 0 }}>
-                        <InfoSection>
-                          <InfoField
-                            label="Position"
-                            value={formValues.to_position_title}
-                          />
-                          <InfoField
-                            label="Department"
-                            value={formValues.to_department}
-                          />
-                          <InfoField
-                            label="Sub Unit"
-                            value={formValues.to_sub_unit}
-                          />
-                        </InfoSection>
-                      </Box>
-                      <Box sx={{ flex: 2, minWidth: 0 }}>
-                        <InfoSection>
-                          <InfoField
-                            label="Job Level"
-                            value={formValues.to_job_level}
-                          />
-                          <InfoField
-                            label="Job Rate"
-                            value={formatCurrency(formValues.to_job_rate)}
-                          />
-                          <InfoField
-                            label="Allowance"
-                            value={formatCurrency(formValues.to_allowance)}
-                          />
-                        </InfoSection>
-                      </Box>
-                    </Box>
-                  </Box>
-                </Box>
-              </Grid>
-            </Grid>
+              <Section title="Changes">
+                <ChangesTable
+                  rows={[
+                    {
+                      label: "Position",
+                      from: formValues.from_position_title,
+                      to: formValues.to_position_title,
+                    },
+                    {
+                      label: "Department",
+                      from: formValues.from_department,
+                      to: formValues.to_department,
+                    },
+                    {
+                      label: "Sub unit",
+                      from: formValues.from_sub_unit,
+                      to: formValues.to_sub_unit,
+                    },
+                    {
+                      label: "Job level",
+                      from: formValues.from_job_level,
+                      to: formValues.to_job_level,
+                    },
+                    (formValues.from_schedule || formValues.to_schedule) && {
+                      label: "Schedule",
+                      from: formValues.from_schedule,
+                      to: formValues.to_schedule,
+                    },
+                    {
+                      label: "Job rate",
+                      from: formatCurrency(formValues.from_job_rate),
+                      to: formatCurrency(formValues.to_job_rate),
+                    },
+                    {
+                      label: "Allowance",
+                      from: formatCurrency(formValues.from_allowance),
+                      to: formatCurrency(formValues.to_allowance),
+                    },
+                  ]}
+                />
+              </Section>
+            </>
           )}
-        </DialogContent>
+        </Box>
 
-        <DialogActions
-          sx={{
-            padding: "16px 24px",
-            borderTop: "1px solid var(--border-color)",
-            backgroundColor: "var(--bg-subtle)",
-          }}>
-          <Button
-            onClick={handleClose}
-            variant="outlined"
-            sx={{
-              textTransform: "uppercase",
-              fontWeight: 600,
-              borderColor: "var(--accent-on-bg)",
-              color: "var(--accent-on-bg)",
-              paddingX: 3,
-              paddingY: 1,
-              borderRadius: 2,
-              "&:hover": {
-                borderColor: "var(--accent-on-bg)",
-                backgroundColor:
-                  "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
-              },
-            }}>
-            CLOSE
-          </Button>
-        </DialogActions>
+        {/* Read-only with one action: just Print (STYLE.md, read-only dialogs). */}
+        {!isLoading && shouldShowPrintButton() && (
+          <Box sx={DETAIL_FOOTER_SX}>
+            <NavyOutlinedButton
+              onClick={handlePrintClick}
+              disabled={isProcessing}
+              startIcon={
+                isPrintLoading ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : (
+                  <PrintIcon />
+                )
+              }>
+              Print
+            </NavyOutlinedButton>
+          </Box>
+        )}
       </Dialog>
 
       <Dialog
@@ -533,7 +313,7 @@ const MDAMonitoringModal = ({
               justifyContent: "space-between",
               alignItems: "center",
             }}>
-            <IconButton onClick={handleClosePrintDialog}>
+            <IconButton aria-label="Close" onClick={handleClosePrintDialog}>
               <CloseIcon />
             </IconButton>
           </Box>

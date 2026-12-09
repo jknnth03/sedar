@@ -27,6 +27,7 @@ import useDebounce from "../../../hooks/useDebounce";
 import CatTwoModal from "./CatTwoModal";
 import ConfirmationDialog from "../../../styles/ConfirmationDialog";
 import DateFilterDialog from "../../../reusable-components/date-filter/DateFilterDialog";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
@@ -337,8 +338,8 @@ const CatTwo = () => {
         });
         handleRefreshDetails();
         return true;
-      } catch  {
-        enqueueSnackbar("Failed to resubmit. Please try again.", {
+      } catch (error) {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to resubmit. Please try again."), {
           variant: "error",
           autoHideDuration: 3000,
         });

@@ -74,11 +74,13 @@ const positionsApi = sedarApi
         providesTags: ["positions"],
       }),
       getManpowerOptions: build.query({
-        query: () => ({
+        // exceptSubmissionId (edit): that MRF isn't counted in the headcount.
+        query: (exceptSubmissionId) => ({
           url: `positions/manpower-options`,
           params: {
             pagination: "none",
             status: "active",
+            except_submission_id: exceptSubmissionId,
           },
         }),
         providesTags: ["positions"],

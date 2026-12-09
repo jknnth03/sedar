@@ -1,37 +1,40 @@
 import { useState, useEffect } from "react";
-import {
-  Box,
-  Typography,
-  Button,
-  TextField,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from "@mui/material";
+import PropTypes from "prop-types";
+import { Box, Button, Dialog } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import {
+  DETAIL_BODY_SX,
+  DETAIL_FOOTER_SX,
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  NAVY,
+} from "../detail/DetailParts";
+
+// Same input look as the other dialogs: small, 8px corners.
+const DATE_FIELD_PROPS = {
+  fullWidth: true,
+  size: "small",
+  sx: {
+    "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
+      borderRadius: "8px",
+    },
+  },
+};
 
 /**
- * Reusable Date Filter Dialog Component
+ * Date range filter for lists, in the shared dialog style (STYLE.md section 3):
+ * the shared header with ✕, two date fields, and a footer bar with Clear dates on the
+ * left, a plain Cancel and a filled navy Apply on the right.
  *
- * @param {Object} props
- * @param {boolean} props.open - Controls dialog visibility
- * @param {Function} props.onClose - Callback when dialog closes
- * @param {Object} props.dateFilters - Current date filters { startDate, endDate }
- * @param {Function} props.onDateFiltersChange - Callback when filters are applied
- * @param {Object} props.styles - Optional custom styles object
- * @param {string} props.title - Optional custom title (default: "FILTER BY DATE")
- * @param {Date} props.maxDate - Optional max date for date pickers (default: new Date())
- * @param {Date} props.minDate - Optional min date for date pickers
+ * `styles` is still accepted so the pages that pass their own styles keep working, but
+ * it is no longer used: every list shows the same dialog.
  */
 const DateFilterDialog = ({
   open,
   onClose,
   dateFilters,
   onDateFiltersChange,
-  styles = {},
-  title = "FILTER BY DATE",
+  title = "By date",
   maxDate = new Date(),
   minDate = null,
 }) => {
@@ -56,75 +59,7 @@ const DateFilterDialog = ({
     setTempEndDate(null);
   };
 
-  const hasFilters = tempStartDate || tempEndDate;
-
-  // Default styles
-  const defaultStyles = {
-    filterDialog: {
-      borderRadius: "12px",
-      ...styles.filterDialog,
-    },
-    filterDialogTitle: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      ...styles.filterDialogTitle,
-    },
-    filterDialogTitleLeft: {
-      display: "flex",
-      alignItems: "center",
-      gap: 1,
-      ...styles.filterDialogTitleLeft,
-    },
-    filterIcon: {
-      color: "var(--accent-on-bg)",
-      fontSize: "1.25rem",
-      ...styles.filterIcon,
-    },
-    filterDialogTitleText: {
-      fontWeight: 600,
-      fontSize: "1rem",
-      color: "var(--accent-on-bg)",
-      ...styles.filterDialogTitleText,
-    },
-    selectAllButton: {
-      textTransform: "none",
-      fontSize: "0.75rem",
-      fontWeight: 600,
-      ...styles.selectAllButton,
-    },
-    filterDialogActions: {
-      padding: "16px 24px",
-      ...styles.filterDialogActions,
-    },
-    dialogActionsContainer: {
-      width: "100%",
-      display: "flex",
-      justifyContent: "flex-end",
-      ...styles.dialogActionsContainer,
-    },
-    dialogButtonsContainer: {
-      display: "flex",
-      gap: 1,
-      ...styles.dialogButtonsContainer,
-    },
-    cancelButton: {
-      textTransform: "none",
-      fontWeight: 600,
-      fontSize: "0.875rem",
-      ...styles.cancelButton,
-    },
-    applyFiltersButton: {
-      textTransform: "none",
-      fontWeight: 600,
-      fontSize: "0.875rem",
-      backgroundColor: "var(--palette-primary)",
-      "&:hover": {
-        backgroundColor: "rgb(23, 51, 102)",
-      },
-      ...styles.applyFiltersButton,
-    },
-  };
+  const hasDates = Boolean(tempStartDate || tempEndDate);
 
   return (
     <Dialog
@@ -132,73 +67,86 @@ const DateFilterDialog = ({
       onClose={onClose}
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: defaultStyles.filterDialog,
-      }}>
-      <DialogTitle>
-        <Box sx={defaultStyles.filterDialogTitle}>
-          <Box sx={defaultStyles.filterDialogTitleLeft}>
-            <CalendarTodayIcon sx={defaultStyles.filterIcon} />
-            <Typography variant="h6" sx={defaultStyles.filterDialogTitleText}>
-              {title}
-            </Typography>
-          </Box>
-          <Button
-            size="small"
-            variant="outlined"
-            onClick={handleClear}
-            disabled={!hasFilters}
-            sx={defaultStyles.selectAllButton}>
-            Clear All
-          </Button>
-        </Box>
-      </DialogTitle>
+      // DETAIL_PAPER_SX sets maxWidth 1200px (for detail windows); a filter stays narrow.
+      PaperProps={{ sx: { ...DETAIL_PAPER_SX, maxWidth: "420px" } }}
+    >
+      <DetailHeader formType="Filter" title={title} onClose={onClose} />
 
-      <DialogContent>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+      <Box sx={DETAIL_BODY_SX}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <DatePicker
             label="Start Date"
             value={tempStartDate}
             onChange={(newValue) => setTempStartDate(newValue)}
-            renderInput={(params) => (
-              <TextField {...params} fullWidth size="small" />
-            )}
             maxDate={tempEndDate || maxDate}
-            minDate={minDate}
+            minDate={minDate || undefined}
+            slotProps={{ textField: DATE_FIELD_PROPS }}
           />
           <DatePicker
             label="End Date"
             value={tempEndDate}
             onChange={(newValue) => setTempEndDate(newValue)}
-            renderInput={(params) => (
-              <TextField {...params} fullWidth size="small" />
-            )}
-            minDate={tempStartDate || minDate}
+            minDate={tempStartDate || minDate || undefined}
             maxDate={maxDate}
+            slotProps={{ textField: DATE_FIELD_PROPS }}
           />
         </Box>
-      </DialogContent>
+      </Box>
 
-      <DialogActions sx={defaultStyles.filterDialogActions}>
-        <Box sx={defaultStyles.dialogActionsContainer}>
-          <Box sx={defaultStyles.dialogButtonsContainer}>
-            <Button
-              onClick={onClose}
-              variant="outlined"
-              sx={defaultStyles.cancelButton}>
-              CANCEL
-            </Button>
-            <Button
-              onClick={handleApply}
-              variant="contained"
-              sx={defaultStyles.applyFiltersButton}>
-              APPLY FILTERS
-            </Button>
-          </Box>
-        </Box>
-      </DialogActions>
+      <Box sx={DETAIL_FOOTER_SX}>
+        <Button
+          onClick={handleClear}
+          disabled={!hasDates}
+          sx={{
+            color: "var(--accent-on-bg)",
+            fontWeight: 600,
+            height: "40px",
+            px: 1,
+            mr: "auto",
+          }}
+        >
+          Clear dates
+        </Button>
+        <Button
+          onClick={onClose}
+          sx={{ color: "#4b5563", fontWeight: 600, height: "40px", px: 2 }}
+        >
+          Cancel
+        </Button>
+        <Button
+          onClick={handleApply}
+          variant="contained"
+          sx={{
+            height: "40px",
+            fontSize: "14px",
+            fontWeight: 600,
+            borderRadius: 1,
+            px: 3,
+            backgroundColor: NAVY,
+            color: "white",
+            boxShadow: "none",
+            "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+          }}
+        >
+          Apply
+        </Button>
+      </Box>
     </Dialog>
   );
+};
+
+DateFilterDialog.propTypes = {
+  open: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  dateFilters: PropTypes.shape({
+    startDate: PropTypes.any,
+    endDate: PropTypes.any,
+  }).isRequired,
+  onDateFiltersChange: PropTypes.func.isRequired,
+  styles: PropTypes.object,
+  title: PropTypes.string,
+  maxDate: PropTypes.any,
+  minDate: PropTypes.any,
 };
 
 export default DateFilterDialog;

@@ -402,6 +402,7 @@ const ApprovalFlowModal = ({
       )}
       <Tooltip title="Close">
         <IconButton
+          aria-label="Close"
           onClick={handleClose}
           size="small"
           sx={{
@@ -643,7 +644,8 @@ const ApprovalFlowModal = ({
                       borderColor: "var(--accent-on-bg)",
                       color: "var(--accent-on-bg)",
                       "&:hover": {
-                        backgroundColor: "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
+                        backgroundColor:
+                          "color-mix(in srgb, var(--palette-primary) 4%, transparent)",
                       },
                     }}>
                     ADD
@@ -705,7 +707,8 @@ const ApprovalFlowModal = ({
                           cursor: isReadOnly ? "default" : "move",
                           width: "100%",
                           "&.sortable-chosen": {
-                            backgroundColor: "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
+                            backgroundColor:
+                              "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
                           },
                           "&.sortable-drag": {
                             backgroundColor: "#bbdefb",

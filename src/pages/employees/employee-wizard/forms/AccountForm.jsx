@@ -5,7 +5,6 @@ import {
   Alert,
   TextField,
   FormControl,
-  FormHelperText,
   CircularProgress,
   Autocomplete,
 } from "@mui/material";
@@ -236,7 +235,9 @@ const AccountForm = ({
   };
 
   return (
-    <Box sx={{ width: "100%", maxWidth: "1200px", overflow: "0" }}>
+    <Box
+      className="general-form"
+      sx={{ width: "100%", maxWidth: "1200px", overflow: "0" }}>
       <EmployeeHeader getValues={getValues} selectedGeneral={employeeData} />
       {banksError && (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -248,9 +249,6 @@ const AccountForm = ({
         <Box
           sx={{
             mb: 2,
-            border: "1px solid var(--border-color)",
-            borderRadius: 2,
-            p: 2,
           }}>
           <Box
             sx={{
@@ -505,16 +503,6 @@ const AccountForm = ({
                               </>
                             ),
                           }}
-                          sx={{
-                            "& .MuiInputLabel-root": {
-                              color: "var(--accent-on-bg)",
-                              "&.Mui-focused": { color: "var(--accent-on-bg)" },
-                            },
-                            "& .MuiFormLabel-root": {
-                              color: "var(--accent-on-bg)",
-                              "&.Mui-focused": { color: "var(--accent-on-bg)" },
-                            },
-                          }}
                         />
                       )}
                       renderOption={(props, option) => (
@@ -530,9 +518,6 @@ const AccountForm = ({
                         banksLoading ? "Loading banks..." : "No banks found"
                       }
                     />
-                    {errors.bank && (
-                      <FormHelperText>{errors.bank.message}</FormHelperText>
-                    )}
                   </FormControl>
                 )}
               />
@@ -560,7 +545,7 @@ const AccountForm = ({
                     disabled={isLoading || isReadOnly}
                     error={!!errors.bank_account_number}
                     helperText={
-                      errors.bank_account_number?.message || "Numbers only"
+                      errors.bank_account_number?.message || ""
                     }
                     placeholder="Enter bank account number"
                     inputProps={{

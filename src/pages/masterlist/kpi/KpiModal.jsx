@@ -1,46 +1,337 @@
 import { PreviewSkeleton } from "../../../reusable-components/skeletons/LoadingSkeletons";
-import React, { useEffect, useState, useRef } from "react";
-import { useFormContext, Controller, useFieldArray } from "react-hook-form";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  IconButton,
+  Controller,
+  useFieldArray,
+  useForm,
+  useFormContext,
+} from "react-hook-form";
+import {
+  Alert,
   Box,
-  Grid,
-  TextField,
+  Button,
   CircularProgress,
-  Tooltip,
-  Select,
-  MenuItem,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControl,
   FormHelperText,
+  IconButton,
+  InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
-  Paper,
-  InputAdornment,
-  Skeleton,
+  TextField,
+  Tooltip,
+  Typography,
 } from "@mui/material";
 import {
+  Add as AddIcon,
+  ChevronLeft as ChevronLeftIcon,
+  ChevronRight as ChevronRightIcon,
   Close as CloseIcon,
   Edit as EditIcon,
-  Add as AddIcon,
-  Description as DescriptionIcon,
   Remove as RemoveIcon,
 } from "@mui/icons-material";
-import EditOffIcon from "@mui/icons-material/EditOff";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { useGetAllShowObjectivesQuery } from "../../../features/api/extras/objectivesApi";
-import { useGetKpiAttachmentQuery } from "../../../features/api/evaluation/kpiApi";
+import {
+  useGetKpiFileForYearQuery,
+  useLazyGetPositionKpisForYearQuery,
+} from "../../../features/api/evaluation/kpiApi";
 import { kpiModalStyles } from "./KpiModalStyles";
+import {
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  FactGrid,
+  FormFooter,
+} from "../../../reusable-components/detail/DetailParts";
+
+// Missing values come through as "N/A"; facts show a muted dash instead.
+const clean = (value) => (value && value !== "N/A" ? value : "");
+
+const NAVY = "rgb(33, 61, 112)";
+const CHANGED = "#f05a1a";
+const EXTRA_COLUMNS = [1, 2, 3];
+const EMPTY_KPI = {
+  objective_id: "",
+  objective: "",
+  distribution: "",
+  deliverable: "",
+  target: "",
+  column_1: "",
+  column_2: "",
+  column_3: "",
+  remarks: "",
+};
+
+let newRowCount = 0;
+const newRowKey = () => `new-${(newRowCount += 1)}`;
+
+const toFormRow = (kpi) => ({
+  row_key: kpi.id ? `kpi-${kpi.id}` : newRowKey(),
+  objective_id: kpi.objective_id ?? "",
+  objective: kpi.objective_name || "",
+  distribution:
+    kpi.distribution_percentage != null
+      ? String(kpi.distribution_percentage)
+      : "",
+  deliverable: kpi.deliverable || "",
+  target: kpi.target_percentage != null ? String(kpi.target_percentage) : "",
+  column_1: kpi.column_1 || "",
+  column_2: kpi.column_2 || "",
+  column_3: kpi.column_3 || "",
+  remarks: kpi.remarks || "",
+});
+
+const showText = (value) =>
+  value && String(value).trim() ? (
+    value
+  ) : (
+    <Typography component="span" sx={{ color: "#9ca3af" }}>
+      —
+    </Typography>
+  );
+
+const headSx = {
+  fontWeight: 600,
+  fontSize: "13px",
+  backgroundColor: "#f3f4f6",
+  whiteSpace: "nowrap",
+};
+const cellSx = { fontSize: "13px", verticalAlign: "top", lineHeight: 1.45 };
+
+// One KPI at a time: opened by the pencil or + ADD KPI.
+const KpiEditDialog = ({
+  open,
+  index,
+  total,
+  initial,
+  objectives,
+  isLoadingObjectives,
+  onCancel,
+  onSave,
+  onMove,
+}) => {
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm({ defaultValues: EMPTY_KPI });
+
+  useEffect(() => {
+    if (open) reset({ ...EMPTY_KPI, ...initial });
+  }, [open, initial, reset]);
+
+  const isNew = index === null;
+  const distribution = parseFloat(watch("distribution")) || 0;
+
+  const save = (move) =>
+    handleSubmit((values) => {
+      const objective = objectives.find(
+        (item) => item.id === Number(values.objective_id),
+      );
+      onSave({ ...values, objective: objective?.name || values.objective });
+      onMove(move);
+    });
+
+  const numberField = (name, label, rules, disabled = false) => (
+    <Controller
+      name={name}
+      control={control}
+      rules={rules}
+      render={({ field }) => (
+        <TextField
+          {...field}
+          label={label}
+          required
+          fullWidth
+          size="small"
+          type="number"
+          disabled={disabled}
+          inputProps={{ step: "any", min: "0", max: "100" }}
+          InputProps={{
+            endAdornment: <InputAdornment position="end">%</InputAdornment>,
+          }}
+          error={!!errors[name]}
+          helperText={errors[name]?.message}
+        />
+      )}
+    />
+  );
+
+  const textField = (name, label, required, rows = 1) => (
+    <Controller
+      name={name}
+      control={control}
+      rules={{
+        ...(required ? { required: `${label} is required` } : {}),
+        maxLength: { value: 255, message: "Max 255 characters" },
+      }}
+      render={({ field }) => (
+        <TextField
+          {...field}
+          value={field.value ?? ""}
+          label={label}
+          required={required}
+          fullWidth
+          size="small"
+          multiline
+          minRows={rows}
+          maxRows={rows === 1 ? 3 : undefined}
+          error={!!errors[name]}
+          helperText={errors[name]?.message}
+        />
+      )}
+    />
+  );
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onCancel}
+      fullWidth
+      PaperProps={{ sx: { maxWidth: 720 } }}>
+      <DialogTitle
+        sx={{ display: "flex", alignItems: "center", gap: 1, pb: 1 }}>
+        <Typography sx={{ fontWeight: 600, fontSize: "18px", flex: 1 }}>
+          {isNew ? "ADD KPI" : `EDIT KPI ${index + 1}`}
+        </Typography>
+        {!isNew && total > 1 && (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+            <Tooltip title="Previous KPI">
+              <span>
+                <IconButton
+                  size="small"
+                  aria-label="Previous KPI"
+                  disabled={index === 0}
+                  onClick={save(-1)}>
+                  <ChevronLeftIcon fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+            <Typography sx={{ fontSize: "13px", color: "#6b7280" }}>
+              {index + 1} of {total}
+            </Typography>
+            <Tooltip title="Next KPI">
+              <span>
+                <IconButton
+                  size="small"
+                  aria-label="Next KPI"
+                  disabled={index === total - 1}
+                  onClick={save(1)}>
+                  <ChevronRightIcon fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+          </Box>
+        )}
+        <IconButton size="small" onClick={onCancel}>
+          <CloseIcon fontSize="small" />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent dividers sx={{ px: 3 }}>
+        <Box
+          sx={{
+            pt: 1,
+            display: "grid",
+            gap: 2,
+            gridTemplateColumns: { xs: "1fr 1fr", sm: "2fr 1fr 1fr" },
+          }}>
+          <Box sx={{ gridColumn: { xs: "1 / -1", sm: "auto" } }}>
+            <Controller
+              name="objective_id"
+              control={control}
+              rules={{ required: "Objective is required" }}
+              render={({ field }) => (
+                <FormControl
+                  fullWidth
+                  size="small"
+                  required
+                  error={!!errors.objective_id}>
+                  <InputLabel>Objective</InputLabel>
+                  <Select {...field} label="Objective">
+                    {isLoadingObjectives && (
+                      <MenuItem disabled>
+                        <CircularProgress size={16} sx={{ mr: 1 }} />
+                        Loading...
+                      </MenuItem>
+                    )}
+                    {objectives.map((objective) => (
+                      <MenuItem key={objective.id} value={objective.id}>
+                        {objective.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  {errors.objective_id && (
+                    <FormHelperText>
+                      {errors.objective_id.message}
+                    </FormHelperText>
+                  )}
+                </FormControl>
+              )}
+            />
+          </Box>
+          <Box>
+            {numberField("distribution", "Distribution", {
+              required: "Required",
+              min: { value: 0, message: "0 to 100" },
+              max: { value: 100, message: "0 to 100" },
+              onChange: (event) => {
+                if (!parseFloat(event.target.value)) setValue("target", "");
+              },
+            })}
+          </Box>
+          <Box>
+            {numberField(
+              "target",
+              "Target",
+              {
+                validate: (value) => {
+                  if (!distribution) return true;
+                  if (value === "" || value == null) return "Required";
+                  if (parseFloat(value) > 100) return "Max 100";
+                  return true;
+                },
+              },
+              !distribution,
+            )}
+          </Box>
+          <Box sx={{ gridColumn: "1 / -1" }}>
+            {textField("deliverable", "Deliverable / KPI", true, 3)}
+          </Box>
+          {EXTRA_COLUMNS.map((column) => (
+            <Box key={column} sx={{ gridColumn: "1 / -1" }}>
+              {textField(`column_${column}`, String(column), false)}
+            </Box>
+          ))}
+          <Box sx={{ gridColumn: "1 / -1" }}>
+            {textField("remarks", "Remarks", false)}
+          </Box>
+        </Box>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, py: 1.5 }}>
+        <Button variant="outlined" color="inherit" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button variant="contained" color="success" onClick={save(0)}>
+          OK
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
 
 const KpiModal = ({
   open = false,
@@ -48,29 +339,19 @@ const KpiModal = ({
   onSave,
   selectedEntry = null,
   isLoading = false,
-  mode = "create",
   positionKpisData = null,
+  year,
 }) => {
-  const {
-    control,
-    formState: { errors },
-    reset,
-    handleSubmit,
-    watch,
-    setValue,
-  } = useFormContext();
-
-  const { fields, append, remove } = useFieldArray({
+  const { control, reset, watch, handleSubmit } = useFormContext();
+  const { fields, append, remove, update } = useFieldArray({
     control,
     name: "kpis",
   });
 
-  const [currentMode, setCurrentMode] = useState(mode);
-  const [originalMode, setOriginalMode] = useState(mode);
-  const [shouldFetchObjectives, setShouldFetchObjectives] = useState(false);
-  const [showValidation, setShowValidation] = useState(false);
   const [attachedFile, setAttachedFile] = useState(null);
   const [existingAttachmentUrl, setExistingAttachmentUrl] = useState(null);
+  const [existingAttachmentFileName, setExistingAttachmentFileName] =
+    useState(null);
   const [fileViewerOpen, setFileViewerOpen] = useState(false);
   const [fetchAttachment, setFetchAttachment] = useState(false);
   const [blobUrl, setBlobUrl] = useState(null);
@@ -78,22 +359,41 @@ const KpiModal = ({
   const [blobError, setBlobError] = useState(false);
   const fileInputRef = useRef(null);
 
-  const {
-    data: objectivesData,
-    isLoading: isLoadingObjectives,
-    error: objectivesError,
-  } = useGetAllShowObjectivesQuery(
-    { status: "active" },
-    { skip: !shouldFetchObjectives },
+  const [editing, setEditing] = useState(null); // { index } ; index null = new
+  const [changedKeys, setChangedKeys] = useState([]);
+  const [isDirty, setIsDirty] = useState(false);
+  const [copiedFrom, setCopiedFrom] = useState(null);
+
+  const yearData = positionKpisData?.result;
+  const kpiYear = yearData?.year ?? year;
+  const isPastYear = yearData?.editable === false;
+  const isReadOnly = isPastYear;
+  const copyFromYear = yearData?.copy_from_year ?? null;
+
+  const { data: objectivesData, isLoading: isLoadingObjectives } =
+    useGetAllShowObjectivesQuery({ status: "active" }, { skip: !open });
+  const objectives = useMemo(
+    () =>
+      (objectivesData?.result?.data || []).map(({ id, name }) => ({
+        id,
+        name,
+      })),
+    [objectivesData],
   );
+
+  const [fetchKpisForYear, { isFetching: isCopying }] =
+    useLazyGetPositionKpisForYearQuery();
 
   const {
     data: attachmentData,
     isLoading: attachmentLoading,
     error: attachmentFetchError,
-  } = useGetKpiAttachmentQuery(selectedEntry?.id, {
-    skip: !fetchAttachment || !selectedEntry?.id || !existingAttachmentUrl,
-  });
+  } = useGetKpiFileForYearQuery(
+    { positionId: selectedEntry?.id, year: kpiYear },
+    {
+      skip: !fetchAttachment || !selectedEntry?.id || !existingAttachmentUrl,
+    },
+  );
 
   useEffect(() => {
     if (!fileViewerOpen) {
@@ -104,265 +404,100 @@ const KpiModal = ({
       setBlobError(false);
       return;
     }
-
     if (attachmentLoading) {
       setBlobLoading(true);
       return;
     }
-
     setBlobLoading(false);
-
     if (attachmentFetchError) {
       setBlobError(true);
       return;
     }
-
     if (attachmentData instanceof Blob) {
       if (blobUrl) URL.revokeObjectURL(blobUrl);
-      const url = URL.createObjectURL(attachmentData);
-      setBlobUrl(url);
+      setBlobUrl(URL.createObjectURL(attachmentData));
     }
   }, [fileViewerOpen, attachmentData, attachmentLoading, attachmentFetchError]);
 
-  const objectives = React.useMemo(() => {
-    if (
-      !objectivesData?.result?.data ||
-      !Array.isArray(objectivesData.result.data)
-    ) {
-      return [];
-    }
-    return objectivesData.result.data.map((objective) => ({
-      id: objective.id,
-      name: objective.name,
-      code: objective.code,
-    }));
-  }, [objectivesData]);
-
-  const getObjectiveById = (id) => {
-    return objectives.find((obj) => obj.id === parseInt(id));
-  };
-
-  const getObjectiveByName = (name) => {
-    return objectives.find((obj) => obj.name === name);
-  };
-
-  const handleObjectiveFieldClick = () => {
-    if (!shouldFetchObjectives && !isLoadingObjectives) {
-      setShouldFetchObjectives(true);
-    }
-  };
-
+  // Load the year's KPIs into the form.
   useEffect(() => {
-    if (open) {
-      setCurrentMode(mode);
-      setOriginalMode(mode);
-      setShowValidation(false);
-      setAttachedFile(null);
-
-      if (mode === "create") {
-        setExistingAttachmentUrl(null);
-        reset({
-          kpis: [
-            {
-              objective: "",
-              distribution: "",
-              deliverable: "",
-              target: "",
-              remarks: "",
-            },
-          ],
-        });
-        setTimeout(() => setShowValidation(true), 100);
-      } else if (selectedEntry && (mode === "view" || mode === "edit")) {
-        const downloadUrl = positionKpisData?.result?.kpi_download_url || null;
-        const fileName =
-          positionKpisData?.result?.kpi_attachment_file_name || null;
-        setExistingAttachmentUrl(downloadUrl);
-        setExistingAttachmentFileName(fileName);
-
-        let existingKpis = [];
-        let kpiData = null;
-
-        if (
-          positionKpisData?.result &&
-          Array.isArray(positionKpisData.result)
-        ) {
-          kpiData = positionKpisData.result;
-        } else if (positionKpisData?.result?.kpis) {
-          kpiData = positionKpisData.result.kpis;
-        } else if (positionKpisData?.kpis) {
-          kpiData = positionKpisData.kpis;
-        } else if (selectedEntry.kpis) {
-          kpiData = selectedEntry.kpis;
-        }
-
-        if (kpiData && Array.isArray(kpiData)) {
-          setShouldFetchObjectives(true);
-          existingKpis = kpiData.map((kpi) => {
-            const objective = getObjectiveById(kpi.objective_id);
-            return {
-              objective: objective ? objective.name : "",
-              distribution: kpi.distribution_percentage
-                ? String(kpi.distribution_percentage)
-                : "",
-              deliverable: kpi.deliverable || "",
-              target: kpi.target_percentage
-                ? String(kpi.target_percentage)
-                : "",
-              remarks: kpi.remarks || "",
-            };
-          });
-        }
-
-        if (existingKpis.length === 0) {
-          existingKpis = [
-            {
-              objective: "",
-              distribution: "",
-              deliverable: "",
-              target: "",
-              remarks: "",
-            },
-          ];
-        }
-
-        reset({ kpis: existingKpis });
-        setTimeout(() => setShowValidation(true), 100);
-      }
-    } else {
-      setShouldFetchObjectives(false);
-      setShowValidation(false);
-      setAttachedFile(null);
-      setExistingAttachmentUrl(null);
-      setFetchAttachment(false);
-      setFileViewerOpen(false);
-      setBlobError(false);
-      setBlobLoading(false);
-      setExistingAttachmentFileName(null);
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl);
-        setBlobUrl(null);
-      }
-    }
-  }, [open, mode, selectedEntry, positionKpisData, reset]);
-
-  useEffect(() => {
-    if (
-      objectives.length > 0 &&
-      selectedEntry &&
-      (mode === "view" || mode === "edit")
-    ) {
-      let kpiData = null;
-
-      if (positionKpisData?.result && Array.isArray(positionKpisData.result)) {
-        kpiData = positionKpisData.result;
-      } else if (positionKpisData?.result?.kpis) {
-        kpiData = positionKpisData.result.kpis;
-      } else if (positionKpisData?.kpis) {
-        kpiData = positionKpisData.kpis;
-      } else if (selectedEntry.kpis) {
-        kpiData = selectedEntry.kpis;
-      }
-
-      if (kpiData && Array.isArray(kpiData)) {
-        const existingKpis = kpiData.map((kpi) => {
-          const objective = getObjectiveById(kpi.objective_id);
-          return {
-            objective: objective ? objective.name : "",
-            distribution: kpi.distribution_percentage
-              ? String(kpi.distribution_percentage)
-              : "",
-            deliverable: kpi.deliverable || "",
-            target: kpi.target_percentage ? String(kpi.target_percentage) : "",
-            remarks: kpi.remarks || "",
-          };
-        });
-
-        reset({
-          kpis:
-            existingKpis.length > 0
-              ? existingKpis
-              : [
-                  {
-                    objective: "",
-                    distribution: "",
-                    deliverable: "",
-                    target: "",
-                    remarks: "",
-                  },
-                ],
-        });
-      }
-    }
-  }, [objectives, selectedEntry, positionKpisData, mode, reset]);
-
-  const handleModeChange = (newMode) => {
-    setCurrentMode(newMode);
-  };
-
-  const handleCancelEdit = () => {
-    setCurrentMode(originalMode);
+    if (!open || !yearData) return;
+    reset({ kpis: (yearData.kpis || []).map(toFormRow) });
+    setExistingAttachmentUrl(yearData.kpi_download_url || null);
+    setExistingAttachmentFileName(yearData.kpi_attachment_file_name || null);
     setAttachedFile(null);
-    if (selectedEntry) {
-      let existingKpis = [];
-      let kpiData = null;
+    setChangedKeys([]);
+    setIsDirty(false);
+    setCopiedFrom(null);
+    setEditing(null);
+  }, [open, yearData, reset]);
 
-      if (positionKpisData?.result && Array.isArray(positionKpisData.result)) {
-        kpiData = positionKpisData.result;
-      } else if (positionKpisData?.result?.kpis) {
-        kpiData = positionKpisData.result.kpis;
-      } else if (positionKpisData?.kpis) {
-        kpiData = positionKpisData.kpis;
-      } else if (selectedEntry.kpis) {
-        kpiData = selectedEntry.kpis;
-      }
+  const watchedKpis = watch("kpis") || [];
+  const totalDistribution = watchedKpis.reduce(
+    (sum, kpi) => sum + (parseFloat(kpi?.distribution) || 0),
+    0,
+  );
+  const isDistributionValid =
+    totalDistribution <= 100.01 && totalDistribution >= 99.99;
+  const canAdd = totalDistribution < 99.9;
+  const canSubmit =
+    (isDirty || !!attachedFile) && isDistributionValid && fields.length > 0;
 
-      if (kpiData && Array.isArray(kpiData)) {
-        existingKpis = kpiData.map((kpi) => {
-          const objective = getObjectiveById(kpi.objective_id);
-          return {
-            objective: objective ? objective.name : "",
-            distribution: kpi.distribution_percentage
-              ? String(kpi.distribution_percentage)
-              : "",
-            deliverable: kpi.deliverable || "",
-            target: kpi.target_percentage ? String(kpi.target_percentage) : "",
-            remarks: kpi.remarks || "",
-          };
-        });
-      }
-
-      if (existingKpis.length === 0) {
-        existingKpis = [
-          {
-            objective: "",
-            distribution: "",
-            deliverable: "",
-            target: "",
-            remarks: "",
-          },
-        ];
-      }
-
-      reset({ kpis: existingKpis });
-    }
+  const markChanged = (rowKey) => {
+    setChangedKeys((keys) =>
+      keys.includes(rowKey) ? keys : [...keys, rowKey],
+    );
+    setIsDirty(true);
   };
 
-  const addKpiLine = () => {
-    if (totalDistribution < 99.9) {
-      append({
-        objective: "",
-        distribution: "",
-        deliverable: "",
-        target: "",
-        remarks: "",
-      });
+  const handleEditSave = (values) => {
+    if (editing.index === null) {
+      const row = { ...values, row_key: newRowKey() };
+      append(row);
+      markChanged(row.row_key);
+      return;
     }
+    const current = watchedKpis[editing.index];
+    const isSame = Object.keys(EMPTY_KPI).every(
+      (key) => String(values[key] ?? "") === String(current[key] ?? ""),
+    );
+    if (isSame) return;
+    update(editing.index, { ...values, row_key: current.row_key });
+    markChanged(current.row_key);
   };
 
-  const removeKpiLine = (index) => {
-    if (fields.length > 1) {
-      remove(index);
+  const handleEditMove = (step) => {
+    if (!step) {
+      setEditing(null);
+      return;
+    }
+    setEditing(({ index }) => ({ index: index + step }));
+  };
+
+  const handleRemove = (index) => {
+    remove(index);
+    setIsDirty(true);
+  };
+
+  // Fills the list from an earlier year. Ids and the KPI file are not
+  // copied; nothing is saved until UPDATE.
+  const handleCopyFromYear = async () => {
+    try {
+      const response = await fetchKpisForYear({
+        positionId: selectedEntry.id,
+        year: copyFromYear,
+      }).unwrap();
+      const rows = (response?.result?.kpis || []).map((kpi) => ({
+        ...toFormRow(kpi),
+        row_key: newRowKey(),
+      }));
+      if (rows.length === 0) return;
+      reset({ kpis: rows });
+      setChangedKeys(rows.map((row) => row.row_key));
+      setIsDirty(true);
+      setCopiedFrom(copyFromYear);
+    } catch {
+      setCopiedFrom(null);
     }
   };
 
@@ -386,44 +521,35 @@ const KpiModal = ({
     }
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setAttachedFile(file);
-    }
-    e.target.value = "";
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) setAttachedFile(file);
+    event.target.value = "";
   };
 
-  const handleRemoveFile = () => {
-    setAttachedFile(null);
-  };
+  const handleRemoveFile = () => setAttachedFile(null);
 
   const onSubmit = (data) => {
-    const transformedData = {
-      kpis: data.kpis.map((kpi) => {
-        const selectedObjective = getObjectiveByName(kpi.objective);
-        return {
-          objective_id: selectedObjective ? selectedObjective.id : null,
+    onSave?.(
+      {
+        kpis: data.kpis.map((kpi) => ({
+          objective_id: kpi.objective_id || null,
           distribution_percentage: parseFloat(kpi.distribution) || 0,
           deliverable: kpi.deliverable || "",
           target_percentage: parseFloat(kpi.target) || 0,
           remarks: kpi.remarks || "",
-        };
-      }),
-      attachment: attachedFile || null,
-    };
-
-    if (onSave) {
-      onSave(transformedData, currentMode);
-    }
+          column_1: kpi.column_1 || "",
+          column_2: kpi.column_2 || "",
+          column_3: kpi.column_3 || "",
+        })),
+        attachment: attachedFile || null,
+      },
+      "edit",
+    );
   };
 
   const handleClose = () => {
-    reset();
-    setCurrentMode(mode);
-    setOriginalMode(mode);
-    setShouldFetchObjectives(false);
-    setShowValidation(false);
+    setEditing(null);
     setAttachedFile(null);
     setExistingAttachmentUrl(null);
     setExistingAttachmentFileName(null);
@@ -438,86 +564,13 @@ const KpiModal = ({
     onClose();
   };
 
-  const getModalTitle = () => {
-    switch (currentMode) {
-      case "create":
-        return "CREATE KPI";
-      case "view":
-        return "VIEW KPI";
-      case "edit":
-        return "EDIT KPI";
-      default:
-        return "KPI Management";
-    }
-  };
-
-  const isReadOnly = currentMode === "view";
-  const isViewMode = currentMode === "view";
-  const isEditMode = currentMode === "edit";
-
-  const watchedKpis = watch("kpis") || [];
-  const totalDistribution = watchedKpis.reduce((sum, kpi) => {
-    const distribution = parseFloat(kpi?.distribution) || 0;
-    return sum + distribution;
-  }, 0);
-
-  const isDistributionValid =
-    totalDistribution <= 100.01 && totalDistribution >= 99.99;
-  const shouldDisableAddButton = totalDistribution >= 99.9;
-  const canSubmit = isDistributionValid;
-
-  const safeGetValue = (obj, key, fallback = "N/A") => {
-    if (!obj || typeof obj !== "object") return fallback;
-    const value = obj[key];
-    if (value === null || value === undefined || value === "") return fallback;
-    if (typeof value === "object" && value !== null) {
-      if (value.name && typeof value.name === "string") return value.name;
-      if (value.title && typeof value.title === "string") return value.title;
-      if (value.code && typeof value.code === "string") return value.code;
-      return fallback;
-    }
-    return String(value);
-  };
-
-  const getPositionName = () => {
-    if (positionKpisData?.result?.position?.title) {
-      return positionKpisData.result.position.title;
-    }
-    return safeGetValue(positionKpisData, "position_name") !== "N/A"
-      ? safeGetValue(positionKpisData, "position_name")
-      : safeGetValue(selectedEntry, "position_name") !== "N/A"
-        ? safeGetValue(selectedEntry, "position_name")
-        : safeGetValue(selectedEntry, "title") !== "N/A"
-          ? safeGetValue(selectedEntry, "title")
-          : safeGetValue(selectedEntry, "name", "N/A");
-  };
-
-  const getCharging = () => {
-    if (positionKpisData?.result?.position?.charging) {
-      return positionKpisData.result.position.charging;
-    }
-    return safeGetValue(positionKpisData, "charging") !== "N/A"
-      ? safeGetValue(positionKpisData, "charging")
-      : safeGetValue(selectedEntry, "charging", "N/A");
-  };
-
-  const getImmediateSuperior = () => {
-    if (positionKpisData?.result?.position?.superior_name) {
-      return positionKpisData.result.position.superior_name;
-    }
-    return safeGetValue(positionKpisData, "immediate_superior") !== "N/A"
-      ? safeGetValue(positionKpisData, "immediate_superior")
-      : safeGetValue(selectedEntry, "immediate_superior") !== "N/A"
-        ? safeGetValue(selectedEntry, "immediate_superior")
-        : safeGetValue(selectedEntry, "superior_name", "N/A");
-  };
-
-  const handleDistributionChange = (index, value) => {
-    setValue(`kpis.${index}.distribution`, value);
-    if (!value || parseFloat(value) === 0) {
-      setValue(`kpis.${index}.target`, "");
-    }
-  };
+  const position = yearData?.position || {};
+  const getPositionName = () =>
+    position.title || selectedEntry?.title || selectedEntry?.name || "N/A";
+  const getCharging = () =>
+    position.charging || selectedEntry?.charging || "N/A";
+  const getImmediateSuperior = () =>
+    position.superior_name || selectedEntry?.superior_name || "N/A";
 
   const formatFileSize = (bytes) => {
     if (bytes < 1024) return `${bytes} B`;
@@ -525,14 +578,20 @@ const KpiModal = ({
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  const [existingAttachmentFileName, setExistingAttachmentFileName] =
-    useState(null);
-
   const getAttachmentFilename = () => {
     if (existingAttachmentFileName) return existingAttachmentFileName;
     if (!existingAttachmentUrl) return "Attachment";
     return existingAttachmentUrl.split("/").pop() || "Attachment";
   };
+
+  const editInitial = useMemo(() => {
+    if (!editing) return EMPTY_KPI;
+    if (editing.index === null) return EMPTY_KPI;
+    return watchedKpis[editing.index] || EMPTY_KPI;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
+
+  const hasRows = fields.length > 0;
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -541,129 +600,50 @@ const KpiModal = ({
         onClose={handleClose}
         maxWidth="lg"
         fullWidth
-        PaperProps={{ sx: kpiModalStyles.dialog }}>
-        <DialogTitle sx={kpiModalStyles.dialogTitle}>
-          <Box sx={kpiModalStyles.titleBox}>
-            <DescriptionIcon sx={kpiModalStyles.titleIcon} />
-            <Typography
-              variant="h6"
-              component="div"
-              sx={kpiModalStyles.titleText}>
-              {getModalTitle()}
-            </Typography>
-            {isViewMode && !isLoading && (
-              <Tooltip title="EDIT KPI" arrow placement="top">
-                <IconButton
-                  onClick={() => handleModeChange("edit")}
-                  disabled={isLoading}
-                  size="small"
-                  sx={kpiModalStyles.editButton}>
-                  <EditIcon
-                    sx={
-                      isLoading
-                        ? kpiModalStyles.editIconDisabled
-                        : kpiModalStyles.editIcon
-                    }
-                  />
-                </IconButton>
-              </Tooltip>
-            )}
-            {isEditMode && originalMode === "view" && (
-              <Tooltip title="CANCEL EDIT">
-                <IconButton
-                  onClick={handleCancelEdit}
-                  disabled={isLoading}
-                  size="small"
-                  sx={kpiModalStyles.cancelEditButton}>
-                  <EditOffIcon sx={kpiModalStyles.cancelEditIcon} />
-                </IconButton>
-              </Tooltip>
-            )}
-          </Box>
-          <Box sx={kpiModalStyles.closeButtonBox}>
-            <IconButton onClick={handleClose} sx={kpiModalStyles.closeButton}>
-              <CloseIcon sx={kpiModalStyles.closeIcon} />
-            </IconButton>
-          </Box>
-        </DialogTitle>
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType={["KPI setup", kpiYear].filter(Boolean).join(" · ")}
+          title={[!isPastYear && "Edit", clean(getPositionName())]
+            .filter(Boolean)
+            .join(" · ")}
+          onClose={handleClose}
+          closeDisabled={isLoading}
+        />
 
-        <DialogContent sx={kpiModalStyles.dialogContent}>
+        <DialogContent sx={{ px: 3, py: 2.5 }}>
           {isLoading && !positionKpisData ? (
             <Box sx={{ p: 1 }}>
-              <Box sx={{ display: "flex", gap: 4, mb: 2 }}>
-                <Box sx={{ flex: 1 }}>
-                  <Skeleton
-                    variant="text"
-                    width="40%"
-                    height={18}
-                    sx={{ mb: 0.5 }}
-                  />
-                  <Skeleton variant="text" width="80%" height={22} />
-                </Box>
-                <Box sx={{ flex: 1 }}>
-                  <Skeleton
-                    variant="text"
-                    width="40%"
-                    height={18}
-                    sx={{ mb: 0.5 }}
-                  />
-                  <Skeleton variant="text" width="70%" height={22} />
-                </Box>
-                <Box sx={{ flex: 1 }}>
-                  <Skeleton
-                    variant="text"
-                    width="50%"
-                    height={18}
-                    sx={{ mb: 0.5 }}
-                  />
-                  <Skeleton variant="text" width="75%" height={22} />
-                </Box>
-              </Box>
-              <Skeleton
-                variant="rounded"
-                height={48}
-                sx={{ mb: 2, borderRadius: 2 }}
-              />
-              <Skeleton variant="rounded" height={36} sx={{ mb: 1 }} />
-              {[...Array(3)].map((_, i) => (
-                <Skeleton
-                  key={i}
-                  variant="rounded"
-                  height={64}
-                  sx={{ mb: 1 }}
-                />
+              <Skeleton variant="rounded" height={90} sx={{ mb: 2 }} />
+              <Skeleton variant="rounded" height={56} sx={{ mb: 2 }} />
+              {[...Array(4)].map((_, index) => (
+                <Skeleton key={index} variant="text" height={40} />
               ))}
             </Box>
           ) : (
             <>
-              <Box sx={{ ...kpiModalStyles.infoBox, mb: 1.5 }}>
-                <Grid container spacing={3}>
-                  <Grid item xs={12} md={4}>
-                    <Typography {...kpiModalStyles.infoSubtitle}>
-                      Position Name
-                    </Typography>
-                    <Typography {...kpiModalStyles.infoText}>
-                      {getPositionName()}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} md={4}>
-                    <Typography {...kpiModalStyles.infoSubtitle}>
-                      Charging
-                    </Typography>
-                    <Typography {...kpiModalStyles.infoText}>
-                      {getCharging()}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} md={4}>
-                    <Typography {...kpiModalStyles.infoSubtitle}>
-                      Immediate Superior
-                    </Typography>
-                    <Typography {...kpiModalStyles.infoText}>
-                      {getImmediateSuperior()}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </Box>
+              <FactGrid
+                facts={[
+                  { label: "POSITION", value: clean(getPositionName()) },
+                  { label: "CHARGING", value: clean(getCharging()) },
+                  {
+                    label: "IMMEDIATE SUPERIOR",
+                    value: clean(getImmediateSuperior()),
+                  },
+                ]}
+              />
+              <Box sx={{ mb: 2 }} />
+
+              {isPastYear && (
+                <Alert severity="info" sx={{ mb: 1.5 }}>
+                  {kpiYear} is a past year. These KPIs are history and
+                  can&apos;t be edited.
+                </Alert>
+              )}
+              {copiedFrom && (
+                <Alert severity="success" sx={{ mb: 1.5 }}>
+                  Copied from {copiedFrom}. Review and save.
+                </Alert>
+              )}
 
               <Box
                 sx={{
@@ -783,313 +763,92 @@ const KpiModal = ({
                 )}
               </Box>
 
-              <Box sx={kpiModalStyles.distributionBox}>
-                <Typography {...kpiModalStyles.distributionText}>
-                  Total Distribution: {totalDistribution.toFixed(2)}%
-                </Typography>
-                {showValidation && (
-                  <Box
-                    sx={kpiModalStyles.distributionStatus(isDistributionValid)}>
-                    {isDistributionValid
-                      ? "✓ Valid"
-                      : "⚠ Must not be lower than 99.99% or higher than 100.01%"}
-                  </Box>
-                )}
-              </Box>
-
-              <form onSubmit={handleSubmit(onSubmit)}>
-                <TableContainer
-                  component={Paper}
-                  sx={kpiModalStyles.tableContainer}>
-                  <Table stickyHeader>
+              {hasRows ? (
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  <Table size="small">
                     <TableHead>
                       <TableRow>
-                        <TableCell sx={kpiModalStyles.tableHeader}>
+                        <TableCell sx={{ ...headSx, width: 36 }}>#</TableCell>
+                        <TableCell sx={{ ...headSx, width: "13%" }}>
                           Objective
                         </TableCell>
-                        <TableCell sx={kpiModalStyles.tableHeaderDistribution}>
-                          Distribution (%)
+                        <TableCell sx={headSx}>Deliverable / KPI</TableCell>
+                        <TableCell align="right" sx={{ ...headSx, width: 70 }}>
+                          Dist. %
                         </TableCell>
-                        <TableCell sx={kpiModalStyles.tableHeader}>
-                          Deliverable / KPI
+                        <TableCell align="right" sx={{ ...headSx, width: 80 }}>
+                          Target %
                         </TableCell>
-                        <TableCell sx={kpiModalStyles.tableHeaderTarget}>
-                          Target (%)
-                        </TableCell>
-                        <TableCell sx={kpiModalStyles.tableHeader}>
+                        {EXTRA_COLUMNS.map((column) => (
+                          <TableCell
+                            key={column}
+                            sx={{ ...headSx, width: "10%" }}>
+                            {column}
+                          </TableCell>
+                        ))}
+                        <TableCell sx={{ ...headSx, width: "12%" }}>
                           Remarks
                         </TableCell>
                         {!isReadOnly && (
-                          <TableCell sx={kpiModalStyles.tableHeaderActions}>
-                            Actions
-                          </TableCell>
+                          <TableCell sx={{ ...headSx, width: 84 }} />
                         )}
                       </TableRow>
                     </TableHead>
                     <TableBody>
                       {fields.map((field, index) => {
-                        const currentDistribution =
-                          parseFloat(watchedKpis[index]?.distribution) || 0;
-                        const isTargetDisabled =
-                          isReadOnly || currentDistribution === 0;
-
+                        const kpi = watchedKpis[index] || field;
+                        const isChanged = changedKeys.includes(kpi.row_key);
                         return (
-                          <TableRow key={field.id}>
-                            <TableCell>
-                              <Controller
-                                name={`kpis.${index}.objective`}
-                                control={control}
-                                rules={{ required: "Objective is required" }}
-                                render={({ field }) => (
-                                  <FormControl
-                                    fullWidth
-                                    size="small"
-                                    error={!!errors.kpis?.[index]?.objective}
-                                    disabled={isReadOnly}>
-                                    <Select
-                                      {...field}
-                                      displayEmpty
-                                      onFocus={handleObjectiveFieldClick}
-                                      onClick={handleObjectiveFieldClick}
-                                      sx={kpiModalStyles.selectField(
-                                        isReadOnly,
-                                      )}>
-                                      <MenuItem value="">
-                                        <em>
-                                          {isLoadingObjectives
-                                            ? "Loading objectives..."
-                                            : objectives.length > 0
-                                              ? "Select Objective"
-                                              : "Click to load objectives"}
-                                        </em>
-                                      </MenuItem>
-                                      {isLoadingObjectives ? (
-                                        <MenuItem disabled>
-                                          <CircularProgress
-                                            size={16}
-                                            sx={{ mr: 1 }}
-                                          />
-                                          Loading...
-                                        </MenuItem>
-                                      ) : objectivesError ? (
-                                        <MenuItem disabled>
-                                          <em>Error loading objectives</em>
-                                        </MenuItem>
-                                      ) : objectives.length > 0 ? (
-                                        objectives.map((objective) => (
-                                          <MenuItem
-                                            key={objective.id}
-                                            value={objective.name}>
-                                            {objective.name}
-                                          </MenuItem>
-                                        ))
-                                      ) : shouldFetchObjectives ? (
-                                        <MenuItem disabled>
-                                          <em>No objectives found</em>
-                                        </MenuItem>
-                                      ) : null}
-                                    </Select>
-                                    {errors.kpis?.[index]?.objective && (
-                                      <FormHelperText>
-                                        {String(
-                                          errors.kpis[index].objective.message,
-                                        )}
-                                      </FormHelperText>
-                                    )}
-                                  </FormControl>
-                                )}
-                              />
+                          <TableRow key={field.id} hover>
+                            <TableCell
+                              sx={{
+                                ...cellSx,
+                                color: "#6b7280",
+                                boxShadow: isChanged
+                                  ? `inset 3px 0 0 ${CHANGED}`
+                                  : "none",
+                              }}>
+                              {index + 1}
                             </TableCell>
-
-                            <TableCell>
-                              <Controller
-                                name={`kpis.${index}.distribution`}
-                                control={control}
-                                rules={{
-                                  required: "Distribution is required",
-                                  pattern: {
-                                    value: /^\d*\.?\d+$/,
-                                    message: "Enter valid number",
-                                  },
-                                }}
-                                render={({
-                                  field: { onChange, value, ...rest },
-                                }) => (
-                                  <TextField
-                                    {...rest}
-                                    value={value}
-                                    onChange={(e) => {
-                                      onChange(e);
-                                      handleDistributionChange(
-                                        index,
-                                        e.target.value,
-                                      );
-                                    }}
-                                    size="small"
-                                    fullWidth
-                                    type="number"
-                                    inputProps={{
-                                      step: "0.01",
-                                      min: "0",
-                                      max: "100",
-                                    }}
-                                    onInput={(e) => {
-                                      const value = e.target.value;
-                                      if (value.includes(".")) {
-                                        const decimalPart = value.split(".")[1];
-                                        if (
-                                          decimalPart &&
-                                          decimalPart.length > 2
-                                        ) {
-                                          e.target.value =
-                                            parseFloat(value).toFixed(2);
-                                        }
-                                      }
-                                    }}
-                                    InputProps={{
-                                      endAdornment: (
-                                        <InputAdornment position="end">
-                                          %
-                                        </InputAdornment>
-                                      ),
-                                    }}
-                                    error={!!errors.kpis?.[index]?.distribution}
-                                    helperText={
-                                      errors.kpis?.[index]?.distribution
-                                        ?.message
-                                        ? String(
-                                            errors.kpis[index].distribution
-                                              .message,
-                                          )
-                                        : ""
-                                    }
-                                    disabled={isReadOnly}
-                                    sx={kpiModalStyles.percentageField(
-                                      isReadOnly,
-                                    )}
-                                  />
-                                )}
-                              />
+                            <TableCell sx={cellSx}>
+                              {showText(kpi.objective)}
                             </TableCell>
-
-                            <TableCell>
-                              <Controller
-                                name={`kpis.${index}.deliverable`}
-                                control={control}
-                                rules={{
-                                  required: "Deliverable/KPI is required",
-                                }}
-                                render={({ field }) => (
-                                  <TextField
-                                    {...field}
-                                    size="small"
-                                    fullWidth
-                                    multiline
-                                    rows={2}
-                                    error={!!errors.kpis?.[index]?.deliverable}
-                                    helperText={
-                                      errors.kpis?.[index]?.deliverable?.message
-                                        ? String(
-                                            errors.kpis[index].deliverable
-                                              .message,
-                                          )
-                                        : ""
-                                    }
-                                    disabled={isReadOnly}
-                                    sx={kpiModalStyles.textField(isReadOnly)}
-                                  />
-                                )}
-                              />
+                            <TableCell sx={cellSx}>
+                              {showText(kpi.deliverable)}
                             </TableCell>
-
-                            <TableCell>
-                              <Controller
-                                name={`kpis.${index}.target`}
-                                control={control}
-                                rules={{
-                                  required: "Target is required",
-                                  pattern: {
-                                    value: /^\d*\.?\d+$/,
-                                    message: "Enter valid number",
-                                  },
-                                  validate: (value) => {
-                                    const targetValue = parseFloat(value);
-                                    if (targetValue > 100)
-                                      return "Target cannot exceed 100%";
-                                    return true;
-                                  },
-                                }}
-                                render={({ field }) => (
-                                  <TextField
-                                    {...field}
-                                    size="small"
-                                    fullWidth
-                                    type="number"
-                                    inputProps={{
-                                      step: "0.1",
-                                      min: "0",
-                                      max: "100",
-                                    }}
-                                    InputProps={{
-                                      endAdornment: (
-                                        <InputAdornment position="end">
-                                          %
-                                        </InputAdornment>
-                                      ),
-                                    }}
-                                    error={!!errors.kpis?.[index]?.target}
-                                    helperText={
-                                      errors.kpis?.[index]?.target?.message
-                                        ? String(
-                                            errors.kpis[index].target.message,
-                                          )
-                                        : ""
-                                    }
-                                    disabled={isTargetDisabled}
-                                    sx={kpiModalStyles.percentageField(
-                                      isTargetDisabled,
-                                    )}
-                                  />
-                                )}
-                              />
+                            <TableCell align="right" sx={cellSx}>
+                              {showText(kpi.distribution)}
                             </TableCell>
-
-                            <TableCell>
-                              <Controller
-                                name={`kpis.${index}.remarks`}
-                                control={control}
-                                render={({ field }) => (
-                                  <TextField
-                                    {...field}
-                                    value={field.value ?? ""}
-                                    size="small"
-                                    fullWidth
-                                    multiline
-                                    rows={2}
-                                    error={!!errors.kpis?.[index]?.remarks}
-                                    helperText={
-                                      errors.kpis?.[index]?.remarks?.message
-                                        ? String(
-                                            errors.kpis[index].remarks.message,
-                                          )
-                                        : ""
-                                    }
-                                    disabled={isReadOnly}
-                                    sx={kpiModalStyles.textField(isReadOnly)}
-                                  />
-                                )}
-                              />
+                            <TableCell align="right" sx={cellSx}>
+                              {showText(kpi.target)}
                             </TableCell>
-
+                            {EXTRA_COLUMNS.map((column) => (
+                              <TableCell key={column} sx={cellSx}>
+                                {showText(kpi[`column_${column}`])}
+                              </TableCell>
+                            ))}
+                            <TableCell sx={cellSx}>
+                              {showText(kpi.remarks)}
+                            </TableCell>
                             {!isReadOnly && (
-                              <TableCell>
-                                <Tooltip title="Remove Line">
+                              <TableCell
+                                sx={{ ...cellSx, whiteSpace: "nowrap" }}>
+                                <Tooltip title="Edit KPI">
                                   <IconButton
-                                    onClick={() => removeKpiLine(index)}
-                                    disabled={fields.length === 1}
                                     size="small"
-                                    color="error">
-                                    <RemoveIcon />
+                                    aria-label="Edit KPI"
+                                    onClick={() => setEditing({ index })}
+                                    sx={{ color: "var(--accent-on-bg)" }}>
+                                    <EditIcon fontSize="small" />
+                                  </IconButton>
+                                </Tooltip>
+                                <Tooltip title="Remove KPI">
+                                  <IconButton
+                                    size="small"
+                                    aria-label="Remove KPI"
+                                    color="error"
+                                    onClick={() => handleRemove(index)}>
+                                    <RemoveIcon fontSize="small" />
                                   </IconButton>
                                 </Tooltip>
                               </TableCell>
@@ -1099,50 +858,118 @@ const KpiModal = ({
                       })}
                     </TableBody>
                   </Table>
-                </TableContainer>
-
-                {!isReadOnly && (
-                  <Box sx={kpiModalStyles.addButtonBox}>
-                    <Button
-                      onClick={addKpiLine}
-                      startIcon={<AddIcon />}
-                      variant="outlined"
-                      disabled={shouldDisableAddButton}
-                      sx={kpiModalStyles.addButton}>
-                      Add KPI Line
-                    </Button>
+                  <Box
+                    sx={{
+                      mt: 1.5,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 2,
+                    }}>
+                    {isReadOnly ? (
+                      <span />
+                    ) : (
+                      <Button
+                        variant="outlined"
+                        startIcon={<AddIcon />}
+                        disabled={!canAdd}
+                        onClick={() => setEditing({ index: null })}
+                        sx={{ color: "var(--accent-on-bg)", borderColor: NAVY }}>
+                        Add KPI
+                      </Button>
+                    )}
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <Typography sx={{ fontSize: "14px", fontWeight: 600 }}>
+                        Total Distribution:{" "}
+                        {Number(totalDistribution.toFixed(2))}%
+                      </Typography>
+                      <Box
+                        component="span"
+                        sx={{
+                          ...kpiModalStyles.distributionStatus(
+                            isDistributionValid,
+                          ),
+                          fontFamily: "Roboto, Helvetica, Arial, sans-serif",
+                          fontSize: "13px",
+                        }}>
+                        {isDistributionValid ? "✓ Valid" : "Must be 100%"}
+                      </Box>
+                    </Box>
                   </Box>
-                )}
-              </form>
+                </form>
+              ) : (
+                <Box
+                  sx={{
+                    border: "2px dashed #d5dae2",
+                    borderRadius: 2,
+                    py: 4,
+                    textAlign: "center",
+                    color: "#6b7280",
+                  }}>
+                  <Typography sx={{ fontSize: "14px" }}>
+                    No KPIs for {kpiYear} yet.
+                  </Typography>
+                  {!isReadOnly && (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        gap: 1.5,
+                        justifyContent: "center",
+                        mt: 1.5,
+                      }}>
+                      {copyFromYear && (
+                        <Button
+                          variant="contained"
+                          onClick={handleCopyFromYear}
+                          disabled={isCopying}
+                          startIcon={
+                            isCopying ? <CircularProgress size={14} /> : null
+                          }
+                          sx={{ backgroundColor: NAVY }}>
+                          Copy from {copyFromYear}
+                        </Button>
+                      )}
+                      <Button
+                        variant="outlined"
+                        startIcon={<AddIcon />}
+                        onClick={() => setEditing({ index: null })}
+                        sx={{ color: "var(--accent-on-bg)", borderColor: NAVY }}>
+                        Add KPI
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+              )}
             </>
           )}
         </DialogContent>
-
-        <DialogActions sx={kpiModalStyles.dialogActions}>
-          {!isReadOnly && (
-            <Button
-              onClick={handleSubmit(onSubmit)}
-              variant="contained"
-              disabled={isLoading || !canSubmit}
-              startIcon={
-                isLoading ? (
-                  <CircularProgress size={16} />
-                ) : currentMode === "create" ? (
-                  <AddIcon />
-                ) : (
-                  <EditIcon />
-                )
-              }
-              sx={kpiModalStyles.saveButton}>
-              {isLoading
-                ? "Saving..."
-                : currentMode === "create"
-                  ? "Create"
-                  : "Update"}
-            </Button>
-          )}
-        </DialogActions>
+        {/* A past year is history: no footer, the X closes it. */}
+        {!isPastYear && (
+          <FormFooter
+            reasonText={
+              hasRows && !isDistributionValid ? "Total must be 100%" : ""
+            }
+            onCancel={handleClose}
+            onSubmit={handleSubmit(onSubmit)}
+            submitLabel="Save"
+            submitIcon={<EditIcon />}
+            isSubmitting={isLoading}
+            submitDisabled={!canSubmit}
+          />
+        )}
       </Dialog>
+
+      <KpiEditDialog
+        open={!!editing}
+        index={editing?.index ?? null}
+        total={fields.length}
+        initial={editInitial}
+        objectives={objectives}
+        isLoadingObjectives={isLoadingObjectives}
+        onCancel={() => setEditing(null)}
+        onSave={handleEditSave}
+        onMove={handleEditMove}
+      />
 
       <Dialog
         open={fileViewerOpen}
@@ -1171,7 +998,10 @@ const KpiModal = ({
           <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
             {getAttachmentFilename()}
           </Typography>
-          <IconButton size="small" onClick={handleCloseViewer}>
+          <IconButton
+            aria-label="Close"
+            size="small"
+            onClick={handleCloseViewer}>
             <CloseIcon />
           </IconButton>
         </DialogTitle>

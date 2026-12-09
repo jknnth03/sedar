@@ -189,6 +189,29 @@ const receivingApi = sedarApi
           } catch {}
         },
       }),
+
+      // HR cancels a received MRF (concern 12). 200 returns the same body as
+      // GET me/receiver/mrf/{id}, so the open window shows it right away.
+      cancelReceivedMrf: build.mutation({
+        query: ({ id, reason }) => ({
+          url: `me/receiver/mrf/${id}/cancel`,
+          method: "POST",
+          body: { reason },
+        }),
+        async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
+          try {
+            const { data } = await queryFulfilled;
+            dispatch(
+              receivingApi.util.upsertQueryData("getSingleMrf", id, data),
+            );
+            // Lists (received / history) show the new state too.
+            dispatch(receivingApi.util.invalidateTags(["receiving"]));
+            dispatch(
+              dashboardApi.util.invalidateTags(["Dashboard", "Notifications"]),
+            );
+          } catch {}
+        },
+      }),
     }),
   });
 
@@ -200,6 +223,7 @@ export const {
   useGetHireOptionsQuery,
   useReceiveSubmissionMutation,
   useReturnSubmissionMutation,
+  useCancelReceivedMrfMutation,
 } = receivingApi;
 
 export default receivingApi;

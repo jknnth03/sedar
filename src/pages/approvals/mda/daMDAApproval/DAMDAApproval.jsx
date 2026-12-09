@@ -85,7 +85,7 @@ const DAMDAApprovalTable = ({
   renderStatusChip,
 }) => {
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const debounceValue = useDebounce(searchQuery, 500);
 
@@ -152,6 +152,7 @@ const DAMDAApprovalTable = ({
             color: "var(--accent-on-bg)",
             textTransform: "uppercase",
             letterSpacing: "0.5px",
+            whiteSpace: "nowrap",
             borderBottom: "none",
             position: "sticky",
             top: 0,
@@ -200,18 +201,29 @@ const DAMDAApprovalTable = ({
                       ? "200px"
                       : "250px",
                 }}>
-                EMPLOYEE NAME
+                EMPLOYEE
               </TableCell>
               <TableCell
                 sx={{
-                  width: isVerySmall ? "150px" : isMobile ? "180px" : "220px",
+                  width: isVerySmall ? "150px" : isMobile ? "180px" : "300px",
                   minWidth: isVerySmall
                     ? "150px"
                     : isMobile
                       ? "180px"
-                      : "220px",
+                      : "300px",
                 }}>
-                {isVerySmall ? "MOVEMENT" : "MOVEMENT TYPE"}
+                {isVerySmall ? "FROM → TO" : "FROM POSITION → TO POSITION"}
+              </TableCell>
+              <TableCell
+                sx={{
+                  width: isVerySmall ? "120px" : isMobile ? "140px" : "170px",
+                  minWidth: isVerySmall
+                    ? "120px"
+                    : isMobile
+                      ? "140px"
+                      : "170px",
+                }}>
+                {isVerySmall ? "EFFECTIVE" : "EFFECTIVE DATE"}
               </TableCell>
               <TableCell
                 sx={{
@@ -233,7 +245,7 @@ const DAMDAApprovalTable = ({
                       ? "140px"
                       : "170px",
                 }}>
-                {isVerySmall ? "DATE" : "DATE CREATED"}
+                {isVerySmall ? "DATE" : "DATE SUBMITTED"}
               </TableCell>
             </TableRow>
           </TableHead>
@@ -291,7 +303,16 @@ const DAMDAApprovalTable = ({
                         textOverflow: "ellipsis",
                         whiteSpace: "nowrap",
                       }}>
-                      {approval.movement_type || "-"}
+                      {`${approval.from_position?.title || "-"} → ${
+                        approval.to_position?.title || "-"
+                      }`}
+                    </TableCell>
+                    <TableCell>
+                      {approval.effective_date
+                        ? dayjs(approval.effective_date).format(
+                            isVerySmall ? "M/D/YY" : "MMM D, YYYY",
+                          )
+                        : "-"}
                     </TableCell>
                     <TableCell
                       sx={{
@@ -326,6 +347,7 @@ const DAMDAApprovalTable = ({
                   rowSpan={999}
                   align="center"
                   sx={{
+                    position: "relative",
                     height: "100%",
                     verticalAlign: "middle",
                     border: "none",
@@ -339,11 +361,11 @@ const DAMDAApprovalTable = ({
                   }}>
                   <Box
                     sx={{
-                      position: "fixed",
-                      left: "56%",
-                      top: "60%",
-                      transform: "translate(-50%, -50%)",
-                      zIndex: 1,
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}>
                     <NoDataFound message="" subMessage="" />
                   </Box>

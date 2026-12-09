@@ -1,64 +1,41 @@
 import { useState, useEffect } from "react";
 import {
+  Alert,
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
   Box,
   Button,
-  Typography,
-  IconButton,
   CircularProgress,
-  Tooltip,
   Skeleton,
 } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import {
-  Close as CloseIcon,
-  Assignment as AssignmentIcon,
   Add as AddIcon,
   Edit as EditIcon,
   Send as SendIcon,
 } from "@mui/icons-material";
-import EditOffIcon from "@mui/icons-material/EditOff";
 import { useFormContext } from "react-hook-form";
 import { styled } from "@mui/material/styles";
 import dayjs from "dayjs";
-import DataChangeModalFields from "./DataChangeModalFields";
-
-const StyledDialog = styled(Dialog)(({ theme }) => ({
-  "& .MuiDialog-paper": {
-    maxWidth: "900px",
-    width: "100%",
-    height: "70vh",
-    maxHeight: "70vh",
-    display: "flex",
-    flexDirection: "column",
-    position: "relative",
-  },
-}));
-
-const StyledDialogTitle = styled(DialogTitle)(({ theme }) => ({
-  display: "flex",
-  justifyContent: "space-between",
-  alignItems: "center",
-  backgroundColor: "var(--bg-paper)",
-  flexShrink: 0,
-  padding: "16px 24px",
-  "& .MuiTypography-root": {
-    fontSize: "1.25rem",
-    fontWeight: 600,
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-  },
-}));
+import DataChangeModalFields, {
+  getMrfFormValues,
+  isReevaluationType,
+} from "./DataChangeModalFields";
+import {
+  DETAIL_FOOTER_SX,
+  DETAIL_PAPER_SX,
+  DetailHeader,
+  FormFooter,
+  NAVY,
+  NavyOutlinedButton,
+} from "../../../reusable-components/detail/DetailParts";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
   backgroundColor: "var(--bg-paper)",
   flex: 1,
-  padding: "0px 10px",
+  padding: "16px 24px",
   overflow: "auto",
   "&::-webkit-scrollbar": {
     width: "8px",
@@ -73,42 +50,6 @@ const StyledDialogContent = styled(DialogContent)(({ theme }) => ({
     "&:hover": {
       backgroundColor: "#a1a1a1",
     },
-  },
-}));
-
-const StyledDialogActions = styled(DialogActions)(({ theme }) => ({
-  backgroundColor: "var(--bg-paper)",
-  justifyContent: "flex-end",
-  flexShrink: 0,
-  padding: "16px 24px",
-  position: "sticky",
-  bottom: 0,
-  zIndex: 1000,
-}));
-
-const CreateButton = styled(Button)(({ theme }) => ({
-  backgroundColor: "#4CAF50 !important",
-  color: "white !important",
-  fontWeight: 600,
-  textTransform: "uppercase",
-  padding: "12px 20px",
-  borderRadius: "8px",
-  fontSize: "0.875rem",
-  border: "none !important",
-  boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-  minWidth: "120px",
-  height: "44px",
-  display: "flex",
-  alignItems: "center",
-  gap: "8px",
-  "&:hover": {
-    backgroundColor: "#45a049 !important",
-    border: "none !important",
-  },
-  "&:disabled": {
-    backgroundColor: "var(--bg-subtle) !important",
-    color: "var(--text-muted) !important",
-    border: "none !important",
   },
 }));
 
@@ -171,6 +112,8 @@ const DataChangeModal = ({
   onRefreshDetails,
   onSuccessfulSave,
   onCreateMDA,
+  presetMrf = null,
+  batchError = null,
 }) => {
   const { handleSubmit, reset, trigger, setValue, watch } = useFormContext();
 
@@ -218,8 +161,13 @@ const DataChangeModal = ({
     return currentMode === "view" && status === "AWAITING RESUBMISSION";
   };
 
+  // HR (the MDA preparer) only: the requester gets can_create_mda false, so the
+  // button is hidden for them instead of showing greyed out.
   const shouldShowCreateMDAButton = () => {
-    return selectedEntry?.result?.status === "PENDING MDA CREATION";
+    return (
+      selectedEntry?.result?.status === "PENDING MDA CREATION" &&
+      selectedEntry?.result?.actions?.can_create_mda === true
+    );
   };
 
   const shouldEnableCreateMDAButton = () => {
@@ -259,17 +207,11 @@ const DataChangeModal = ({
     setGetFormDataForSubmission(() => getFormDataFn);
   };
 
-  const getModalTitle = () => {
-    switch (currentMode) {
-      case "create":
-        return "CREATE DATA CHANGE";
-      case "view":
-        return "VIEW DATA CHANGE";
-      case "edit":
-        return "EDIT DATA CHANGE";
-      default:
-        return "DATA CHANGE";
-    }
+  const getModalTitle = (subject) => {
+    if (currentMode === "create") return "New 201 data change w/o DA";
+    if (currentMode === "edit")
+      return ["Edit", subject].filter(Boolean).join(" · ");
+    return subject || "Data change request";
   };
 
   const handleSuccessfulSaveComplete = () => {
@@ -332,13 +274,18 @@ const DataChangeModal = ({
           ? editingEntryId || selectedEntry?.result?.id
           : null;
 
-      await onSave(formData, currentMode, entryIdToUse);
+      const saved = await onSave(
+        formData,
+        isBatch ? "reevaluation" : currentMode,
+        entryIdToUse,
+      );
 
-      if (currentMode === "create") {
+      // A failed save keeps the form open as it was.
+      if (currentMode === "create" && saved !== false) {
         handleSuccessfulSaveComplete();
       }
-    } catch  {
-      alert("An error occurred while submitting the form. Please try again.");
+    } catch (error) {
+      alert(getApiErrorMessage(error, "An error occurred while submitting the form. Please try again."));
     } finally {
       setIsUpdating(false);
     }
@@ -359,7 +306,7 @@ const DataChangeModal = ({
             }, 200);
           }
         }
-      } catch  {
+      } catch (error) {
       } finally {
         setIsUpdating(false);
       }
@@ -401,21 +348,27 @@ const DataChangeModal = ({
     if (open && currentMode === "create" && !formInitialized) {
       // No to_job_rate: the requestor never sees or enters a salary.
       // HR sets the new rate later in the MDA.
+      // From the Pending tab: the MRF and what it fills are already picked.
       reset({
         form_id: { id: 4 },
-        employee_id: null,
-        movement_type_id: null,
+        // The MRF already has its movement type (null on older MRFs).
+        movement_type_id: presetMrf?.movement_type || null,
         effective_date: null,
-        to_position_id: null,
-        approved_mrf_id: null,
+        ...getMrfFormValues(presetMrf),
+        approved_mrf_id: presetMrf,
         justification: "",
         remarks: "",
         attachments: [],
+        reeval_position: null,
+        reeval_employee_ids: [],
+        reeval_job_level: null,
+        reeval_schedule: null,
+        reeval_remarks: "",
       });
       setEditingEntryId(null);
       setFormInitialized(true);
     }
-  }, [open, currentMode, formInitialized, reset]);
+  }, [open, currentMode, formInitialized, reset, presetMrf]);
 
   useEffect(() => {
     if (
@@ -521,110 +474,110 @@ const DataChangeModal = ({
 
   const isProcessing = isLoading || isUpdating;
 
+  // Concern 17: re-evaluation for many employees. SUBMIT says what is missing.
+  const isBatch =
+    currentMode === "create" && isReevaluationType(watchedMovementType);
+  const batchCount = (watch("reeval_employee_ids") || []).length;
+  const batchEffectiveDate = watch("effective_date");
+  const hasBatchFile = (watch("attachments") || []).some(
+    (att) => att?.file_attachment instanceof File,
+  );
+  const batchReason = !isBatch
+    ? ""
+    : !watch("reeval_position")
+      ? "Pick a position."
+      : batchCount === 0
+        ? "Tick at least one employee."
+        : !watch("reeval_job_level")
+          ? "Pick the new job level."
+          : !batchEffectiveDate || !dayjs(batchEffectiveDate).isValid()
+            ? "Set the effective date."
+            : !hasBatchFile
+              ? "Attach at least one file."
+              : "";
+  const batchSubmitLabel = `Submit ${batchCount ? `${batchCount} ` : ""}data change${
+    batchCount === 1 ? "" : "s"
+  }`;
+
   const isViewOrEdit = currentMode === "view" || currentMode === "edit";
   const showSkeleton =
     isViewOrEdit && (!selectedEntry?.result || !formInitialized);
 
+  const submittable = selectedEntry?.result?.submittable || {};
+  const subject = [
+    submittable.reference_number,
+    submittable.employee?.full_name,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const isFormMode = currentMode === "create" || currentMode === "edit";
+  const canEdit = shouldEnableEditButton();
+  const showResubmit = shouldShowResubmitButton();
+  const showCreateMda = shouldShowCreateMDAButton();
+  const navyContainedSx = {
+    width: 150,
+    height: "40px",
+    fontSize: "14px",
+    fontWeight: 600,
+    borderRadius: 1,
+    boxShadow: "none",
+    backgroundColor: NAVY,
+    "&:hover": { backgroundColor: "rgb(25, 45, 84)" },
+  };
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <StyledDialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-        <StyledDialogTitle>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <AssignmentIcon sx={{ color: "var(--accent-on-bg)" }} />
-            <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
-              {getModalTitle()}
-            </Typography>
-            {currentMode === "view" && (
-              <Tooltip
-                title={
-                  shouldEnableEditButton() ? "EDIT FORM" : "Edit not available"
-                }
-                arrow
-                placement="top">
-                <span>
-                  <IconButton
-                    onClick={() => handleModeChange("edit")}
-                    disabled={
-                      !shouldEnableEditButton() || isProcessing || showSkeleton
-                    }
-                    size="small"
-                    sx={{
-                      ml: 1,
-                      padding: "8px",
-                      "&:hover": {
-                        backgroundColor:
-                          shouldEnableEditButton() && !isProcessing
-                            ? "rgba(0, 136, 32, 0.08)"
-                            : "transparent",
-                        transform:
-                          shouldEnableEditButton() && !isProcessing
-                            ? "scale(1.1)"
-                            : "none",
-                        transition: "all 0.2s ease-in-out",
-                      },
-                    }}>
-                    <EditIcon
-                      sx={{
-                        fontSize: "1.25rem",
-                        "& path": {
-                          fill:
-                            shouldEnableEditButton() &&
-                            !isProcessing &&
-                            !showSkeleton
-                              ? "rgba(0, 136, 32, 1)"
-                              : "rgba(0, 0, 0, 0.26)",
-                        },
-                      }}
-                    />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            )}
-            {currentMode === "edit" && originalMode === "view" && (
-              <Tooltip title="CANCEL EDIT">
-                <span>
-                  <IconButton
-                    onClick={handleCancelEdit}
-                    disabled={isProcessing}
-                    size="small"
-                    sx={{
-                      ml: 1,
-                      padding: "8px",
-                      "&:hover": {
-                        backgroundColor: "rgba(235, 0, 0, 0.08)",
-                        transform: "scale(1.1)",
-                        transition: "all 0.2s ease-in-out",
-                      },
-                    }}>
-                    <EditOffIcon
-                      sx={{
-                        fontSize: "1.25rem",
-                        "& path": { fill: "rgba(235, 0, 0, 1)" },
-                      }}
-                    />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            )}
-          </Box>
-          <IconButton
-            onClick={handleClose}
-            sx={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              backgroundColor: "var(--bg-paper)",
-              "&:hover": { backgroundColor: "var(--bg-subtle)" },
-              transition: "all 0.2s ease-in-out",
-            }}>
-            <CloseIcon sx={{ fontSize: "1.125rem", color: "var(--text-primary)" }} />
-          </IconButton>
-        </StyledDialogTitle>
+      <Dialog
+        open={open}
+        onClose={handleClose}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: DETAIL_PAPER_SX }}>
+        <DetailHeader
+          formType="201 Data Change w/o DA"
+          title={getModalTitle(subject)}
+          status={
+            currentMode === "create" || showSkeleton
+              ? ""
+              : selectedEntry?.result?.status
+          }
+          requestedBy={
+            currentMode === "create" || showSkeleton
+              ? ""
+              : selectedEntry?.result?.submitted_by?.full_name
+          }
+          meta={
+            currentMode === "create" || showSkeleton
+              ? []
+              : [
+                  submittable.batch_reference &&
+                    `Batch ${submittable.batch_reference}`,
+                  submittable.from_position?.charging?.department_name,
+                  selectedEntry?.result?.created_at
+                    ? dayjs(selectedEntry.result.created_at).format(
+                        "MMM D, YYYY",
+                      )
+                    : "",
+                ]
+          }
+          onClose={handleClose}
+          closeDisabled={isProcessing}
+        />
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            minHeight: 0,
+          }}>
           <StyledDialogContent>
+            {isBatch && batchError?.message && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {batchError.message}
+              </Alert>
+            )}
             {showSkeleton ? (
               <DataChangeModalSkeleton />
             ) : (
@@ -633,98 +586,80 @@ const DataChangeModal = ({
                 mode={currentMode}
                 onFormDataCreate={handleFormDataCallback}
                 selectedEntry={selectedEntry}
+                presetMrf={currentMode === "create" ? presetMrf : null}
+                batchError={batchError}
                 formInitialized={formInitialized}
                 key={`${selectedEntry?.result?.id}-${currentMode}-${formInitialized}-${selectedEntry?.result?.updated_at}`}
               />
             )}
           </StyledDialogContent>
 
-          <StyledDialogActions>
-            {currentMode === "view" &&
-              !showSkeleton &&
-              shouldShowCreateMDAButton() && (
-                <Button
-                  onClick={handleCreateMDAClick}
-                  variant="contained"
-                  disabled={!shouldEnableCreateMDAButton() || isProcessing}
-                  startIcon={
-                    isProcessing ? <CircularProgress size={16} /> : <AddIcon />
-                  }
-                  sx={{
-                    backgroundColor:
-                      shouldEnableCreateMDAButton() && !isProcessing
-                        ? "#4CAF50"
-                        : "rgba(76, 175, 80, 0.3)",
-                    color: "white",
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                    "&:hover": {
-                      backgroundColor:
-                        shouldEnableCreateMDAButton() && !isProcessing
-                          ? "#45a049"
-                          : "rgba(76, 175, 80, 0.3)",
-                    },
-                    "&:disabled": {
-                      backgroundColor: "rgba(76, 175, 80, 0.3)",
-                      color: "rgba(255, 255, 255, 0.5)",
-                    },
-                    mr: 2,
-                  }}>
-                  {isProcessing ? "Processing..." : "Create MDA Form"}
-                </Button>
-              )}
-
-            {currentMode === "view" &&
-              !showSkeleton &&
-              shouldShowResubmitButton() && (
-                <Button
-                  onClick={handleResubmit}
-                  variant="contained"
-                  disabled={!shouldEnableResubmitButton() || isProcessing}
-                  startIcon={
-                    isProcessing ? <CircularProgress size={16} /> : <SendIcon />
-                  }
-                  sx={{
-                    backgroundColor:
-                      shouldEnableResubmitButton() && !isProcessing
-                        ? "var(--palette-primary)"
-                        : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
-                    "&:hover": {
-                      backgroundColor:
-                        shouldEnableResubmitButton() && !isProcessing
-                          ? "var(--palette-primary-dark)"
-                          : "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
-                    },
-                    "&:disabled": {
-                      backgroundColor: "color-mix(in srgb, var(--palette-primary) 30%, transparent)",
-                      color: "rgba(255, 255, 255, 0.5)",
-                    },
-                    mr: 2,
-                  }}>
-                  {isProcessing ? "Resubmitting..." : "Resubmit"}
-                </Button>
-              )}
-
-            {(currentMode === "create" || currentMode === "edit") &&
-              !showSkeleton && (
-                <CreateButton type="submit" disabled={isProcessing}>
-                  {isProcessing ? (
-                    <CircularProgress size={16} />
-                  ) : (
-                    <>
-                      {currentMode === "create" ? (
-                        <AddIcon sx={{ fontSize: "1rem" }} />
+          {currentMode === "view" &&
+            !showSkeleton &&
+            (canEdit || showResubmit || showCreateMda) && (
+              <Box sx={DETAIL_FOOTER_SX}>
+                {canEdit && (
+                  <NavyOutlinedButton
+                    onClick={() => handleModeChange("edit")}
+                    disabled={isProcessing}
+                    startIcon={<EditIcon />}>
+                    Edit
+                  </NavyOutlinedButton>
+                )}
+                {showCreateMda && (
+                  <Button
+                    onClick={handleCreateMDAClick}
+                    variant="contained"
+                    disabled={!shouldEnableCreateMDAButton() || isProcessing}
+                    startIcon={<AddIcon />}
+                    sx={{ ...navyContainedSx, width: "auto", px: 2.5 }}>
+                    Create MDA
+                  </Button>
+                )}
+                {showResubmit && (
+                  <Button
+                    onClick={handleResubmit}
+                    variant="contained"
+                    disabled={!shouldEnableResubmitButton() || isProcessing}
+                    startIcon={
+                      isProcessing ? (
+                        <CircularProgress size={16} color="inherit" />
                       ) : (
-                        <EditIcon sx={{ fontSize: "1rem" }} />
-                      )}
-                      {currentMode === "edit" ? "UPDATE" : "CREATE"}
-                    </>
-                  )}
-                </CreateButton>
-              )}
-          </StyledDialogActions>
+                        <SendIcon />
+                      )
+                    }
+                    sx={navyContainedSx}>
+                    {isProcessing ? "Resubmitting..." : "Resubmit"}
+                  </Button>
+                )}
+              </Box>
+            )}
+
+          {isFormMode && !showSkeleton && (
+            <FormFooter
+              onCancel={
+                currentMode === "edit" && originalMode === "view"
+                  ? handleCancelEdit
+                  : handleClose
+              }
+              onSubmit={handleSubmit(onSubmit)}
+              submitLabel={
+                isBatch
+                  ? batchSubmitLabel
+                  : currentMode === "create"
+                    ? "Submit"
+                    : "Save"
+              }
+              reasonText={batchReason}
+              submitDisabled={Boolean(batchReason)}
+              submitIcon={
+                currentMode === "create" ? <SendIcon /> : <EditIcon />
+              }
+              isSubmitting={isProcessing}
+            />
+          )}
         </form>
-      </StyledDialog>
+      </Dialog>
     </LocalizationProvider>
   );
 };

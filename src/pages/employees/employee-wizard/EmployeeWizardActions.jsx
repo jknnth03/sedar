@@ -61,6 +61,7 @@ const EmployeeWizardActions = ({
         {isViewMode ? (
           <>
             <Button
+              aria-label="Previous step"
               onClick={handleBack}
               disabled={isFirstStep}
               sx={navigationButtonStyles}>
@@ -68,6 +69,7 @@ const EmployeeWizardActions = ({
             </Button>
             {!isLastStep && (
               <Button
+                aria-label="Next step"
                 onClick={handleNext}
                 disabled={isSubmitting}
                 sx={navigationButtonStyles}>
@@ -78,6 +80,7 @@ const EmployeeWizardActions = ({
         ) : isEditMode ? (
           <>
             <Button
+              aria-label="Previous step"
               onClick={handleBack}
               disabled={isFirstStep}
               sx={navigationButtonStyles}>
@@ -86,6 +89,7 @@ const EmployeeWizardActions = ({
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
               {!isLastStep && (
                 <Button
+                  aria-label="Next step"
                   onClick={handleNext}
                   disabled={isSubmitting}
                   sx={navigationButtonStyles}>
@@ -125,12 +129,14 @@ const EmployeeWizardActions = ({
         ) : !isLastStep ? (
           <>
             <Button
+              aria-label="Previous step"
               onClick={handleBack}
               disabled={isFirstStep}
               sx={navigationButtonStyles}>
               <ArrowCircleLeftIcon />
             </Button>
             <Button
+              aria-label="Next step"
               onClick={handleNext}
               disabled={isSubmitting}
               sx={navigationButtonStyles}>
@@ -140,6 +146,7 @@ const EmployeeWizardActions = ({
         ) : (
           <>
             <Button
+              aria-label="Previous step"
               onClick={handleBack}
               disabled={isFirstStep}
               sx={navigationButtonStyles}>

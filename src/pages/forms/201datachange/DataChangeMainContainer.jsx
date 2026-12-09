@@ -24,7 +24,9 @@ import {
   useCreateDataChangeSubmissionMutation,
   useUpdateDataChangeSubmissionMutation,
   useResubmitDataChangeSubmissionMutation,
+  useCreateReevaluationMutation,
 } from "../../../features/api/forms/datachangeApi";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import { useShowDashboardQuery } from "../../../features/api/usermanagement/dashboardApi";
 import { useCancelFormSubmissionMutation } from "../../../features/api/approvalsetting/formSubmissionApi";
 import { format } from "date-fns";
@@ -41,6 +43,7 @@ import DataChangeForMDAProcessing from "./DataChangeForMDAProcessing";
 import DataChangeMDAInProgress from "./DataChangeMDAInProgress";
 import ExportButton from "./ExportButton";
 import DateFilterDialog from "../../../reusable-components/date-filter/DateFilterDialog";
+import PendingMoveTab from "../../../reusable-components/pending-move-tab/PendingMoveTab";
 
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
@@ -63,7 +66,7 @@ const TabPanel = ({ children, value, index, ...other }) => {
 };
 
 const CustomSearchBar = (props) => (
-  <SearchBar {...props} placeholder="Search 201 data change...">
+  <SearchBar {...props} placeholder="Search 201 data change w/o DA...">
     <ExportButton isLoading={props.isLoading} />
   </SearchBar>
 );
@@ -77,27 +80,32 @@ const DataChangeMainContainer = () => {
   const methods = useForm();
 
   const { data: dashboardData } = useShowDashboardQuery();
+  // Pending tab badge (concern 15, B33): same rows as the Pending tab.
+  const pendingCount =
+    dashboardData?.result?.requisition?.pending_movement_mrfs || 0;
 
   const [currentParams, setQueryParams] = useRememberQueryParams();
 
   const tabMap = {
-    0: "ForApproval",
-    1: "AwaitingResubmission",
-    2: "Rejected",
-    3: "Cancelled",
-    4: "ForMDAProcessing",
-    5: "MDAInProgress",
-    6: "Completed",
+    0: "Pending",
+    1: "ForApproval",
+    2: "AwaitingResubmission",
+    3: "Rejected",
+    4: "Cancelled",
+    5: "ForMDAProcessing",
+    6: "MDAInProgress",
+    7: "Completed",
   };
 
   const reverseTabMap = {
-    ForApproval: 0,
-    AwaitingResubmission: 1,
-    Rejected: 2,
-    Cancelled: 3,
-    ForMDAProcessing: 4,
-    MDAInProgress: 5,
-    Completed: 6,
+    Pending: 0,
+    ForApproval: 1,
+    AwaitingResubmission: 2,
+    Rejected: 3,
+    Cancelled: 4,
+    ForMDAProcessing: 5,
+    MDAInProgress: 6,
+    Completed: 7,
   };
 
   const [activeTab, setActiveTab] = useState(
@@ -114,6 +122,10 @@ const DataChangeMainContainer = () => {
   const [modalMode, setModalMode] = useState("create");
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+  const [presetMrf, setPresetMrf] = useState(null);
+  // Concern 17: what stopped a re-evaluation batch.
+  const [batchError, setBatchError] = useState(null);
+  const [createReevaluation] = useCreateReevaluationMutation();
 
   const [createDataChangeSubmission] = useCreateDataChangeSubmissionMutation();
   const [updateDataChangeSubmission] = useUpdateDataChangeSubmissionMutation();
@@ -185,15 +197,31 @@ const DataChangeMainContainer = () => {
   }, []);
 
   const handleAddNew = useCallback(() => {
+    setBatchError(null);
     setSelectedEntry(null);
+    setPresetMrf(null);
     setModalMode("create");
     methods.reset();
     setModalOpen(true);
   }, [methods]);
 
+  // Pending tab: the Create dialog opens with this MRF already picked.
+  const handleCreateFromMrf = useCallback(
+    (mrf) => {
+      setSelectedEntry(null);
+      setPresetMrf(mrf);
+      setModalMode("create");
+      methods.reset();
+      setModalOpen(true);
+    },
+    [methods]
+  );
+
   const handleCloseModal = useCallback(() => {
+    setBatchError(null);
     setModalOpen(false);
     setSelectedEntry(null);
+    setPresetMrf(null);
     setModalMode("create");
     setModalLoading(false);
     methods.reset();
@@ -296,11 +324,20 @@ const DataChangeMainContainer = () => {
   const handleSave = useCallback(
     async (formData, mode, entryId) => {
       setModalLoading(true);
+      setBatchError(null);
 
       try {
         let result;
 
-        if (mode === "edit") {
+        if (mode === "reevaluation") {
+          const response = await createReevaluation(formData).unwrap();
+          const batch = response?.result || {};
+          const count = batch.submissions?.length || 0;
+          enqueueSnackbar(
+            `${count} data change${count === 1 ? "" : "s"} filed under batch ${batch.batch_reference}.`,
+            { variant: "success", autoHideDuration: 4000 },
+          );
+        } else if (mode === "edit") {
           if (!entryId) {
             throw new Error("Entry ID is required for updating");
           }
@@ -324,8 +361,25 @@ const DataChangeMainContainer = () => {
         }
 
         handleCloseModal();
+        return true;
       } catch (error) {
         console.error("Error in handleSave:", error);
+
+        // B37: all or nothing. The message shows at the top of the dialog and
+        // errors "employee_ids.N" mark the rows that stopped it.
+        if (mode === "reevaluation") {
+          const sentIds = formData.getAll("employee_ids[]").map(Number);
+          setBatchError({
+            message: getApiErrorMessage(
+              error,
+              "Failed to file the data changes. Please try again.",
+            ),
+            failedIds: Object.keys(error?.data?.errors || {})
+              .filter((key) => key.startsWith("employee_ids."))
+              .map((key) => sentIds[Number(key.split(".")[1])]),
+          });
+          return false;
+        }
 
         let errorMessage =
           mode === "edit"
@@ -338,24 +392,54 @@ const DataChangeMainContainer = () => {
           errorMessage = error.message;
         }
 
+        // B48: the justification 422 also shows under the field.
+        const justificationError =
+          error?.status === 422
+            ? [].concat(error?.data?.errors?.justification || [])[0] ||
+              (/justification/i.test(error?.data?.message || "")
+                ? error.data.message
+                : null)
+            : null;
+        if (justificationError) {
+          methods.setError("justification", {
+            type: "server",
+            message: justificationError,
+          });
+        }
+
         enqueueSnackbar(errorMessage, {
           variant: "error",
           autoHideDuration: 3000,
         });
+        return false;
       } finally {
         setModalLoading(false);
       }
     },
     [
+      createReevaluation,
       createDataChangeSubmission,
       updateDataChangeSubmission,
       enqueueSnackbar,
       handleCloseModal,
-    ],
+      methods,
+    ]
   );
 
   const tabsData = useMemo(
     () => [
+      {
+        label: "PENDING",
+        component: (
+          <PendingMoveTab
+            key="pending"
+            formType="data-change"
+            searchQuery={debouncedSearchQuery}
+            onCreate={handleCreateFromMrf}
+          />
+        ),
+        badgeCount: pendingCount,
+      },
       {
         label: "FOR APPROVAL",
         component: (
@@ -468,6 +552,8 @@ const DataChangeMainContainer = () => {
       currentParams,
       handleCancel,
       handleRowClick,
+      handleCreateFromMrf,
+      pendingCount,
       dataChangeCounts,
     ],
   );
@@ -504,7 +590,7 @@ const DataChangeMainContainer = () => {
                   ...(isVerySmall && styles.headerTitleTextVerySmall),
                   paddingRight: "14px",
                 }}>
-                {isVerySmall ? "DATA CHANGE" : "201 DATA CHANGE"}
+                {isVerySmall ? "DATA CHANGE W/O DA" : "201 DATA CHANGE W/O DA"}
               </Typography>
 
               <Fade in={!isLoading}>
@@ -543,7 +629,7 @@ const DataChangeMainContainer = () => {
             <StyledTabs
               value={activeTab}
               onChange={handleTabChange}
-              aria-label="201 data change tabs"
+              aria-label="201 data change w/o DA tabs"
               variant="scrollable"
               scrollButtons="auto"
               allowScrollButtonsMobile
@@ -604,8 +690,12 @@ const DataChangeMainContainer = () => {
           />
 
           <DataChangeModal
-            key={`${modalMode}-${selectedEntry?.result?.id || "new"}`}
+            key={`${modalMode}-${
+              selectedEntry?.result?.id || presetMrf?.id || "new"
+            }`}
             open={modalOpen}
+            presetMrf={presetMrf}
+            batchError={batchError}
             onClose={handleCloseModal}
             onSave={handleSave}
             selectedEntry={selectedEntry}

@@ -34,6 +34,8 @@ import { useRememberQueryParams } from "../../../hooks/useRememberQueryParams";
 import CustomTablePagination from "../../../reusable-components/table-pagination/CustomTablePagination";
 import NoDataFound from "../../../reusable-components/nodatafound/NoDataFound";
 import { styles } from "../../forms/manpowerform/formSubmissionStyles";
+import { getApiErrorMessage } from "../../../utils/apiError";
+import CatTemplateFileButtons from "../shared/CatTemplateFileButtons";
 
 const CustomSearchBar = (props) => (
   <SearchBar {...props} placeholder="Search Templates..." />
@@ -48,7 +50,7 @@ const CatTwoTemplate = () => {
   const [currentParams, setQueryParams] = useRememberQueryParams();
 
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [searchQuery, setSearchQuery] = useState(currentParams?.q ?? "");
   const [showArchived, setShowArchived] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState(null);
@@ -138,8 +140,8 @@ const CatTwoTemplate = () => {
         { variant: "success" },
       );
       refetch();
-    } catch  {
-      enqueueSnackbar("Action failed. Please try again.", {
+    } catch (error) {
+      enqueueSnackbar(getApiErrorMessage(error, "Action failed. Please try again."), {
         variant: "error",
       });
     } finally {
@@ -260,13 +262,21 @@ const CatTwoTemplate = () => {
             </Box>
           </Box>
 
-          <CustomSearchBar
-            searchQuery={searchQuery}
-            setSearchQuery={handleSearchChange}
-            showArchived={showArchived}
-            setShowArchived={handleChangeArchived}
-            isLoading={isLoadingState}
-          />
+          {/* B40: one Excel file for the CAT 1 and CAT 2 templates; on the
+              right, before the search (like Export on the other lists). */}
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <CatTemplateFileButtons
+              compact={isMobile}
+              disabled={isLoadingState}
+            />
+            <CustomSearchBar
+              searchQuery={searchQuery}
+              setSearchQuery={handleSearchChange}
+              showArchived={showArchived}
+              setShowArchived={handleChangeArchived}
+              isLoading={isLoadingState}
+            />
+          </Box>
         </Box>
 
         <Box sx={styles.tabsContainer}>

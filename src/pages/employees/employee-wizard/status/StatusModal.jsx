@@ -778,7 +778,7 @@ const StatusModal = ({
             </Typography>
           </Box>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <IconButton onClick={handleClose} size="small">
+            <IconButton aria-label="Close" onClick={handleClose} size="small">
               <CloseIcon />
             </IconButton>
           </Box>

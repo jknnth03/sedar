@@ -81,8 +81,8 @@ const RegistrationApprovalDialog = ({
 
   const getConfirmationMessage = () => {
     return confirmAction === "approve"
-      ? "Are you sure you want to Approve this request?"
-      : "Are you sure you want to Reject this request?";
+      ? "Are you sure you want to approve this request?"
+      : "Are you sure you want to reject this request?";
   };
 
   const getSubmissionDisplayName = () => {
@@ -93,13 +93,6 @@ const RegistrationApprovalDialog = ({
       "Employee Registration"
     );
   };
-
-  const getSubmissionId = () => {
-    if (!submission) return "N/A";
-    const submissionData = submission.submission || submission;
-    return submissionData.id || "N/A";
-  };
-
 
   const getConfirmButtonText = () => {
     return confirmAction === "approve" ? "APPROVE" : "REJECT";
@@ -148,7 +141,7 @@ const RegistrationApprovalDialog = ({
                 VIEW EMPLOYEE REGISTRATION
               </Typography>
             </Box>
-            <IconButton onClick={handleClose} size="small">
+            <IconButton aria-label="Close" onClick={handleClose} size="small">
               <CloseIcon sx={{ color: "var(--accent-on-bg)" }} />
             </IconButton>
           </Box>
@@ -292,8 +285,8 @@ const RegistrationApprovalDialog = ({
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ fontSize: "0.8125rem", mb: 3 }}>
-            {getSubmissionDisplayName()} - ID: {getSubmissionId()}
+            sx={{ fontSize: "13px", mb: 3 }}>
+            Employee Registration - {getSubmissionDisplayName()}
           </Typography>
 
           {confirmAction === "reject" && (
@@ -324,11 +317,11 @@ const RegistrationApprovalDialog = ({
                 borderRadius: 2,
                 minWidth: 80,
                 height: "40px",
-                borderColor: "#dc3545",
-                color: "#dc3545",
+                borderColor: "#d1d5db",
+                color: "#4b5563",
                 "&:hover": {
-                  borderColor: "#c82333",
-                  backgroundColor: "rgba(220, 53, 69, 0.04)",
+                  borderColor: "#9ca3af",
+                  backgroundColor: "rgba(107, 114, 128, 0.04)",
                 },
               }}
               disabled={isLoading}>

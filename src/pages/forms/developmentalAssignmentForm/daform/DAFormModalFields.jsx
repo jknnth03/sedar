@@ -10,28 +10,22 @@ import {
   Box,
   Autocomplete,
   CircularProgress,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import {
-  Visibility as VisibilityIcon,
-  Close as CloseIcon,
-  AttachFile as AttachFileIcon,
-} from "@mui/icons-material";
 import dayjs from "dayjs";
-import { sectionTitleStyles } from "./DAFormModal.styles";
+import { CompactFileRow } from "../../../../reusable-components/detail/MrfJobProfile";
+import {
+  BlobViewerDialog,
+  ChangesTable,
+  DataTable,
+  FactGrid,
+  FileGrid,
+  Section,
+  formatDateRange,
+} from "../../../../reusable-components/detail/DetailParts";
 import {
   useLazyGetPositionKpisQuery,
+  useGetAllEmployeesDaQuery,
 } from "../../../../features/api/forms/daformApi";
 import { useGetAllEmployeeMovementSubmissionsQuery } from "../../../../features/api/approvalsetting/formSubmissionApi";
 import { useGetKpiAttachmentQuery } from "../../../../features/api/evaluation/kpiApi";
@@ -41,6 +35,7 @@ const DAFormModalFields = ({
   isReadOnly,
   currentMode,
   selectedEntry,
+  presetMrf = null,
 }) => {
   const {
     control,
@@ -50,14 +45,14 @@ const DAFormModalFields = ({
   } = useFormContext();
 
   const formValues = watch();
-  const [selectedMrf, setSelectedMrf] = useState(null);
+  // From the Pending tab the MRF comes picked; the effect below fills the rest.
+  const [selectedMrf, setSelectedMrf] = useState(presetMrf);
   const [kpisList, setKpisList] = useState([]);
-  const [shouldFetchMrf, setShouldFetchMrf] = useState(false);
+  const [shouldFetchMrf, setShouldFetchMrf] = useState(Boolean(presetMrf));
   const [isKpisLoading, setIsKpisLoading] = useState(false);
   const [hasSyncedMrf, setHasSyncedMrf] = useState(false);
 
   const [fileViewerOpen, setFileViewerOpen] = useState(false);
-  const [fileUrl, setFileUrl] = useState(null);
   const [fetchAttachment, setFetchAttachment] = useState(false);
 
   const isInitialMount = useRef(true);
@@ -198,6 +193,10 @@ const DAFormModalFields = ({
                 distribution_percentage: kpi.distribution_percentage,
                 deliverable: kpi.deliverable,
                 target_percentage: kpi.target_percentage,
+                // B31: the position KPI's columns 1-3 go with the DA.
+                column_1: kpi.column_1 ?? null,
+                column_2: kpi.column_2 ?? null,
+                column_3: kpi.column_3 ?? null,
               }));
               setKpisList(mappedKpis);
               setValue("kpis", mappedKpis);
@@ -205,7 +204,7 @@ const DAFormModalFields = ({
               setKpisList([]);
               setValue("kpis", []);
             }
-          } catch  {
+          } catch {
             setKpisList([]);
             setValue("kpis", []);
           } finally {
@@ -230,25 +229,8 @@ const DAFormModalFields = ({
     setShouldFetchMrf(true);
   };
 
-  useEffect(() => {
-    if (!fileViewerOpen) {
-      if (fileUrl) {
-        URL.revokeObjectURL(fileUrl);
-        setFileUrl(null);
-      }
-      return;
-    }
-    if (attachmentLoading) return;
-    if (attachmentFetchError) return;
-    if (attachmentData instanceof Blob) {
-      if (fileUrl) URL.revokeObjectURL(fileUrl);
-      setFileUrl(URL.createObjectURL(attachmentData));
-    }
-  }, [fileViewerOpen, attachmentData, attachmentLoading, attachmentFetchError]);
-
   const handleViewFile = () => {
     if (!formValues.kpi_attachment_url) return;
-    setFileUrl(null);
     setFetchAttachment(true);
     setFileViewerOpen(true);
   };
@@ -256,10 +238,6 @@ const DAFormModalFields = ({
   const handleCloseViewer = () => {
     setFileViewerOpen(false);
     setFetchAttachment(false);
-    if (fileUrl) {
-      URL.revokeObjectURL(fileUrl);
-      setFileUrl(null);
-    }
   };
 
   const handleStartDateChange = (newValue, fieldOnChange) => {
@@ -274,546 +252,225 @@ const DAFormModalFields = ({
 
   const attachmentUrl = formValues.kpi_attachment_url;
   const attachmentFilename =
-    formValues.kpi_attachment_filename || "KPI Attachment";
+    formValues.kpi_attachment_filename || "KPI attachment";
+  const toDate = (value) =>
+    value ? (dayjs.isDayjs(value) ? value : dayjs(value)) : null;
+  const percent = (value) =>
+    value === null || value === undefined || value === "" ? "" : `${value}%`;
+  const totalDistribution = kpisList.reduce(
+    (sum, kpi) => sum + Number(kpi.distribution_percentage || 0),
+    0,
+  );
+
+  // Empty in every row (Actual / Remarks before the assessment) = hidden.
+  const kpiColumns = [
+    {
+      key: "objective_name",
+      label: "Objective",
+      isKey: true,
+      always: true,
+      width: 150,
+    },
+    { key: "deliverable", label: "Deliverable" },
+    // Columns 1-3 as on the MRF's KPIs; each hides while empty in every row.
+    ...[1, 2, 3].map((column) => ({
+      key: `column_${column}`,
+      label: String(column),
+      width: 90,
+    })),
+    {
+      key: "distribution_percentage",
+      label: "Distribution %",
+      align: "right",
+      width: 120,
+    },
+    {
+      key: "target_percentage",
+      label: "Target %",
+      align: "right",
+      width: 90,
+    },
+    {
+      key: "actual_performance",
+      label: "Actual",
+      align: "right",
+      width: 90,
+      render: (kpi) => percent(kpi.actual_performance),
+    },
+    { key: "remarks", label: "Remarks" },
+  ];
+
+  const datePicker = (name, label, onChange) => (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => (
+        <DatePicker
+          {...field}
+          onChange={
+            onChange
+              ? (value) => onChange(value, field.onChange)
+              : field.onChange
+          }
+          value={toDate(field.value)}
+          label={
+            <span>
+              {label} <span style={{ color: "red" }}>*</span>
+            </span>
+          }
+          slotProps={{
+            textField: {
+              size: "small",
+              fullWidth: true,
+              error: !!errors[name],
+              helperText: errors[name]?.message,
+            },
+          }}
+        />
+      )}
+    />
+  );
 
   return (
-    <Box sx={{ height: "100%" }}>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h6" sx={sectionTitleStyles}>
-          EMPLOYEE INFORMATION
-        </Typography>
-        <Box sx={{ p: 0, pb: 0, borderRadius: 2 }}>
+    <Box>
+      {!isReadOnly && (
+        <Box sx={{ mb: 2.5 }}>
+          <Autocomplete
+            size="small"
+            options={mrfSubmissions}
+            getOptionLabel={(option) => option.submission_title || ""}
+            isOptionEqualToValue={(option, value) => option.id === value?.id}
+            loading={isMrfLoading}
+            value={selectedMrf}
+            onChange={(event, newValue) => setSelectedMrf(newValue)}
+            onOpen={handleMrfOpen}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label={
+                  <span>
+                    MRF <span style={{ color: "red" }}>*</span>
+                  </span>
+                }
+                fullWidth
+                error={!!errors.approved_mrf_id}
+                helperText={errors.approved_mrf_id?.message}
+                InputProps={{
+                  ...params.InputProps,
+                  endAdornment: (
+                    <>
+                      {isMrfLoading ? (
+                        <CircularProgress color="inherit" size={18} />
+                      ) : null}
+                      {params.InputProps.endAdornment}
+                    </>
+                  ),
+                }}
+              />
+            )}
+          />
+        </Box>
+      )}
+
+      {/* Filled in from the MRF, so read facts, not inputs (STYLE.md 3b). */}
+      <FactGrid
+        facts={[
+          isReadOnly && {
+            label: "MRF",
+            value: (formValues.mrf_reference_number || "").split(" | ")[0],
+          },
+          { label: "EMPLOYEE", value: formValues.employee_name },
+          isReadOnly && {
+            label: "DA PERIOD",
+            value: formatDateRange(formValues.start_date, formValues.end_date),
+          },
+        ]}
+      />
+
+      <Section title="Changes">
+        <ChangesTable
+          rows={[
+            {
+              label: "Position",
+              from: formValues.from_position_title,
+              to: formValues.to_position_title,
+            },
+            {
+              label: "Department",
+              from: formValues.from_department,
+              to: formValues.to_department,
+            },
+          ]}
+        />
+      </Section>
+
+      {!isReadOnly && (
+        <Section title="DA period">
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                "@media (min-width: 750px)": "repeat(2, 1fr)",
-              },
+              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
               gap: 2,
             }}>
-            <Box>
-              {!isReadOnly ? (
-                <Autocomplete
-                  options={mrfSubmissions}
-                  getOptionLabel={(option) => option.submission_title || ""}
-                  loading={isMrfLoading}
-                  value={selectedMrf}
-                  onChange={(event, newValue) => setSelectedMrf(newValue)}
-                  onOpen={handleMrfOpen}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label={
-                        <span>
-                          MRF <span style={{ color: "red" }}>*</span>
-                        </span>
-                      }
-                      fullWidth
-                      error={!!errors.approved_mrf_id}
-                      helperText={errors.approved_mrf_id?.message}
-                      InputProps={{
-                        ...params.InputProps,
-                        endAdornment: (
-                          <>
-                            {isMrfLoading ? (
-                              <CircularProgress color="inherit" size={20} />
-                            ) : null}
-                            {params.InputProps.endAdornment}
-                          </>
-                        ),
-                      }}
-                      sx={{ bgcolor: "var(--bg-paper)" }}
-                    />
-                  )}
-                />
-              ) : (
-                <TextField
-                  label="MRF"
-                  value={formValues.mrf_reference_number || ""}
-                  disabled
-                  fullWidth
-                  sx={{ bgcolor: "var(--bg-paper)" }}
-                />
-              )}
-            </Box>
-
-            <Box>
-              <TextField
-                label="Employee Name"
-                value={formValues.employee_name || ""}
-                disabled
-                fullWidth
-                sx={{ bgcolor: "var(--bg-paper)" }}
-              />
-            </Box>
-
-            <Box>
-              <TextField
-                label="Position - From"
-                value={formValues.from_position_title || ""}
-                disabled
-                fullWidth
-                sx={{ bgcolor: "var(--bg-paper)" }}
-              />
-            </Box>
-
-            <Box>
-              <TextField
-                label="Position - To"
-                value={formValues.to_position_title || ""}
-                disabled
-                fullWidth
-                sx={{ bgcolor: "var(--bg-paper)" }}
-              />
-            </Box>
-
-            <Box>
-              <TextField
-                label="Department - From"
-                value={formValues.from_department || "-"}
-                disabled
-                fullWidth
-                sx={{ bgcolor: "var(--bg-paper)" }}
-              />
-            </Box>
-
-            <Box>
-              <TextField
-                label="Department - To"
-                value={formValues.to_department || "-"}
-                disabled
-                fullWidth
-                sx={{ bgcolor: "var(--bg-paper)" }}
-              />
-            </Box>
+            {datePicker("start_date", "From", handleStartDateChange)}
+            {datePicker("end_date", "To")}
           </Box>
+        </Section>
+      )}
 
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                "@media (min-width: 750px)": "repeat(2, 1fr)",
-              },
-              gap: 3,
-              mt: 2,
-            }}>
-            <Box>
-              <Controller
-                name="start_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    {...field}
-                    onChange={(newValue) =>
-                      handleStartDateChange(newValue, field.onChange)
-                    }
-                    value={
-                      field.value && dayjs.isDayjs(field.value)
-                        ? field.value
-                        : field.value
-                          ? dayjs(field.value)
-                          : null
-                    }
-                    label={
-                      <span>
-                        Inclusive Dates - From{" "}
-                        <span style={{ color: "red" }}>*</span>
-                      </span>
-                    }
-                    disabled={isReadOnly}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        error: !!errors.start_date,
-                        helperText: errors.start_date?.message,
-                        sx: { bgcolor: "var(--bg-paper)" },
-                      },
-                    }}
-                  />
-                )}
-              />
-            </Box>
+      <Section title="Files">
+        <FileGrid>
+          <CompactFileRow
+            plain
+            caption="KPI attachment"
+            fileName={attachmentUrl ? attachmentFilename : ""}
+            emptyText={
+              isKpisLoading ? "Loading attachment..." : "No KPI attachment"
+            }
+            onView={handleViewFile}
+          />
+        </FileGrid>
+      </Section>
 
-            <Box>
-              <Controller
-                name="end_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    {...field}
-                    value={
-                      field.value && dayjs.isDayjs(field.value)
-                        ? field.value
-                        : field.value
-                          ? dayjs(field.value)
-                          : null
-                    }
-                    label={
-                      <span>
-                        Inclusive Dates - To{" "}
-                        <span style={{ color: "red" }}>*</span>
-                      </span>
-                    }
-                    disabled={isReadOnly}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        error: !!errors.end_date,
-                        helperText: errors.end_date?.message,
-                        sx: { bgcolor: "var(--bg-paper)" },
-                      },
-                    }}
-                  />
-                )}
-              />
-            </Box>
-          </Box>
-        </Box>
-      </Box>
-
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h6" sx={sectionTitleStyles}>
-          KPI ATTACHMENT
-        </Typography>
-        <Box
-          sx={{
-            border: attachmentUrl
-              ? "2px solid var(--border-color)"
-              : "2px dashed var(--border-color)",
-            borderRadius: 2,
-            p: 2,
-            backgroundColor: attachmentUrl
-              ? "var(--bg-paper)"
-              : "var(--bg-subtle)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <AttachFileIcon
-              sx={{
-                color: attachmentUrl ? "#1976d2" : "#bbb",
-                fontSize: "1.5rem",
-              }}
-            />
-            <Box>
-              {attachmentUrl ? (
-                <>
-                  <Typography
-                    sx={{
-                      fontWeight: 600,
-                      color: "var(--accent-on-bg)",
-                      fontSize: "0.9rem",
-                    }}>
-                    File name:{" "}
-                    <span style={{ color: "#f44336" }}>
-                      {attachmentFilename}
-                    </span>
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: "var(--text-muted)", fontSize: "0.6875rem" }}>
-                    Click VIEW to preview the file
-                  </Typography>
-                </>
-              ) : isKpisLoading ? (
-                <Typography
-                  sx={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-                  Loading attachment...
-                </Typography>
-              ) : (
-                <Typography
-                  sx={{
-                    fontWeight: 600,
-                    color: "#9ca3af",
-                    fontSize: "0.9rem",
-                  }}>
-                  No KPI attachment available
-                </Typography>
-              )}
-            </Box>
-          </Box>
-
-          {attachmentUrl && (
-            <IconButton
-              size="small"
-              onClick={handleViewFile}
-              sx={{
-                border: "1px solid #1976d2",
-                color: "#1976d2",
-                borderRadius: 1,
-                px: 1.5,
-                gap: 0.5,
-                "&:hover": {
-                  backgroundColor:
-                    "color-mix(in srgb, var(--palette-primary) 10%, transparent)",
-                },
-              }}>
-              <VisibilityIcon fontSize="small" />
-              <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                VIEW
-              </Typography>
-            </IconButton>
-          )}
-        </Box>
-      </Box>
-
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h6" sx={sectionTitleStyles}>
-          PART I - SETTING OF OBJECTIVES
-        </Typography>
-
+      <Section title={`KPIs${kpisList.length ? ` (${kpisList.length})` : ""}`}>
         {isKpisLoading ? (
-          <Box
-            sx={{
-              textAlign: "center",
-              py: 6,
-              borderRadius: 2,
-              border: "2px dashed",
-              borderColor: "divider",
-              minHeight: "200px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-            }}>
-            <FormSkeleton fields={6} />
+          <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+            <CircularProgress size={28} />
           </Box>
         ) : kpisList.length > 0 ? (
-          <TableContainer component={Paper} sx={{ width: "100%" }}>
-            <Table>
-              <TableHead>
-                <TableRow sx={{ bgcolor: "var(--bg-subtle)" }}>
-                  <TableCell sx={{ fontWeight: 700, width: "50%" }}>
-                    PERFORMANCE METRICS
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{ fontWeight: 700, width: "50%" }}>
-                    ASSESSMENT
-                    <br />
-                    <span style={{ fontSize: "0.75rem", fontStyle: "italic" }}>
-                      (to be filled up 30 days before end of DA)
-                    </span>
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell
-                    sx={{ borderRight: "1px solid var(--border-color)" }}>
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                      <Box sx={{ flex: 1, fontWeight: 600 }}>
-                        Key Performance Indicators
-                      </Box>
-                      <Box
-                        sx={{ flex: 1, textAlign: "center", fontWeight: 600 }}>
-                        Target
-                      </Box>
-                    </Box>
-                  </TableCell>
-                  <TableCell
-                    sx={{ borderRight: "1px solid var(--border-color)" }}>
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                      <Box
-                        sx={{ flex: 1, textAlign: "center", fontWeight: 600 }}>
-                        Actual
-                      </Box>
-                      <Box
-                        sx={{ flex: 1, textAlign: "center", fontWeight: 600 }}>
-                        Remarks
-                      </Box>
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {kpisList.map((kpi, index) => (
-                  <TableRow key={kpi.source_kpi_id || index}>
-                    <TableCell
-                      sx={{ borderRight: "1px solid var(--border-color)" }}>
-                      <Box sx={{ display: "flex", gap: 1 }}>
-                        <Box sx={{ flex: 1 }}>
-                          <Typography
-                            variant="body2"
-                            sx={{ fontWeight: 600, mb: 0.5 }}>
-                            {kpi.objective_name}
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            sx={{ color: "text.secondary", display: "block" }}>
-                            {kpi.deliverable}
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              color: "#1976d2",
-                              display: "block",
-                              mt: 0.5,
-                            }}>
-                            Distribution: {kpi.distribution_percentage}%
-                          </Typography>
-                        </Box>
-                        <Box
-                          sx={{
-                            flex: 1,
-                            textAlign: "center",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}>
-                          <TextField
-                            size="small"
-                            type="number"
-                            value={kpi.target_percentage}
-                            inputProps={{ min: 0, max: 100, step: "any" }}
-                            sx={{ width: "80px" }}
-                            disabled
-                          />
-                        </Box>
-                      </Box>
-                    </TableCell>
-                    <TableCell
-                      sx={{ borderRight: "1px solid var(--border-color)" }}>
-                      <Box sx={{ display: "flex", gap: 1 }}>
-                        <Box
-                          sx={{
-                            flex: 1,
-                            textAlign: "center",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}>
-                          {kpi.actual_performance !== null &&
-                          kpi.actual_performance !== undefined
-                            ? `${kpi.actual_performance}%`
-                            : "-"}
-                        </Box>
-                        <Box
-                          sx={{
-                            flex: 1,
-                            textAlign: "center",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}>
-                          {kpi.remarks || "-"}
-                        </Box>
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        ) : (
-          <Box
-            sx={{
-              textAlign: "center",
-              py: 6,
-              borderRadius: 2,
-              border: "2px dashed",
-              borderColor: "divider",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              minHeight: "50px",
-            }}>
-            <Typography
-              variant="body1"
-              sx={{ color: "text.secondary", fontWeight: 500 }}>
-              {isCreate && !selectedMrf
-                ? "Please select an MRF to load KPIs"
-                : "No KPIs available"}
-            </Typography>
-          </Box>
-        )}
-      </Box>
-
-      <Dialog
-        open={fileViewerOpen}
-        onClose={handleCloseViewer}
-        maxWidth={false}
-        PaperProps={{
-          sx: {
-            width: { xs: "96vw", md: "77vw" },
-            height: "92vh",
-            maxWidth: { xs: "96vw", md: "80vw" },
-            m: { xs: 1, md: 4 },
-            maxHeight: "92vh",
-            borderRadius: 2,
-          },
-        }}>
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderBottom: "1px solid",
-            borderColor: "divider",
-            py: 1.5,
-            backgroundColor: "var(--bg-subtle)",
-          }}>
-          <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1rem" }}>
-            {attachmentFilename}
-          </Typography>
-          <IconButton size="small" onClick={handleCloseViewer}>
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent sx={{ p: 0, height: "100%", overflow: "hidden" }}>
-          {attachmentLoading ? (
-            <Box
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-              height="100%"
-              flexDirection="column"
-              gap={2}>
-              <PreviewSkeleton height={360} />
-            </Box>
-          ) : attachmentFetchError ? (
-            <Box
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-              height="100%"
-              flexDirection="column"
-              gap={1}>
-              <Typography variant="h6" color="error">
-                Error loading attachment
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Unable to load the file. Please try again.
-              </Typography>
-            </Box>
-          ) : fileUrl ? (
-            <iframe
-              src={fileUrl}
-              width="100%"
-              height="100%"
-              style={{ border: "none" }}
-              title="KPI Attachment"
+          <>
+            <DataTable
+              columns={kpiColumns}
+              rows={kpisList}
+              getRowKey={(kpi, index) => kpi.source_kpi_id || kpi.id || index}
             />
-          ) : (
-            <Box
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-              height="100%"
-              flexDirection="column"
-              gap={1}>
-              <AttachFileIcon
-                sx={{ fontSize: "4rem", color: "text.secondary" }}
-              />
-              <Typography variant="h6" color="text.secondary">
-                {attachmentFilename}
-              </Typography>
-            </Box>
-          )}
-        </DialogContent>
-      </Dialog>
+            <Typography
+              sx={{
+                mt: 1,
+                fontSize: "13px",
+                textAlign: "right",
+                color: totalDistribution === 100 ? "#6b7280" : "#dc2626",
+              }}>
+              Total distribution: {totalDistribution}%
+            </Typography>
+          </>
+        ) : (
+          <Typography sx={{ fontSize: "14px", color: "#9ca3af" }}>
+            {isCreate && !selectedMrf
+              ? "Pick an MRF to load its KPIs."
+              : "No KPIs"}
+          </Typography>
+        )}
+      </Section>
+
+      <BlobViewerDialog
+        open={fileViewerOpen}
+        title={attachmentFilename}
+        blob={attachmentData}
+        isFetching={attachmentLoading}
+        error={attachmentFetchError}
+        onClose={handleCloseViewer}
+      />
     </Box>
   );
 };

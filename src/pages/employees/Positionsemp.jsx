@@ -22,6 +22,7 @@ import EmployeeWizardForm from "./employee-wizard/EmployeeWizardForm";
 import { useLazyGetSingleEmployeeQuery } from "../../features/api/employee/mainApi";
 import CustomTablePagination from "../../reusable-components/table-pagination/CustomTablePagination";
 import NoDataFound from "../../reusable-components/nodatafound/NoDataFound";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 import { TableSkeletonRows } from "../../reusable-components/skeletons/LoadingSkeletons";
 const Positions = ({
@@ -38,7 +39,7 @@ const Positions = ({
 
   const [page, setPage] = useState(parseInt(queryParams?.page) || 1);
   const [rowsPerPage, setRowsPerPage] = useState(
-    parseInt(queryParams?.rowsPerPage) || 10,
+    parseInt(queryParams?.rowsPerPage) || 25,
   );
 
   const searchQuery =
@@ -141,7 +142,7 @@ const Positions = ({
         setWizardOpen(true);
       } catch (error) {
         console.error("Error loading employee details:", error);
-        enqueueSnackbar("Failed to load employee details", {
+        enqueueSnackbar(getApiErrorMessage(error, "Failed to load employee details"), {
           variant: "error",
           autoHideDuration: 2000,
         });
